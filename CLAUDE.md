@@ -112,6 +112,48 @@ ScriptableObjects/  — 실제 SO 에셋 인스턴스 (GemColors/, Skills/, Reli
 
 ---
 
+## 설계 안티패턴
+
+**God Object**
+- 클래스 하나가 여러 시스템을 직접 제어하는 구조 금지
+- `GameManager`가 보드·전투·UI·광고를 전부 들고 있으면 안 됨
+- 판단 기준: 클래스의 public 메서드가 10개를 넘거나, 필드가 15개를 넘으면 분리 검토
+- 올바른 방향: 각 시스템은 자신의 책임만, 시스템 간 통신은 EventBus
+
+**Manager 남용**
+- `XXXManager` 클래스를 반사적으로 만들지 말 것
+- 하나의 Manager가 해당 도메인 전체를 소유하는 구조가 맞음
+- `UIManager`가 모든 UI를 직접 제어하는 건 God Object와 다를 게 없음
+- 올바른 방향: `BattleUIController`, `MapScreenUI` 등 씬·화면 단위로 분리
+
+**깊은 상속 체인**
+- 상속 3단계 이상 금지 — `BaseEntity → Character → Hero → Warrior` 구조 지양
+- 공통 동작은 컴포넌트(인터페이스 + 별도 클래스)로 분리
+
+**정적 남용**
+- `static` 필드·메서드는 `EventBus`, `ObjectPool` 같은 진짜 전역 유틸리티에만
+- 게임 상태를 `static`으로 들고 다니면 테스트 불가, 씬 재로드 시 오염
+
+---
+
+## 커밋 & 브랜치 습관
+
+**커밋 단위**
+- 한 커밋 = 한 가지 이유로 변경된 것
+- "보드 구현 + 전투 연결 + UI 수정"을 한 커밋에 넣지 말 것
+- 작업 중 다른 버그를 발견하면 stash 후 별도 fix 커밋으로 분리
+- 커밋 전 `git diff`로 의도하지 않은 변경 포함 여부 확인
+
+**브랜치 수명**
+- `feature/*` 브랜치는 작업 완료 즉시 머지 후 삭제 — 오래 살수록 충돌 비용 증가
+- 하나의 브랜치가 3일 이상 develop과 멀어지면 rebase 또는 중간 머지
+
+**develop 상태**
+- develop은 항상 Unity에서 컴파일·실행 가능한 상태 유지
+- 미완성 기능은 feature 브랜치에서 완성 후 머지, 절반짜리 코드 develop 직접 푸시 금지
+
+---
+
 ## 전투 상태머신
 
 ```

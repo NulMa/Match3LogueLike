@@ -1,0 +1,17 @@
+{
+    "name": "Match3.Combat",
+    "rootNamespace": "Match3.Combat",
+    "references": [
+        "Match3.Core",
+        "Match3.Data"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

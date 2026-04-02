@@ -1,0 +1,16 @@
+{
+    "name": "Match3.Ads",
+    "rootNamespace": "Match3.Ads",
+    "references": [
+        "Match3.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

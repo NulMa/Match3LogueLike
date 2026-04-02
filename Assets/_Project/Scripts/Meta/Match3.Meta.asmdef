@@ -1,0 +1,17 @@
+{
+    "name": "Match3.Meta",
+    "rootNamespace": "Match3.Meta",
+    "references": [
+        "Match3.Core",
+        "Match3.Data"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

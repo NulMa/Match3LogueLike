@@ -1,0 +1,49 @@
+# Unity 생성 폴더
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/Build/
+/Builds/
+
+# Unity 캐시
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Unity Asset Store 도구
+/[Aa]ssets/AssetStoreTools*
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+ExportedObj/
+*.csproj
+*.unityproj
+*.sln
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# 빌드 산출물
+*.apk
+*.aab
+*.ipa
+
+# Addressables 빌드 캐시 (원격 번들 제외, 로컬 빌드만)
+/Assets/AddressableAssetsData/**/BuildTarget
+
+# Firebase 설정 (민감정보 포함 시 제외)
+# google-services.json  ← 팀 공유 시 주석 해제

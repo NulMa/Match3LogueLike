@@ -1,0 +1,16 @@
+{
+    "name": "Match3.Core",
+    "rootNamespace": "Match3.Core",
+    "references": [
+        "Match3.Data"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

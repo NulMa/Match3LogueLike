@@ -1,0 +1,53 @@
+# Unity 권장 .gitattributes
+
+# 텍스트 파일 줄바꿈 정규화
+* text=auto
+
+# Unity 에셋 (바이너리)
+*.unity binary
+*.prefab binary
+*.asset binary
+*.mat binary
+*.meta binary
+*.controller binary
+*.anim binary
+*.overrideController binary
+*.physicMaterial binary
+*.physicsMaterial2D binary
+*.playable binary
+*.mask binary
+*.brush binary
+*.flare binary
+*.fontsettings binary
+*.guiskin binary
+*.mixer binary
+*.shadervariants binary
+*.spriteatlas binary
+*.renderTexture binary
+*.cubemap binary
+*.unitypackage binary
+
+# 이미지
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.psd binary
+*.tga binary
+*.tiff binary
+*.bmp binary
+
+# 오디오
+*.mp3 binary
+*.wav binary
+*.ogg binary
+
+# 폰트
+*.ttf binary
+*.otf binary
+
+# 기타 바이너리
+*.dll binary
+*.so binary
+*.apk binary
+*.aab binary

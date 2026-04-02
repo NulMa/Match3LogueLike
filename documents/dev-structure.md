@@ -280,3 +280,87 @@ public struct OnGemMatch        // ❌ On prefix는 핸들러에만
 public void ApplyDamage_WithShield_ReducesShieldFirst()  // ✅
 public void TestDamage()                                  // ❌
 ```
+
+---
+
+## 8. 브랜치 전략 & 네이밍 컨벤션
+
+### 브랜치 구조
+
+```
+main
+└── develop
+    ├── feature/board-controller
+    ├── feature/combat-state-machine
+    ├── fix/gem-deadlock-shuffle
+    └── docs/update-game-design
+```
+
+| 브랜치 | 역할 | 머지 대상 |
+|--------|------|-----------|
+| `main` | 배포 브랜치 — Phase 완료 시에만 머지 | — |
+| `develop` | 통합 개발 브랜치 — 항상 동작하는 상태 유지 | `main` |
+| `feature/*` | 기능 단위 개발 | `develop` |
+| `fix/*` | 버그 수정 | `develop` |
+| `hotfix/*` | main 긴급 수정 (배포 후) | `main` + `develop` |
+| `docs/*` | 문서 작업만 | `develop` |
+| `test/*` | 실험적 시도, 머지 보장 없음 | `develop` |
+
+### 브랜치 네이밍 규칙
+
+```
+{type}/{kebab-case-설명}
+```
+
+- 소문자 + 하이픈(`-`) 구분, 언더스코어 금지
+- 최대 40자 이내
+- 이슈 번호 있으면 prefix로 추가 (`feature/12-board-controller`)
+
+**예시**
+
+```
+feature/board-controller        ✅
+feature/combat-state-machine    ✅
+feature/gemspawner-weight-pool  ✅
+fix/gem-swap-revert-bug         ✅
+fix/shield-overflow-damage      ✅
+hotfix/crash-on-deadlock        ✅
+docs/update-gdd-act-structure   ✅
+test/fever-mode-prototype       ✅
+
+feature/BoardController         ❌  (대문자)
+feature/board_controller        ❌  (언더스코어)
+feature/update                  ❌  (너무 모호)
+fix                             ❌  (설명 없음)
+```
+
+### 커밋 메시지 규칙
+
+```
+{type}: {설명} (50자 이내)
+```
+
+| type | 용도 |
+|------|------|
+| `feat` | 새 기능 |
+| `fix` | 버그 수정 |
+| `refactor` | 동작 변경 없는 코드 개선 |
+| `docs` | 문서 작업 |
+| `test` | 테스트 추가·수정 |
+| `chore` | 빌드·설정·패키지 |
+| `perf` | 성능 개선 |
+
+**예시**
+
+```
+feat: GemSpawner 가중치 풀 스폰 구현
+fix: 교착 상태 셔플 후 콤보 카운터 초기화 누락
+refactor: CombatStateMachine IState 인터페이스 분리
+docs: GDD 스킬 게이지 구조 항목 추가
+chore: Match3.Board asmdef 의존성 수정
+```
+
+### PR 규칙
+
+- `feature/*` → `develop`: PR 필수, 셀프 리뷰 후 머지
+- `develop` → `main`: Phase 완료 시점에만, 플레이테스트 체크리스트 통과 후

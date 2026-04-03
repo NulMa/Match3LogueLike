@@ -19,7 +19,58 @@
 
 ---
 
-## 2. 폴더 구조
+## 2. 외부 라이브러리
+
+### 채택 목록
+
+| 라이브러리 | 버전 | 라이선스 | 도입 시점 | 용도 |
+|-----------|------|----------|-----------|------|
+| **LitMotion** | 2.x | MIT | Phase 0 | 젬/UI 애니메이션 (zero-allocation tween) |
+| **UniTask** | 2.x | MIT | Phase 0 | async/await — Addressables 로드, Remote fetch |
+| **UnityHFSM** | 2.x | MIT | Phase 0 | 전투 상태 머신 (PlayerInput→EnemyTurn→Result) |
+| **Tri-Inspector** | 3.x | MIT | Phase 0 | SO 에디터 인스펙터 편집 도우미 |
+| **Newtonsoft JSON** | Unity 패키지 | MIT | Phase 0 | 세이브 직렬화, 원격 JSON 파싱 |
+
+### 설치 방법 (Package Manager → Add by git URL)
+
+```
+# LitMotion
+https://github.com/AnnulusGames/LitMotion.git?path=src/LitMotion/Assets/LitMotion
+
+# UniTask
+https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask
+
+# UnityHFSM
+https://github.com/Inspiaaa/UnityHFSM.git
+
+# Tri-Inspector
+https://github.com/codewriter-packages/Tri-Inspector.git
+```
+
+```json
+// Packages/manifest.json — Newtonsoft JSON (공식 Unity 배포판)
+"com.unity.nuget.newtonsoft-json": "3.2.1"
+```
+
+### 미사용 / 대체 결정 이력
+
+| 제외 라이브러리 | 대체 | 이유 |
+|----------------|------|------|
+| NaughtyAttributes | Tri-Inspector | Unity 6에서 ShowIf/ReadOnly 등 주요 기능 파손 (issue #392) |
+| uPools | `Unity.ObjectPool<T>` (내장) | 2024년 4월 이후 유지보수 중단 |
+| OdinSerializer | Newtonsoft JSON | 초기 복잡도 대비 과도한 의존성, 추후 필요 시 재검토 |
+| CarterGames AudioManager | 미정 (보류) | Unity 6 호환 미확인, Phase 1 이후 재평가 |
+
+### 사용 주의사항
+
+- LitMotion: `LMotion.Create().Bind()` 패턴. `MonoBehaviour` 수명에 맞춰 `.AddTo(this)` 필수.
+- UniTask: `using Cysharp.Threading.Tasks;`. `CancellationToken`은 반드시 `OnDestroy`에서 취소.
+- UnityHFSM: `StateMachine<State, Event>` 타입 파라미터에 enum 사용 권장.
+- Newtonsoft JSON: `JsonConvert.SerializeObject` / `DeserializeObject` 만 사용. LINQ to JSON(`JObject`/`JArray`)·Schema·Bson은 사용하지 않음. `[JsonIgnore]` / `[JsonProperty]` 어트리뷰트로 SO 레퍼런스 직렬화 방지.
+
+---
+
+## 4. 폴더 구조
 
 ```
 Assets/
@@ -83,7 +134,7 @@ Assets/
 
 ---
 
-## 3. 무빌드 패치 파이프라인
+## 5. 무빌드 패치 파이프라인
 
 ### 패치 가능 범위
 
@@ -134,7 +185,7 @@ Boot.unity 진입
 
 ---
 
-## 4. 아키텍처 원칙
+## 6. 아키텍처 원칙
 
 ### EventBus
 Board ↔ Combat 직접 참조 금지. `EventBus`(Core)를 통해서만 통신.
@@ -153,7 +204,7 @@ Gem, 파티클, 데미지 텍스트 전부 풀링.
 
 ---
 
-## 5. 씬 구조 (BattleScreen)
+## 7. 씬 구조 (BattleScreen)
 
 ```
 BattleScreen
@@ -166,13 +217,13 @@ BattleScreen
 │   ├── DeckOpenButton    # 전체 덱 팝업 열기
 │   └── ComboCounter
 └── BoardArea (하단 45%)
-    ├── BoardGrid (6×7)
+    ├── BoardGrid (5×7)
     └── GemPool
 ```
 
 ---
 
-## 6. 개발 단계
+## 8. 개발 단계
 
 ### Phase 0 — 프로토타입 (4주)
 - [ ] 기본 매치3 보드 (스왑, 매치, 낙하, 교착 셔플)
@@ -203,7 +254,7 @@ BattleScreen
 
 ---
 
-## 7. 네이밍 컨벤션
+## 9. 네이밍 컨벤션
 
 ### C# 코드
 
@@ -283,7 +334,7 @@ public void TestDamage()                                  // ❌
 
 ---
 
-## 8. 브랜치 전략 & 네이밍 컨벤션
+## 10. 브랜치 전략 & 네이밍 컨벤션
 
 ### 브랜치 구조
 

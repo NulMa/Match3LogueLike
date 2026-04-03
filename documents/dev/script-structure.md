@@ -100,6 +100,7 @@ public class LocalizationManager
 ```csharp
 // GemColor.cs
 public enum GemColor { Red, Blue, Green, Yellow, Purple, White, Rainbow }
+// Red=화염(공격), Blue=물(마법), Green=자연(회복), Yellow=번개(버프), Purple=어둠(디버프), White=빛(공용)
 
 // RelicRarity.cs
 public enum RelicRarity { Common, Rare, Cursed }
@@ -108,7 +109,8 @@ public enum RelicRarity { Common, Rare, Cursed }
 public enum NodeType { Combat, Elite, Boss, Shop, Event, Rest }
 
 // EnemyActionType.cs
-public enum EnemyActionType { Attack, BoardIntervention, Buff, Debuff }
+public enum EnemyActionType { Attack, Defense, Buff, Debuff, Special }
+// Special = 단독 사용만 (차징, 보드 개입 등). 나머지는 최대 2종 조합 가능
 
 // StatusEffectType.cs
 public enum StatusEffectType { Poison, Shield, ColorSeal, ColorFlood }
@@ -121,7 +123,7 @@ public enum ItemTag
     Attack   = 1 << 0,
     Defense  = 1 << 1,
     Poison   = 1 << 2,
-    Gauge    = 1 << 3,
+    Resource = 1 << 3,   // 자원 관련 (구: Gauge)
     Combo    = 1 << 4,
     Cursed   = 1 << 5,
     Red      = 1 << 6,
@@ -165,17 +167,21 @@ public interface IPoolable
 ### ScriptableObject 스키마
 
 ```csharp
-// GemColorData.cs  — 색별 전투 수치 정의
+// GemColorData.cs  — 색별 자원 역할 정의 (즉시 효과 없음 — 스킬 비용으로만 소비)
 public class GemColorData : ScriptableObject
 {
     public GemColor Color;
     public Sprite Icon;
     public Sprite Symbol;          // 색맹 접근성용 심볼
-    public int BaseDamage;
-    public int BaseHeal;
-    public int BaseShield;
-    public int BaseGaugeCharge;
-    public int BasePoisonStack;
+    public float SpawnWeight;      // 스폰 기본 가중치 (White는 낮게)
+}
+
+// ResourceCost.cs  — 스킬 비용 단위
+[Serializable]
+public class ResourceCost
+{
+    public GemColor Color;         // White = 와일드카드
+    public int Amount;
 }
 
 // SkillData.cs
@@ -184,7 +190,7 @@ public class SkillData : ScriptableObject
     public string SkillName;
     public string Description;
     public Sprite Icon;
-    public int GaugeCost;
+    public ResourceCost[] Costs;   // 색 자원 소비 목록 (복수 색 가능)
     public ItemTag Tags;
     public SkillEffectData[] Effects;       // 효과 목록 (SO 배열)
     public SkillData[] UpgradedVersions;    // 업그레이드 단계별 SO
@@ -214,15 +220,24 @@ public class EnemyData : ScriptableObject
     public ItemTag DropTagBias;    // 드롭 시너지 태그 편향
 }
 
+// EnemyActionEffect.cs  — 단일 효과 단위
+[Serializable]
+public class EnemyActionEffect
+{
+    public EnemyActionType Type;
+    public int Value;              // 피해량, 회복량, 중첩 수 등
+}
+
 // EnemyActionData.cs
 public class EnemyActionData : ScriptableObject
 {
-    public EnemyActionType ActionType;
+    // Special이면 Effects[0]만 사용. 나머지는 Effects 1~2개 조합 가능
+    public EnemyActionEffect[] Effects;
+    public bool IsSpecial;         // true면 단독 사용만
     public string ActionDescription;
     public Sprite ActionIcon;
-    public int Value;              // 피해량, 독 중첩수 등
-    public int CountdownTurns;    // 다음 행동까지 턴 수
-    public BoardInterventionData Intervention; // 보드 개입 상세 (nullable)
+    public int CountdownTurns;
+    public BoardInterventionData Intervention; // IsSpecial + 보드 개입일 때만
 }
 
 // EventData.cs
@@ -257,13 +272,16 @@ Core/
 ├── SceneLoader.cs       # 비동기 씬 전환
 ├── ObjectPool.cs        # 제네릭 오브젝트 풀
 └── Events/
-    ├── GemMatchedEvent.cs      # { GemColor, Count, IsCombo }
-    ├── DamageEvent.cs          # { Target, Amount, IsCrit }
-    ├── ShieldEvent.cs          # { Amount }
-    ├── SkillUsedEvent.cs       # { SkillData }
-    ├── EnemyActionEvent.cs     # { ActionData }
-    ├── RunEndEvent.cs          # { IsVictory, GoldEarned }
-    └── NodeEnteredEvent.cs     # { NodeType }
+    ├── GemMatchedEvent.cs           # { GemColor, Count, ChainIndex }
+    ├── DamageEvent.cs               # { Target, Amount, IsCrit }
+    ├── ShieldEvent.cs               # { Amount }
+    ├── SkillUsedEvent.cs            # { SkillData }
+    ├── EnemyActionEvent.cs          # { ActionData }
+    ├── SwapUsedEvent.cs             # { SwapsRemaining, SwapsPerTurn }
+    ├── TurnEndedEvent.cs            # { UnusedResources }  — 턴 종료 시 미사용 자원 누적 합산용
+    ├── ResourceChangedEvent.cs      # { Resources }  — 자원 현황 갱신
+    ├── RunEndEvent.cs               # { IsVictory, GoldEarned }
+    └── NodeEnteredEvent.cs          # { NodeType }
 ```
 
 ### EventBus 사용 패턴
@@ -330,8 +348,8 @@ Combat/
 │   └── CombatResultState.cs     # 승리/패배 판정
 ├── Entity/
 │   ├── BaseEntity.cs            # IDamageable 구현, 상태이상 목록
-│   ├── PlayerEntity.cs          # 스왑 횟수, 방어막, 스킬 덱
-│   └── EnemyEntity.cs           # 행동 시퀀스, 카운트다운
+│   ├── PlayerEntity.cs          # SwapsPerTurn·SwapsRemaining, 방어막, 색 자원 현황, 스킬 덱
+│   └── EnemyEntity.cs           # 행동 시퀀스, 다음 행동 예고
 ├── Skill/
 │   ├── SkillDeck.cs             # 보유 스킬 목록, 퀵슬롯 배열
 │   └── SkillExecutor.cs         # SkillData → 실제 효과 실행
@@ -340,16 +358,29 @@ Combat/
     └── ShieldEffect.cs
 ```
 
+### PlayerEntity 주요 필드
+
+```csharp
+public class PlayerEntity : BaseEntity
+{
+    public int SwapsPerTurn;                         // 기본 3 (유물로 증감)
+    public int SwapsRemaining;                       // 현재 남은 스왑 횟수
+    public Dictionary<GemColor, int> Resources;     // 이번 턴 획득 자원 (턴 종료 시 리셋)
+}
+```
+
 ### 전투 상태머신 흐름
 
 ```
-PlayerInputState
-  → (스왑 완료) → MatchResolveState
-  → (연쇄 종료) → PoisonTickState
-  → (독 틱 완료) → EnemyTurnState
-  → (적 행동 완료) → CombatResultState
-  → (계속) → PlayerInputState
+PlayerInputState          ← 스왑 가능 / 스킬 사용 가능
+  → (EndTurn 버튼)  → PoisonTickState
+  → (독 틱 완료)    → EnemyTurnState
+  → (적 행동 완료)  → ResourceResetState    # 자원 리셋 + 미사용 자원 → 골드 변환 기록
+  → (리셋 완료)     → CombatResultState
+  → (계속)          → PlayerInputState
 ```
+
+> SwapsRemaining == 0 이어도 EndTurn 버튼을 눌러야 턴이 넘어간다 (강제 종료 없음).
 
 ---
 
@@ -472,9 +503,10 @@ UI/
 │   ├── BattleUIController.cs    # 전투 씬 전체 UI 조율
 │   ├── EnemyHUDUI.cs            # HP바, 카운트다운, 행동 아이콘
 │   ├── PlayerHUDUI.cs           # HP바, 방어막, 버프 아이콘
-│   ├── SkillBarUI.cs            # 게이지 바, 퀵슬롯 버튼
+│   ├── GemResourceUI.cs         # 색 자원 현황 + 스왑 횟수 + EndTurn 버튼
+│   ├── SkillBarUI.cs            # 퀵슬롯 버튼 (자원 비용 표시)
 │   ├── SkillDeckUI.cs           # 전체 덱 팝업
-│   ├── ComboUI.cs               # 콤보 카운터, 피버 연출
+│   ├── ComboUI.cs               # 연쇄 카운터, 피버 연출
 │   └── DamageNumberUI.cs        # 풀링된 데미지 텍스트
 ├── Map/
 │   ├── MapScreenUI.cs

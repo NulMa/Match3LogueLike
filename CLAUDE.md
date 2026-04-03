@@ -109,3 +109,10 @@ Firebase → Remote Config → Addressables → SOOverride → Localization → 
 ```
 
 Boot 씬에서만 원격 초기화 수행.
+
+---
+
+## 검증 원칙
+
+복잡도 높은 작업(교착 감지, 상태머신, 저장 직렬화, EventBus 구독 흐름 등)은 구현 후 반례 검토 1회 수행.
+단순 보일러플레이트·SO 스키마·이벤트 구조체는 생략.

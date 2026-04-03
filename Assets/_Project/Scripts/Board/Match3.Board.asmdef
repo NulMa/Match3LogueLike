@@ -3,7 +3,8 @@
     "rootNamespace": "Match3.Board",
     "references": [
         "Match3.Core",
-        "Match3.Data"
+        "Match3.Data",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

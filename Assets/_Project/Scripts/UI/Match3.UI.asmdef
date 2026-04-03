@@ -4,10 +4,7 @@
     "references": [
         "Match3.Core",
         "Match3.Data",
-        "Match3.Board",
-        "Match3.Combat",
-        "Match3.Roguelike",
-        "Match3.Meta"
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

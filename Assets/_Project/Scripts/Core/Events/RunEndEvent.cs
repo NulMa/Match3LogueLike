@@ -1,0 +1,8 @@
+namespace Match3.Core
+{
+    public struct RunEndEvent
+    {
+        public bool IsVictory;
+        public int GoldEarned;
+    }
+}

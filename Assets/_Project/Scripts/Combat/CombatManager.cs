@@ -180,10 +180,18 @@ namespace Match3.Combat
 
         // ── EventBus handlers ─────────────────────────────────────────────
 
+        // 연쇄 배율: 1.0 → 1.5 → 2.0 → 2.0 고정 (플레이테스트 후 SO로 추출)
+        private static float ChainMultiplier(int chainIndex) => chainIndex switch
+        {
+            0 => 1.0f,
+            1 => 1.5f,
+            _ => 2.0f,
+        };
+
         private void OnGemMatched(GemMatchedEvent evt)
         {
-            // 자원 누적
-            int amount = Mathf.Max(1, evt.Count);
+            // 자원 누적 (연쇄 배율 적용)
+            int amount = Mathf.Max(1, Mathf.RoundToInt(evt.Count * ChainMultiplier(evt.ChainIndex)));
             _player.AddResource(evt.Color, amount);
             EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
 

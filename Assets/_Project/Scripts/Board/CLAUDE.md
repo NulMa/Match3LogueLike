@@ -20,7 +20,8 @@
 ## Combat과의 통신
 Board는 Combat을 직접 참조하지 않는다. 매치 결과는 EventBus로만 전달.
 ```csharp
-EventBus.Emit(new GemMatchedEvent { Color = color, Count = count, IsCombo = isCombo });
+EventBus.Emit(new GemMatchedEvent { Color = color, Count = count, ChainIndex = chainIndex });
+// ChainIndex: 0=첫 매치, 1+=연쇄 단계. SwapExecutedEvent는 성공한 스왑 1회마다 발행.
 ```
 
 ## 가중치 풀 (GemSpawner)

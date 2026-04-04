@@ -6,6 +6,6 @@ namespace Match3.Core
     {
         public GemColor Color;
         public int Count;
-        public bool IsCombo;
+        public int ChainIndex;  // 0=첫 매치, 1+=연쇄 단계 (자원 배율 계산에 사용)
     }
 }

@@ -13,7 +13,7 @@ namespace Match3.Board
         {
             _colorData = colorData;
             foreach (var data in colorData)
-                _weights[data.Color] = 1.0f;
+                _weights[data.Color] = data.SpawnWeight > 0f ? data.SpawnWeight : 1.0f;
         }
 
         public void AddWeight(GemColor color, float delta)

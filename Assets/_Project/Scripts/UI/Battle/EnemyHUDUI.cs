@@ -8,24 +8,23 @@ namespace Match3.UI
 {
     public class EnemyHUDUI : MonoBehaviour
     {
-        [SerializeField] private Slider _hpBar;
+        [SerializeField] private Slider   _hpBar;
         [SerializeField] private TMP_Text _hpText;
         [SerializeField] private TMP_Text _nameText;
-        [SerializeField] private TMP_Text _countdownText;
         [SerializeField] private TMP_Text _actionText;
 
         private void OnEnable()
         {
             EventBus.Subscribe<CombatStartedEvent>(OnCombatStarted);
             EventBus.Subscribe<EnemyHpChangedEvent>(OnHpChanged);
-            EventBus.Subscribe<EnemyCountdownChangedEvent>(OnCountdownChanged);
+            EventBus.Subscribe<EnemyCountdownChangedEvent>(OnNextAction);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<CombatStartedEvent>(OnCombatStarted);
             EventBus.Unsubscribe<EnemyHpChangedEvent>(OnHpChanged);
-            EventBus.Unsubscribe<EnemyCountdownChangedEvent>(OnCountdownChanged);
+            EventBus.Unsubscribe<EnemyCountdownChangedEvent>(OnNextAction);
         }
 
         private void OnCombatStarted(CombatStartedEvent evt)
@@ -38,24 +37,26 @@ namespace Match3.UI
         private void OnHpChanged(EnemyHpChangedEvent evt)
             => RefreshHp(evt.CurrentHp, evt.MaxHp);
 
-        private void OnCountdownChanged(EnemyCountdownChangedEvent evt)
+        private void OnNextAction(EnemyCountdownChangedEvent evt)
         {
-            _countdownText.text = evt.Countdown.ToString();
-            _actionText.text    = ActionLabel(evt.ActionType, evt.ActionValue);
+            if (_actionText != null)
+                _actionText.text = ActionLabel(evt.ActionType, evt.ActionValue);
         }
 
         private void RefreshHp(int current, int max)
         {
             _hpBar.value = current;
-            _hpText.text = $"{current}/{max}";
+            if (_hpText != null) _hpText.text = $"{current}/{max}";
         }
 
         private static string ActionLabel(EnemyActionType type, int value) => type switch
         {
-            EnemyActionType.Attack => $"ATK {value}",
-            EnemyActionType.Debuff => $"DBF {value}",
-            EnemyActionType.Buff   => $"BUF {value}",
-            _                      => "???",
+            EnemyActionType.Attack  => $"ATK {value}",
+            EnemyActionType.Defense => $"DEF {value}",
+            EnemyActionType.Debuff  => $"DBF {value}",
+            EnemyActionType.Buff    => $"BUF {value}",
+            EnemyActionType.Special => "SPECIAL",
+            _                       => "???",
         };
     }
 }

@@ -8,13 +8,11 @@ namespace Match3.Combat
     public class CombatManager : MonoBehaviour
     {
         [SerializeField] private PlayerEntity _player;
-        [SerializeField] private EnemyEntity _enemy;
-        [SerializeField] private EnemyData _enemyData;
+        [SerializeField] private EnemyEntity  _enemy;
+        [SerializeField] private EnemyData    _enemyData;
 
         private StateMachine _fsm;
-
-        // 상태 전환 플래그
-        private bool _chainCompleted;
+        private bool _endTurnPressed;
         private bool _enemyActed;
 
         // ── Lifecycle ─────────────────────────────────────────────────────
@@ -27,13 +25,13 @@ namespace Match3.Combat
         private void OnEnable()
         {
             EventBus.Subscribe<GemMatchedEvent>(OnGemMatched);
-            EventBus.Subscribe<BoardChainCompletedEvent>(OnBoardChainCompleted);
+            EventBus.Subscribe<SwapExecutedEvent>(OnSwapExecuted);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<GemMatchedEvent>(OnGemMatched);
-            EventBus.Unsubscribe<BoardChainCompletedEvent>(OnBoardChainCompleted);
+            EventBus.Unsubscribe<SwapExecutedEvent>(OnSwapExecuted);
         }
 
         private void Start()
@@ -50,12 +48,25 @@ namespace Match3.Combat
                 EnemyCurrentHp  = _enemy.CurrentHp,
                 EnemyName       = _enemyData?.EnemyName ?? "???",
             });
-            EmitEnemyCountdown();
+            EmitSwapCount();
+            EmitEnemyNextAction();
         }
 
         private void Update()
         {
             _fsm.OnLogic();
+        }
+
+        // ── UI 버튼에서 호출 ──────────────────────────────────────────────
+
+        public void OnEndTurnPressed()
+        {
+            if (_fsm.ActiveStateName != "PlayerInput") return;
+
+            var unused = _player.FlushResources();
+            EventBus.Emit(new TurnEndedEvent { UnusedResources = unused });
+            EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
+            _endTurnPressed = true;
         }
 
         // ── FSM ───────────────────────────────────────────────────────────
@@ -64,27 +75,16 @@ namespace Match3.Combat
         {
             _fsm = new StateMachine();
 
-            _fsm.AddState("PlayerInput", new State(
-                onEnter: _ => EnterPlayerInput()
-            ));
-            _fsm.AddState("PoisonTick", new State(
-                onEnter: _ => EnterPoisonTick()
-            ));
-            _fsm.AddState("EnemyTurn", new State(
-                onEnter: _ => EnterEnemyTurn()
-            ));
-            _fsm.AddState("CombatResult", new State(
-                onEnter: _ => EnterCombatResult()
-            ));
+            _fsm.AddState("PlayerInput",   new State(onEnter: _ => EnterPlayerInput()));
+            _fsm.AddState("PoisonTick",    new State(onEnter: _ => EnterPoisonTick()));
+            _fsm.AddState("EnemyTurn",     new State(onEnter: _ => EnterEnemyTurn()));
+            _fsm.AddState("CombatResult",  new State(onEnter: _ => EnterCombatResult()));
 
-            // Board 연쇄 완료 → 독 틱
-            _fsm.AddTransition("PlayerInput", "PoisonTick", _ => _chainCompleted);
-            // 독 틱 완료 → 적 턴 (현재는 즉시)
-            _fsm.AddTransition("PoisonTick", "EnemyTurn", _ => true);
-            // 적 행동 완료 → 결과 판정 or 다음 플레이어 턴
-            _fsm.AddTransition("EnemyTurn", "CombatResult",
+            _fsm.AddTransition("PlayerInput",  "PoisonTick",   _ => _endTurnPressed);
+            _fsm.AddTransition("PoisonTick",   "EnemyTurn",    _ => true);
+            _fsm.AddTransition("EnemyTurn",    "CombatResult",
                 _ => _enemyActed && (!_player.IsAlive || !_enemy.IsAlive));
-            _fsm.AddTransition("EnemyTurn", "PlayerInput",
+            _fsm.AddTransition("EnemyTurn",    "PlayerInput",
                 _ => _enemyActed && _player.IsAlive && _enemy.IsAlive);
 
             _fsm.SetStartState("PlayerInput");
@@ -94,8 +94,10 @@ namespace Match3.Combat
 
         private void EnterPlayerInput()
         {
-            _chainCompleted = false;
+            _endTurnPressed = false;
             _player.ExpireShield();
+            _player.ResetSwaps();
+            EmitSwapCount();
         }
 
         private void EnterPoisonTick()
@@ -108,11 +110,7 @@ namespace Match3.Combat
             _enemyActed = false;
 
             if (_enemy.IsAlive)
-            {
-                _enemy.TickCountdown();
-                if (_enemy.IsActionReady)
-                    ExecuteEnemyAction();
-            }
+                ExecuteEnemyAction();
 
             _enemyActed = true;
         }
@@ -120,11 +118,13 @@ namespace Match3.Combat
         private void EnterCombatResult()
         {
             bool victory = !_enemy.IsAlive;
-            EventBus.Emit(new RunEndEvent
+            int gold = 0;
+            if (victory)
             {
-                IsVictory  = victory,
-                GoldEarned = victory ? _enemy.Data?.GoldDrop ?? 0 : 0,
-            });
+                gold = _enemy.Data?.GoldDrop ?? 0;
+                _player.ClearAccumulatedUnused();
+            }
+            EventBus.Emit(new RunEndEvent { IsVictory = victory, GoldEarned = gold });
         }
 
         // ── Enemy action ──────────────────────────────────────────────────
@@ -147,21 +147,34 @@ namespace Match3.Combat
                     });
                     break;
 
-                // Phase 1: BoardIntervention, Buff, Debuff 구현 예정
+                case EnemyActionType.Defense:
+                case EnemyActionType.Buff:
+                case EnemyActionType.Debuff:
+                case EnemyActionType.Special:
+                    // Phase 1에서 구현
+                    break;
             }
 
             _enemy.AdvanceAction();
-            EmitEnemyCountdown();
+            EmitEnemyNextAction();
         }
 
-        private void EmitEnemyCountdown()
+        private void EmitEnemyNextAction()
         {
             var action = _enemy.CurrentAction;
             EventBus.Emit(new EnemyCountdownChangedEvent
             {
-                Countdown   = _enemy.Countdown,
                 ActionType  = action?.ActionType ?? EnemyActionType.Attack,
                 ActionValue = action?.Value ?? 0,
+            });
+        }
+
+        private void EmitSwapCount()
+        {
+            EventBus.Emit(new SwapUsedEvent
+            {
+                SwapsRemaining = _player.SwapsRemaining,
+                SwapsPerTurn   = _player.SwapsPerTurn,
             });
         }
 
@@ -169,10 +182,13 @@ namespace Match3.Combat
 
         private void OnGemMatched(GemMatchedEvent evt)
         {
-            // Phase 1에서 GemColorData SO 조회로 교체
-            int dmg = evt.Count * 5;
-            if (evt.IsCombo) dmg += evt.Count * 2;
+            // 자원 누적
+            int amount = Mathf.Max(1, evt.Count);
+            _player.AddResource(evt.Color, amount);
+            EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
 
+            // Phase 0 임시: 스킬 미구현 기간 동안 매치 → 직접 데미지 (스킬 구현 후 제거)
+            int dmg = evt.Count * 3;
             _enemy.TakeDamage(dmg);
             EventBus.Emit(new DamageEvent { Amount = dmg, IsToPlayer = false });
             EventBus.Emit(new EnemyHpChangedEvent
@@ -182,9 +198,10 @@ namespace Match3.Combat
             });
         }
 
-        private void OnBoardChainCompleted(BoardChainCompletedEvent _)
+        private void OnSwapExecuted(SwapExecutedEvent _)
         {
-            _chainCompleted = true;
+            _player.UseSwap();
+            EmitSwapCount();
         }
     }
 }

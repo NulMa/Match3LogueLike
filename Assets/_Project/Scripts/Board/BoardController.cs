@@ -112,10 +112,11 @@ namespace Match3.Board
 
             if (_matchFinder.FindAllMatches(_grid, COLS, ROWS).Count == 0)
             {
-                SwapGems(a, b); // 매치 없음 → 되돌리기
+                SwapGems(a, b); // 매치 없음 → 되돌리기 (스왑 횟수 소비 없음)
             }
             else
             {
+                EventBus.Emit(new SwapExecutedEvent()); // 성공한 스왑만 횟수 소비
                 _comboTracker.Reset();
                 yield return StartCoroutine(ResolveChainRoutine());
             }
@@ -282,9 +283,9 @@ namespace Match3.Board
             {
                 EventBus.Emit(new GemMatchedEvent
                 {
-                    Color   = kvp.Key,
-                    Count   = kvp.Value,
-                    IsCombo = _comboTracker.ComboCount > 1,
+                    Color      = kvp.Key,
+                    Count      = kvp.Value,
+                    ChainIndex = _comboTracker.ComboCount - 1, // 0=첫 매치
                 });
             }
         }

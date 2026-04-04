@@ -4,31 +4,34 @@
 
 ## 상태머신 흐름
 ```
-PlayerInputState
-  → (스왑 완료) MatchResolveState
-  → (연쇄 종료) PoisonTickState     ← 독 틱: 플레이어 턴 후 / 적 턴 전
-  → (독 틱 완료) EnemyTurnState
-  → (행동 완료) CombatResultState
-  → (계속)      PlayerInputState
+PlayerInput   ← EndTurn 버튼 대기, 스왑/스킬 사용 가능
+  → (EndTurnPressed) PoisonTick
+  → (즉시)           EnemyTurn    ← 적은 매 턴 반드시 행동
+  → (행동 완료)      CombatResult
+  → (계속)           PlayerInput
 ```
-상태 전환은 반드시 `CombatStateMachine`을 통해서만.
+
+## 턴 전환 규칙
+- `CombatManager.OnEndTurnPressed()` — UI 버튼에서 직접 호출
+- 스왑 횟수 소진 후에도 버튼을 눌러야 턴 종료 (강제 종료 없음)
+- 적은 카운트다운 없이 매 턴 시퀀스 순서대로 행동
+
+## 자원 시스템
+- `GemMatchedEvent` 수신 → `PlayerEntity.AddResource()` 누적
+- 턴 종료 시 `FlushResources()` → 미사용 자원 전투 전체 누적 후 리셋
+- 전투 승리 시 누적 미사용 자원 합계 일부를 골드 변환 (Phase 1 구현)
+
+## Phase 0 임시 코드
+`OnGemMatched`에서 매치 → 직접 데미지 계산 중.
+스킬 시스템 구현(Phase 1) 후 제거 예정. 코드에 주석 표시됨.
 
 ## 핵심 규칙
-- Board를 직접 참조 금지 — `GemMatchedEvent` 구독으로 수신
+- Board를 직접 참조 금지 — EventBus로만 수신
 - 스킬은 스왑과 독립 액션 (스왑 횟수 소비 없음)
 - 적은 항상 1마리 (한 손 플레이 기준)
 
-## 방어막 동작
+## 방어막
 ```
-턴 종료 시 소멸 (기본)
+플레이어 턴 시작 시 소멸 (기본)
 초과 피해 = 방어막 초과분만 HP 차감
-유물로 일정 % 이월 가능
 ```
-
-## 스킬 게이지
-공유 게이지 (0~100). 노랑 보석 매치로 충전.
-스킬마다 Cost 다름 — 게이지 ≥ Cost 시 버튼 활성화.
-
-## 적 행동 표시
-카운트다운 숫자 + 다음 행동 아이콘 + 수치 동시 표시.
-스왑 1회마다 카운트다운 1 감소.

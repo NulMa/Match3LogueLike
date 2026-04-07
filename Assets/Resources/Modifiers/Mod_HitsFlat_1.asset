@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98e2763dbd83377bd78543982f0244b4, type: 3}
+  m_Name: Mod_HitsFlat_1
+  m_EditorClassIdentifier: Match3.Data::Match3.Data.Mod_HitsFlat
+  Description: "\uD0C0\uC218 +1"
+  Icon: {fileID: 0}
+  Tag: 0
+  Rarity: 1
+  ApplicableTo: 1
+  Amount: 1

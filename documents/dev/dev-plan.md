@@ -77,6 +77,15 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 - [ ] SkillData SO 3종 (기본 직업 스킬)
 - [ ] SkillExecutor (게이지 소비 → 효과 실행)
 
+**모디파이어 시스템**
+- [ ] 모디파이어 희귀도: `Common / Rare / Epic` (SO 필드)
+- [ ] `ApplicableTo` (`SkillCategoryFlags`): 어느 스킬 카테고리에 붙을 수 있는지 필터
+  - 네이밍 컨벤션: `Mod_{Category}_{Effect}.cs` (예: `Mod_Attack_DamageFlat`, `Mod_Defense_ShieldFlat`, `Mod_Any_CostFlat`)
+- [ ] `BuildTag`: 빌드 컨셉 아이덴티티 태그 (None / Flame / Gambler / …) — 같은 태그 보유 시 드롭 가중치 소폭 증가
+- [ ] `ModifierLibrary` 자동 수집: `Assets/Resources/Modifiers/` 폴더에 SO 추가만 하면 자동 포함 (`Resources.LoadAll`)
+- [ ] 희귀도: `Common / Rare` 2단계. 기본 드롭 가중치 Common 90% / Rare 10% (SO로 관리)
+- [ ] 보유 스킬과 같은 카테고리 태그 모디파이어는 가중치 소폭 증가 (game-design.md 아이템 드롭 시너지 가중치 방식 준용 — 수익 체감 풀 방식)
+
 **유물 시스템**
 - [ ] RelicData SO 10종 (일반 5 / 희귀 3 / 저주 2)
 - [ ] RelicManager (패시브 효과 적용)
@@ -220,7 +229,7 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 |------|-----------|-----------|
 | BM 방향 (B or C) | Phase 1 종료 후 | 미결 |
 | 저주 유물 방향 (강제 vs 선택 혼합) | Phase 1 중 | C (혼합) 확정 |
-| 색맹 접근성 심볼 배정 | Phase 0 아트 시작 시 | 미결 |
+| 색맹 접근성 심볼 배정 | — | 보석 형태 구분으로 해결, 별도 심볼 불필요 |
 | 블록별 역할 분담 고도화 | Phase 1 플레이테스트 후 | 미결 |
 | 턴당 스왑 횟수 조정 | Phase 0 플레이테스트 후 | 임시 1회 |
 | Act 간 HP 이월 방식 | Phase 1 플레이테스트 후 | 미결 |

@@ -171,8 +171,7 @@ public interface IPoolable
 public class GemColorData : ScriptableObject
 {
     public GemColor Color;
-    public Sprite Icon;
-    public Sprite Symbol;          // 색맹 접근성용 심볼
+    public Sprite Icon;            // 보석 스프라이트 (형태로 색맹 접근성 대응)
     public float SpawnWeight;      // 스폰 기본 가중치 (White는 낮게)
 }
 

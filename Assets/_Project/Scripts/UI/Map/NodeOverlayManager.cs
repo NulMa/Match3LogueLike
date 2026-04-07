@@ -1,0 +1,284 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using Match3.Core;
+using Match3.Combat;
+using Match3.Data;
+using Match3.Roguelike;
+using TMPro;
+
+namespace Match3.UI
+{
+    public class NodeOverlayManager : MonoBehaviour
+    {
+        [SerializeField] private Material        _uiMaterial;
+        [SerializeField] private ModifierLibrary _modifierLibrary;
+
+        private Canvas     _canvas;
+        private GameObject _contentRoot;
+        private MapNode    _currentNode;
+
+        // ── 생명주기 ─────────────────────────────────────────────────────
+
+        private void Awake()     => BuildCanvas();
+        private void OnEnable()  => EventBus.Subscribe<ShowNodeOverlayEvent>(OnShow);
+        private void OnDisable() => EventBus.Unsubscribe<ShowNodeOverlayEvent>(OnShow);
+
+        private void OnDestroy()
+        {
+            if (_canvas != null) Destroy(_canvas.gameObject);
+        }
+
+        // ── Canvas 구성 ───────────────────────────────────────────────────
+
+        private void BuildCanvas()
+        {
+            var go = new GameObject("OverlayCanvas");
+            DontDestroyOnLoad(go);
+
+            _canvas = go.AddComponent<Canvas>();
+            _canvas.renderMode   = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 10;
+
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode         = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080, 1920);
+            scaler.matchWidthOrHeight  = 0.5f;
+
+            go.AddComponent<GraphicRaycaster>();
+
+            // 반투명 딤
+            var dim = MakePanel("Dim", go.transform, new Color(0f, 0f, 0f, 0.6f));
+            FillParent(dim);
+
+            // 콘텐츠 카드
+            var card = MakePanel("Content", go.transform, new Color(0.12f, 0.12f, 0.18f, 1f));
+            var rt   = card.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.05f, 0.2f);
+            rt.anchorMax = new Vector2(0.95f, 0.82f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            _contentRoot = card;
+
+            _canvas.gameObject.SetActive(false);
+        }
+
+        // ── 이벤트 ────────────────────────────────────────────────────────
+
+        private void OnShow(ShowNodeOverlayEvent evt)
+        {
+            _currentNode = evt.Node;
+            ClearContent();
+            _canvas.gameObject.SetActive(true);
+
+            switch (evt.Type)
+            {
+                case NodeType.Rest:  BuildRestSkillSelect(); break;
+                case NodeType.Event: BuildEvent();           break;
+                case NodeType.Shop:  BuildShop();            break;
+            }
+        }
+
+        private void Hide()
+        {
+            _canvas.gameObject.SetActive(false);
+            ClearContent();
+            _currentNode = null;
+        }
+
+        private void Complete()
+        {
+            RunManager.CompleteCurrentNode();
+            Hide();
+        }
+
+        private void ClearContent()
+        {
+            foreach (Transform t in _contentRoot.transform)
+                Destroy(t.gameObject);
+        }
+
+        // ── REST 1단계: 스킬 선택 ─────────────────────────────────────────
+
+        private void BuildRestSkillSelect()
+        {
+            MakeLabel("스킬 강화", 48, 0.88f);
+            MakeLabel("강화할 스킬을 선택하세요.", 28, 0.76f);
+
+            // RunManager 시작 스킬 + 런 중 해금 스킬 합산 (중복 제거)
+            var skills = new List<SkillData>(RunManager.PlayerSkills);
+            foreach (var s in RunState.UnlockedSkills)
+                if (!skills.Contains(s)) skills.Add(s);
+
+            if (skills.Count == 0)
+            {
+                MakeLabel("보유 스킬 없음", 30, 0.55f);
+                MakeBtn("나가기", 0.15f, new Color(0.5f, 0.2f, 0.2f), Complete);
+                return;
+            }
+
+            float startY = 0.65f;
+            float step   = 0.12f;
+            for (int i = 0; i < skills.Count; i++)
+            {
+                var skill = skills[i];
+                float y   = startY - i * step;
+                MakeBtn(skill.SkillName, y, new Color(0.18f, 0.35f, 0.65f),
+                    () => BuildRestModifierSelect(skill));
+            }
+
+            MakeBtn("나가기", 0.1f, new Color(0.35f, 0.35f, 0.35f), Complete);
+        }
+
+        // ── REST 2단계: 모디파이어 5선택 ─────────────────────────────────
+
+        private void BuildRestModifierSelect(SkillData skill)
+        {
+            ClearContent();
+            MakeLabel($"[{skill.SkillName}] 강화", 42, 0.9f);
+            MakeLabel("모디파이어를 1개 선택하세요.", 26, 0.8f);
+
+            var pool = BuildModifierPool(skill);
+            var picks = PickRandom(pool, 5, _currentNode.NodeSeed ^ MapNode.SEED_REWARD);
+
+            float startY = 0.68f;
+            float step   = 0.13f;
+            for (int i = 0; i < picks.Count; i++)
+            {
+                var mod = picks[i];
+                float y = startY - i * step;
+                MakeBtn(mod.Description, y, new Color(0.2f, 0.45f, 0.25f), () =>
+                {
+                    RunState.AddModifier(skill, mod);
+                    Complete();
+                });
+            }
+
+            MakeBtn("← 뒤로", 0.08f, new Color(0.35f, 0.35f, 0.35f), BuildRestSkillSelect);
+        }
+
+        // 스킬 카테고리에 맞는 모디파이어 풀 구성
+        private List<SkillModifierData> BuildModifierPool(SkillData skill)
+        {
+            var flag   = (SkillCategoryFlags)(1 << (int)skill.Category);
+            var result = new List<SkillModifierData>();
+            foreach (var mod in _modifierLibrary.AllModifiers)
+                if ((mod.ApplicableTo & flag) != 0 || mod.ApplicableTo == SkillCategoryFlags.Any)
+                    result.Add(mod);
+            return result;
+        }
+
+        // 시드 기반 Fisher-Yates, count개 뽑기
+        private static List<T> PickRandom<T>(List<T> pool, int count, int seed)
+        {
+            var copy = new List<T>(pool);
+            var rng  = new System.Random(seed);
+            for (int i = copy.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (copy[i], copy[j]) = (copy[j], copy[i]);
+            }
+            count = Mathf.Min(count, copy.Count);
+            return copy.GetRange(0, count);
+        }
+
+        // ── EVENT ─────────────────────────────────────────────────────────
+
+        private void BuildEvent()
+        {
+            MakeLabel("이벤트", 48, 0.88f);
+            MakeLabel("낯선 상인이 다가온다.", 30, 0.74f);
+
+            MakeBtn("골드 +30",           0.57f, new Color(0.5f, 0.4f, 0.1f), () => { RunManager.AddGold(30);                       Complete(); });
+            MakeBtn("HP -10, 골드 +60",   0.43f, new Color(0.4f, 0.2f, 0.1f), () => { RunManager.TakeDamage(10); RunManager.AddGold(60); Complete(); });
+            MakeBtn("거절",               0.28f, new Color(0.3f, 0.3f, 0.3f), Complete);
+        }
+
+        // ── SHOP ──────────────────────────────────────────────────────────
+
+        private void BuildShop()
+        {
+            MakeLabel("상점", 48, 0.88f);
+            MakeLabel("(구현 예정)", 30, 0.6f);
+            MakeBtn("나가기", 0.15f, new Color(0.35f, 0.35f, 0.35f), Complete);
+        }
+
+        // ── UI 빌더 유틸 ──────────────────────────────────────────────────
+
+        private GameObject MakePanel(string name, Transform parent, Color color)
+        {
+            var go  = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.layer = 5;
+            go.AddComponent<RectTransform>();
+            var img = go.AddComponent<Image>();
+            img.color    = color;
+            img.material = _uiMaterial;
+            return go;
+        }
+
+        private static void FillParent(GameObject go)
+        {
+            var rt   = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        // anchorY: 카드 내 세로 위치 (0=하단, 1=상단)
+        private void MakeLabel(string text, int fontSize, float anchorY)
+        {
+            var go  = new GameObject("Label");
+            go.transform.SetParent(_contentRoot.transform, false);
+            go.layer = 5;
+            var rt  = go.AddComponent<RectTransform>();
+            rt.anchorMin        = new Vector2(0.05f, anchorY - 0.05f);
+            rt.anchorMax        = new Vector2(0.95f, anchorY + 0.05f);
+            rt.offsetMin        = Vector2.zero;
+            rt.offsetMax        = Vector2.zero;
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.text      = text;
+            tmp.fontSize  = fontSize;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color     = Color.white;
+        }
+
+        private void MakeBtn(string label, float anchorY, Color bgColor, Action onClick)
+        {
+            var go  = new GameObject("Btn");
+            go.transform.SetParent(_contentRoot.transform, false);
+            go.layer = 5;
+            var rt  = go.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.06f, anchorY - 0.055f);
+            rt.anchorMax = new Vector2(0.94f, anchorY + 0.055f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var img = go.AddComponent<Image>();
+            img.color    = onClick != null ? bgColor : new Color(0.25f, 0.25f, 0.25f);
+            img.material = _uiMaterial;
+
+            var btn = go.AddComponent<Button>();
+            btn.interactable = onClick != null;
+            if (onClick != null) btn.onClick.AddListener(() => onClick());
+
+            var txtGO = new GameObject("Text");
+            txtGO.transform.SetParent(go.transform, false);
+            txtGO.layer = 5;
+            var trt = txtGO.AddComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = Vector2.zero;
+            trt.offsetMax = Vector2.zero;
+            var tmp = txtGO.AddComponent<TextMeshProUGUI>();
+            tmp.text               = label;
+            tmp.fontSize           = 26;
+            tmp.alignment          = TextAlignmentOptions.Center;
+            tmp.color              = Color.white;
+            tmp.enableWordWrapping = false;
+            tmp.overflowMode       = TextOverflowModes.Ellipsis;
+        }
+    }
+}

@@ -7,7 +7,6 @@ namespace Match3.Data
     {
         public GemColor Color;
         public Sprite Icon;
-        public Sprite Symbol;       // 색맹 접근성용 심볼
         public float SpawnWeight;   // 기본 스폰 가중치 (White=0.75, 나머지=1.0)
     }
 }

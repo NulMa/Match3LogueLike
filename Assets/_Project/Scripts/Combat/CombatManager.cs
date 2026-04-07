@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Match3.Core;
 using Match3.Data;
 using UnityEngine;
@@ -10,10 +11,13 @@ namespace Match3.Combat
         [SerializeField] private PlayerEntity _player;
         [SerializeField] private EnemyEntity  _enemy;
         [SerializeField] private EnemyData    _enemyData;
+        [SerializeField] private SkillData[]  _startingSkills;
 
-        private StateMachine _fsm;
-        private bool _endTurnPressed;
-        private bool _enemyActed;
+        private StateMachine         _fsm;
+        private bool                 _endTurnPressed;
+        private bool                 _enemyActed;
+        private List<SkillInstance>  _skills;
+        private SkillExecutor        _executor;
 
         // ── Lifecycle ─────────────────────────────────────────────────────
 
@@ -36,8 +40,31 @@ namespace Match3.Combat
 
         private void Start()
         {
-            if (_enemyData != null)
-                _enemy.Initialize(_enemyData);
+            // 맵 노드에서 진입한 경우 시드로 결정된 적 우선, 없으면 인스펙터 값(에디터 테스트용)
+            var enemyData = CombatSetup.PendingEnemy ?? _enemyData;
+            CombatSetup.PendingEnemy = null; // 소비 후 초기화
+            if (enemyData != null)
+                _enemy.Initialize(enemyData);
+
+            _executor = new SkillExecutor(_player, _enemy);
+            _skills   = new List<SkillInstance>();
+
+            // 기본 스킬 + 런 중 해금된 스킬 합산
+            var allSkillData = new List<SkillData>();
+            if (_startingSkills != null)
+                foreach (var d in _startingSkills)
+                    if (d != null) allSkillData.Add(d);
+            foreach (var d in RunState.UnlockedSkills)
+                if (!allSkillData.Contains(d)) allSkillData.Add(d);
+
+            foreach (var data in allSkillData)
+            {
+                var inst = new SkillInstance(data);
+                foreach (var mod in RunState.GetModifiers(data))
+                    inst.AddModifier(mod);
+                _skills.Add(inst);
+            }
+
             _fsm.Init();
 
             EventBus.Emit(new CombatStartedEvent
@@ -50,6 +77,7 @@ namespace Match3.Combat
             });
             EmitSwapCount();
             EmitEnemyNextAction();
+            EventBus.Emit(new SkillsReadyEvent { Skills = _skills, Executor = _executor });
         }
 
         private void Update()
@@ -80,6 +108,7 @@ namespace Match3.Combat
             _fsm.AddState("EnemyTurn",     new State(onEnter: _ => EnterEnemyTurn()));
             _fsm.AddState("CombatResult",  new State(onEnter: _ => EnterCombatResult()));
 
+            _fsm.AddTransition("PlayerInput",  "CombatResult", _ => !_enemy.IsAlive || !_player.IsAlive);
             _fsm.AddTransition("PlayerInput",  "PoisonTick",   _ => _endTurnPressed);
             _fsm.AddTransition("PoisonTick",   "EnemyTurn",    _ => true);
             _fsm.AddTransition("EnemyTurn",    "CombatResult",
@@ -95,14 +124,33 @@ namespace Match3.Combat
         private void EnterPlayerInput()
         {
             _endTurnPressed = false;
-            _player.ExpireShield();
             _player.ResetSwaps();
+            _player.ResetTurnAttackBonus();
+
+            // 방어막은 적 공격을 받은 후 다음 플레이어 턴 시작 시 소멸
+            _player.ExpireShield();
+            EventBus.Emit(new PlayerHpChangedEvent
+            {
+                CurrentHp = _player.CurrentHp,
+                MaxHp     = _player.MaxHp,
+                Shield    = _player.Shield,
+            });
+
             EmitSwapCount();
         }
 
         private void EnterPoisonTick()
         {
-            // Phase 1에서 독 스택 구현 예정 — 현재 즉시 통과
+            if (!_enemy.IsAlive) return;
+
+            var (poisonDmg, bleedDmg) = _enemy.ProcessDotTick();
+
+            if (poisonDmg > 0)
+                EventBus.Emit(new DamageEvent { Amount = poisonDmg, IsToPlayer = false });
+            if (bleedDmg > 0)
+                EventBus.Emit(new DamageEvent { Amount = bleedDmg, IsToPlayer = false });
+            if (poisonDmg > 0 || bleedDmg > 0)
+                EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
         }
 
         private void EnterEnemyTurn()
@@ -137,8 +185,10 @@ namespace Match3.Combat
             switch (action.ActionType)
             {
                 case EnemyActionType.Attack:
-                    _player.TakeDamage(action.Value);
-                    EventBus.Emit(new DamageEvent { Amount = action.Value, IsToPlayer = true });
+                    // 약화는 타격당 내림 적용 — 소수점은 버림 (타격 판정은 유지)
+                    int attackDmg = UnityEngine.Mathf.FloorToInt(action.Value * (1f - _enemy.WeaknessPercent / 100f));
+                    _player.TakeDamage(attackDmg);
+                    EventBus.Emit(new DamageEvent { Amount = attackDmg, IsToPlayer = true });
                     EventBus.Emit(new PlayerHpChangedEvent
                     {
                         CurrentHp = _player.CurrentHp,
@@ -194,16 +244,6 @@ namespace Match3.Combat
             int amount = Mathf.Max(1, Mathf.RoundToInt(evt.Count * ChainMultiplier(evt.ChainIndex)));
             _player.AddResource(evt.Color, amount);
             EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
-
-            // Phase 0 임시: 스킬 미구현 기간 동안 매치 → 직접 데미지 (스킬 구현 후 제거)
-            int dmg = evt.Count * 3;
-            _enemy.TakeDamage(dmg);
-            EventBus.Emit(new DamageEvent { Amount = dmg, IsToPlayer = false });
-            EventBus.Emit(new EnemyHpChangedEvent
-            {
-                CurrentHp = _enemy.CurrentHp,
-                MaxHp     = _enemy.MaxHp,
-            });
         }
 
         private void OnSwapExecuted(SwapExecutedEvent _)

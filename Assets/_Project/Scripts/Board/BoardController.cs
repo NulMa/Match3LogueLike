@@ -9,13 +9,14 @@ namespace Match3.Board
 {
     public class BoardController : MonoBehaviour
     {
-        public const int COLS = 5;
-        public const int ROWS = 7;
+        public const int COLS = 7;
+        public const int ROWS = 6;
 
-        [SerializeField] private GemColorData[] _gemColorData;
-        [SerializeField] private GameObject     _gemPrefab;
-        [SerializeField] private float          _cellSize  = 1f;
-        [SerializeField] private float          _hintDelay = 3f;
+        [SerializeField] private GemColorData[]   _gemColorData;
+        [SerializeField] private GemSpecialData[] _gemSpecialData;
+        [SerializeField] private GameObject       _gemPrefab;
+        [SerializeField] private float            _cellSize  = 1f;
+        [SerializeField] private float            _hintDelay = 3f;
 
         private readonly Gem[,] _grid = new Gem[COLS, ROWS];
         private GemSpawner   _spawner;
@@ -25,9 +26,13 @@ namespace Match3.Board
         private ObjectPool<Gem> _gemPool;
 
         private bool       _isProcessing;
-        private Gem        _selectedGem;
-        private Vector2Int _selectedPos;
+        private Gem        _dragGem;
+        private Vector2Int _dragStartPos;
+        private bool       _isDragging;
         private float      _idleTimer;
+        private Vector2Int _hintPosA;
+        private Vector2Int _hintPosB;
+        private bool       _hintActive;
 
         private void Awake()
         {
@@ -37,6 +42,8 @@ namespace Match3.Board
             _comboTracker = new ComboTracker();
             _gemPool      = new ObjectPool<Gem>(
                 () => Instantiate(_gemPrefab).GetComponent<Gem>(),
+                onGet:     gem => gem.OnSpawn(),
+                onRelease: gem => gem.OnDespawn(),
                 defaultCapacity: COLS * ROWS + 10
             );
         }
@@ -54,46 +61,76 @@ namespace Match3.Board
 
         private void HandleInput()
         {
-            if (!TryGetInputPosition(out var screenPos)) return;
+            bool pressed  = IsPressingThisFrame(out var screenPos);
+            bool held     = IsHeld(out var heldPos);
+            bool released = IsReleasedThisFrame();
 
-            var ray = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, 0f));
-            var hit = Physics2D.Raycast(new Vector2(ray.x, ray.y), Vector2.zero);
-            if (hit.collider == null) return;
-
-            var gem = hit.collider.GetComponent<Gem>();
-            if (gem == null) return;
-
-            _idleTimer = 0f;
-            var pos    = WorldToGrid(gem.transform.position);
-
-            if (_selectedGem == null)
+            if (pressed)
             {
-                _selectedGem = gem;
-                _selectedPos = pos;
+                var gem = GemAtScreen(screenPos);
+                if (gem != null && WorldToGrid(gem.transform.position, out var pos))
+                {
+                    _dragGem      = gem;
+                    _dragStartPos = pos;
+                    _isDragging   = true;
+                    _idleTimer    = 0f;
+                    ClearHint();
+                }
             }
-            else
+
+            if (_isDragging && held)
             {
-                if (IsAdjacent(_selectedPos, pos))
-                    StartCoroutine(TrySwapRoutine(_selectedPos, pos));
-                _selectedGem = null;
+                var target = GemAtScreen(heldPos);
+                if (target != null && target != _dragGem
+                    && WorldToGrid(target.transform.position, out var targetPos)
+                    && IsAdjacent(_dragStartPos, targetPos))
+                {
+                    _isDragging = false;
+                    StartCoroutine(TrySwapRoutine(_dragStartPos, targetPos));
+                }
             }
+
+            if (released)
+                _isDragging = false;
         }
 
-        private static bool TryGetInputPosition(out Vector2 screenPos)
+        private Gem GemAtScreen(Vector2 screenPos)
+        {
+            var world = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, 0f));
+            var hit   = Physics2D.Raycast(new Vector2(world.x, world.y), Vector2.zero);
+            return hit.collider != null ? hit.collider.GetComponent<Gem>() : null;
+        }
+
+        private static bool IsPressingThisFrame(out Vector2 screenPos)
         {
             var touch = Touchscreen.current;
             if (touch != null && touch.primaryTouch.press.wasPressedThisFrame)
-            {
-                screenPos = touch.primaryTouch.position.ReadValue();
-                return true;
-            }
+            { screenPos = touch.primaryTouch.position.ReadValue(); return true; }
             var mouse = Mouse.current;
             if (mouse != null && mouse.leftButton.wasPressedThisFrame)
-            {
-                screenPos = mouse.position.ReadValue();
-                return true;
-            }
+            { screenPos = mouse.position.ReadValue(); return true; }
             screenPos = default;
+            return false;
+        }
+
+        private static bool IsHeld(out Vector2 screenPos)
+        {
+            var touch = Touchscreen.current;
+            if (touch != null && touch.primaryTouch.press.isPressed)
+            { screenPos = touch.primaryTouch.position.ReadValue(); return true; }
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.isPressed)
+            { screenPos = mouse.position.ReadValue(); return true; }
+            screenPos = default;
+            return false;
+        }
+
+        private static bool IsReleasedThisFrame()
+        {
+            var touch = Touchscreen.current;
+            if (touch != null && touch.primaryTouch.press.wasReleasedThisFrame) return true;
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasReleasedThisFrame) return true;
             return false;
         }
 
@@ -102,6 +139,7 @@ namespace Match3.Board
         private IEnumerator TrySwapRoutine(Vector2Int a, Vector2Int b)
         {
             _isProcessing = true;
+            ClearHint();
 
             var gemA = _grid[a.x, a.y];
             var gemB = _grid[b.x, b.y];
@@ -120,8 +158,7 @@ namespace Match3.Board
                 _comboTracker.OnMatchResolved();
                 var comboPos = GetComboPositions(gemA.GemType, gemB.GemType, a, b, gemA.Color, gemB.Color);
                 EmitMatchEvents(comboPos);
-                RemoveGems(comboPos);
-                yield return null;
+                yield return StartCoroutine(RemoveGemsAnimated(comboPos));
 
                 ApplyGravity();
                 yield return null;
@@ -154,8 +191,7 @@ namespace Match3.Board
                     toRemove.Add(rainbowNewPos);
 
                     EmitMatchEvents(toRemove);
-                    RemoveGems(toRemove);
-                    yield return null;
+                    yield return StartCoroutine(RemoveGemsAnimated(toRemove));
 
                     ApplyGravity();
                     yield return null;
@@ -164,6 +200,48 @@ namespace Match3.Board
 
                     yield return StartCoroutine(ResolveChainRoutine());
                 }
+                _isProcessing = false;
+                yield break;
+            }
+
+            // ── 활성 특수 젬 + 일반 젬 (색 매치 불필요) ──────────────────
+            // 여기까지 오면 Rainbow는 없고, 특수+특수도 아님 → 최대 하나만 특수
+            bool aActivatable = gemA != null && IsActivatableSpecial(gemA.GemType);
+            bool bActivatable = gemB != null && IsActivatableSpecial(gemB.GemType);
+
+            if (aActivatable || bActivatable)
+            {
+                EventBus.Emit(new SwapExecutedEvent());
+                SwapGems(a, b);
+                yield return null;
+
+                _comboTracker.Reset();
+                _comboTracker.OnMatchResolved();
+
+                // 스왑 후 위치: gemA → b, gemB → a
+                var toActivate = new HashSet<Vector2Int>();
+                if (aActivatable)
+                {
+                    toActivate.Add(b);
+                    foreach (var ep in ActivateSpecial(b, gemA.GemType, gemA.Color))
+                        toActivate.Add(ep);
+                }
+                if (bActivatable)
+                {
+                    toActivate.Add(a);
+                    foreach (var ep in ActivateSpecial(a, gemB.GemType, gemB.Color))
+                        toActivate.Add(ep);
+                }
+
+                EmitMatchEvents(toActivate);
+                yield return StartCoroutine(RemoveGemsAnimated(toActivate));
+
+                ApplyGravity();
+                yield return null;
+                FillEmpty();
+                yield return null;
+
+                yield return StartCoroutine(ResolveChainRoutine());
                 _isProcessing = false;
                 yield break;
             }
@@ -186,6 +264,9 @@ namespace Match3.Board
             _isProcessing = false;
         }
 
+        private static bool IsActivatableSpecial(GemType t)
+            => t == GemType.CrossH || t == GemType.CrossV;
+
         // ── Chain resolve ─────────────────────────────────────────────────
 
         private IEnumerator ResolveChainRoutine()
@@ -204,6 +285,7 @@ namespace Match3.Board
                         toRemove.Add(p);
 
                 // 2. 특수 젬 활성화 확장
+                // 2a. 매치 집합 내 특수 젬
                 var activated = new List<(Vector2Int pos, GemType type, GemColor color)>();
                 foreach (var p in new List<Vector2Int>(toRemove))
                 {
@@ -211,13 +293,39 @@ namespace Match3.Board
                     if (gem == null || gem.GemType == GemType.Normal) continue;
                     activated.Add((p, gem.GemType, gem.Color));
                 }
+                // 2b. 매치 집합에 인접한 특수 젬 (색 매치 불필요 — CrossH, CrossV)
+                foreach (var p in new List<Vector2Int>(toRemove))
+                {
+                    var neighbors = new[]
+                    {
+                        new Vector2Int(p.x - 1, p.y), new Vector2Int(p.x + 1, p.y),
+                        new Vector2Int(p.x, p.y - 1), new Vector2Int(p.x, p.y + 1),
+                    };
+                    foreach (var n in neighbors)
+                    {
+                        if (!InBounds(n) || toRemove.Contains(n)) continue;
+                        var ng = _grid[n.x, n.y];
+                        if (ng == null || !IsActivatableSpecial(ng.GemType)) continue;
+                        activated.Add((n, ng.GemType, ng.Color));
+                        toRemove.Add(n);
+                    }
+                }
+
                 foreach (var (pos, type, color) in activated)
                 {
                     foreach (var ep in ActivateSpecial(pos, type, color))
+                    {
+                        // 무지개는 폭발 범위에 있어도 제거하지 않음
+                        var g = _grid[ep.x, ep.y];
+                        if (g != null && g.GemType == GemType.Rainbow) continue;
                         toRemove.Add(ep);
+                    }
                 }
 
                 // 3. 특수 젬 생성 예약 (제거 집합에서 스폰 위치 제외)
+                // 이벤트 발행용 스냅샷 — 스폰 위치 제외 전에 캡처
+                var matchedForEvent = new HashSet<Vector2Int>(toRemove);
+
                 var spawns = new List<(Vector2Int pos, GemType type, GemColor color)>();
                 foreach (var g in groups)
                 {
@@ -231,15 +339,14 @@ namespace Match3.Board
                     toRemove.Remove(g.SpecialSpawnPos);
                 }
 
-                // 4. 제거 + 이벤트
-                EmitMatchEvents(toRemove);
-                RemoveGems(toRemove);
+                // 4. 제거 + 이벤트 (스폰 위치 포함 카운트)
+                EmitMatchEvents(matchedForEvent);
+                yield return StartCoroutine(RemoveGemsAnimated(toRemove));
 
                 // 5. 특수 젬 변환 (제거 후 살아남은 위치)
                 foreach (var (pos, type, _) in spawns)
-                    _grid[pos.x, pos.y]?.SetSpecialType(type);
+                    _grid[pos.x, pos.y]?.SetSpecialType(type, GetSpecialIcon(type));
 
-                yield return null;
                 ApplyGravity();
                 yield return null;
                 FillEmpty();
@@ -247,7 +354,20 @@ namespace Match3.Board
             }
 
             _comboTracker.Reset();
-            CheckDeadlock();
+
+            // 교착 시 셔플 후 매치가 생길 수 있으므로 루프로 재검사
+            while (!_solver.HasValidMove(_grid, COLS, ROWS))
+            {
+                ShuffleBoard();
+                yield return null;
+                var afterShuffle = _matchFinder.FindMatchGroups(_grid, COLS, ROWS);
+                if (afterShuffle.Count > 0)
+                {
+                    yield return StartCoroutine(ResolveChainRoutine());
+                    yield break;
+                }
+            }
+
             EventBus.Emit(new BoardChainCompletedEvent());
         }
 
@@ -259,7 +379,7 @@ namespace Match3.Board
             {
                 GemType.CrossH  => GetCrossHPositions(pos.y),
                 GemType.CrossV  => GetCrossVPositions(pos.x),
-                GemType.Bomb    => GetBombPositions(pos),
+
                 GemType.Rainbow => GetColorPositions(color),
                 _               => new HashSet<Vector2Int>(),
             };
@@ -278,19 +398,6 @@ namespace Match3.Board
                 for (int c = 0; c < COLS; c++)
                     for (int r = 0; r < ROWS; r++)
                         if (_grid[c, r] != null) result.Add(new Vector2Int(c, r));
-                return result;
-            }
-
-            if (IsBomb(a) && IsBomb(b))
-            {
-                // 5×5 (두 폭탄 사이 중심)
-                var center = new Vector2Int((posA.x + posB.x) / 2, (posA.y + posB.y) / 2);
-                for (int dc = -2; dc <= 2; dc++)
-                    for (int dr = -2; dr <= 2; dr++)
-                    {
-                        var p = new Vector2Int(center.x + dc, center.y + dr);
-                        if (InBounds(p)) result.Add(p);
-                    }
                 return result;
             }
 
@@ -325,18 +432,6 @@ namespace Match3.Board
             return s;
         }
 
-        private HashSet<Vector2Int> GetBombPositions(Vector2Int center)
-        {
-            var s = new HashSet<Vector2Int>();
-            for (int dc = -1; dc <= 1; dc++)
-                for (int dr = -1; dr <= 1; dr++)
-                {
-                    var p = new Vector2Int(center.x + dc, center.y + dr);
-                    if (InBounds(p)) s.Add(p);
-                }
-            return s;
-        }
-
         private HashSet<Vector2Int> GetColorPositions(GemColor color)
         {
             var s = new HashSet<Vector2Int>();
@@ -352,8 +447,6 @@ namespace Match3.Board
         private static bool IsCross(GemType t)
             => t == GemType.CrossH || t == GemType.CrossV;
 
-        private static bool IsBomb(GemType t)
-            => t == GemType.Bomb;
 
         // ── Grid ──────────────────────────────────────────────────────────
 
@@ -399,6 +492,25 @@ namespace Match3.Board
             }
         }
 
+        private IEnumerator RemoveGemsAnimated(HashSet<Vector2Int> positions)
+        {
+            int remaining = 0;
+            foreach (var pos in positions)
+            {
+                var gem = _grid[pos.x, pos.y];
+                if (gem == null) continue;
+                _grid[pos.x, pos.y] = null;
+                remaining++;
+                gem.PlayDestroyAnimation(() =>
+                {
+                    _gemPool.Release(gem);
+                    remaining--;
+                });
+            }
+            while (remaining > 0)
+                yield return null;
+        }
+
         private void ApplyGravity()
         {
             for (int col = 0; col < COLS; col++)
@@ -424,33 +536,34 @@ namespace Match3.Board
 
         // ── Deadlock ──────────────────────────────────────────────────────
 
-        private void CheckDeadlock()
-        {
-            if (!_solver.HasValidMove(_grid, COLS, ROWS))
-                ShuffleBoard();
-        }
 
         private void ShuffleBoard()
         {
-            var gems = new List<Gem>(COLS * ROWS);
-            for (int col = 0; col < COLS; col++)
-                for (int row = 0; row < ROWS; row++)
-                    if (_grid[col, row] != null) gems.Add(_grid[col, row]);
+            // 특수 젬은 제자리 유지, 일반 젬만 섞기
+            var normalPositions = new List<Vector2Int>();
+            var normalGems      = new List<Gem>();
 
-            for (int i = gems.Count - 1; i > 0; i--)
-            {
-                int j = Random.Range(0, i + 1);
-                (gems[i], gems[j]) = (gems[j], gems[i]);
-            }
-
-            int idx = 0;
             for (int col = 0; col < COLS; col++)
                 for (int row = 0; row < ROWS; row++)
                 {
-                    _grid[col, row] = gems[idx];
-                    _grid[col, row].transform.position = GridToWorld(col, row);
-                    idx++;
+                    var gem = _grid[col, row];
+                    if (gem == null || gem.GemType != GemType.Normal) continue;
+                    normalPositions.Add(new Vector2Int(col, row));
+                    normalGems.Add(gem);
                 }
+
+            for (int i = normalGems.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (normalGems[i], normalGems[j]) = (normalGems[j], normalGems[i]);
+            }
+
+            for (int i = 0; i < normalPositions.Count; i++)
+            {
+                var pos = normalPositions[i];
+                _grid[pos.x, pos.y] = normalGems[i];
+                _grid[pos.x, pos.y].transform.position = GridToWorld(pos.x, pos.y);
+            }
 
             if (!_solver.HasValidMove(_grid, COLS, ROWS))
                 ShuffleBoard();
@@ -464,9 +577,29 @@ namespace Match3.Board
             if (_idleTimer < _hintDelay) return;
 
             _idleTimer = 0f;
+            if (_hintActive) return;
+
             var hint = _solver.FindHint(_grid, COLS, ROWS);
             if (hint.HasValue)
-                Debug.Log($"[Hint] {hint.Value.a} ↔ {hint.Value.b}");
+                ShowHint(hint.Value.a, hint.Value.b);
+        }
+
+        private void ShowHint(Vector2Int a, Vector2Int b)
+        {
+            ClearHint();
+            _hintPosA  = a;
+            _hintPosB  = b;
+            _hintActive = true;
+            _grid[a.x, a.y]?.SetHighlight(true);
+            _grid[b.x, b.y]?.SetHighlight(true);
+        }
+
+        private void ClearHint()
+        {
+            if (!_hintActive) return;
+            _grid[_hintPosA.x, _hintPosA.y]?.SetHighlight(false);
+            _grid[_hintPosB.x, _hintPosB.y]?.SetHighlight(false);
+            _hintActive = false;
         }
 
         // ── Events ────────────────────────────────────────────────────────
@@ -496,17 +629,32 @@ namespace Match3.Board
         // ── Utilities ─────────────────────────────────────────────────────
 
         private Vector3 GridToWorld(int col, int row)
-            => transform.position + new Vector3(col * _cellSize, row * _cellSize, 0f);
-
-        private Vector2Int WorldToGrid(Vector3 world)
         {
+            float offsetX = (COLS - 1) * _cellSize * 0.5f;
+            float offsetY = (ROWS - 1) * _cellSize * 0.5f;
+            return transform.position + new Vector3(col * _cellSize - offsetX, row * _cellSize - offsetY, 0f);
+        }
+
+        private bool WorldToGrid(Vector3 world, out Vector2Int result)
+        {
+            float offsetX = (COLS - 1) * _cellSize * 0.5f;
+            float offsetY = (ROWS - 1) * _cellSize * 0.5f;
             var local = world - transform.position;
-            return new Vector2Int(
-                Mathf.RoundToInt(local.x / _cellSize),
-                Mathf.RoundToInt(local.y / _cellSize));
+            int col = Mathf.RoundToInt((local.x + offsetX) / _cellSize);
+            int row = Mathf.RoundToInt((local.y + offsetY) / _cellSize);
+            result = new Vector2Int(col, row);
+            return col >= 0 && col < COLS && row >= 0 && row < ROWS;
         }
 
         private static bool IsAdjacent(Vector2Int a, Vector2Int b)
             => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y) == 1;
+
+        private Sprite GetSpecialIcon(GemType type)
+        {
+            if (_gemSpecialData == null) return null;
+            foreach (var d in _gemSpecialData)
+                if (d.Type == type) return d.Icon;
+            return null;
+        }
     }
 }

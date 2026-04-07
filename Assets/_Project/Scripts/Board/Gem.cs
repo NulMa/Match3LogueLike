@@ -1,3 +1,4 @@
+using System.Collections;
 using Match3.Data;
 using UnityEngine;
 
@@ -11,11 +12,32 @@ namespace Match3.Board
         public GemColorData Data { get; private set; }
 
         private SpriteRenderer _spriteRenderer;
+        private SpriteRenderer _highlightRenderer;
+        private Vector3        _originalScale;
+        private Sprite         _overrideIcon;
 
         private void Awake()
         {
             _spriteRenderer = GetComponent<SpriteRenderer>();
+            _originalScale  = transform.localScale;
+            CreateHighlight();
         }
+
+        private void CreateHighlight()
+        {
+            var go = new GameObject("Highlight");
+            go.transform.SetParent(transform, false);
+            go.transform.localScale    = Vector3.one * 1.2f;
+            go.transform.localPosition = Vector3.zero;
+
+            _highlightRenderer              = go.AddComponent<SpriteRenderer>();
+            _highlightRenderer.sprite       = FallbackSprite;
+            _highlightRenderer.color        = new UnityEngine.Color(1f, 0.9f, 0f, 0.7f);
+            _highlightRenderer.sortingOrder = _spriteRenderer.sortingOrder - 1;
+            go.SetActive(false);
+        }
+
+        // ── Initialize / Special ─────────────────────────────────────────
 
         public void Initialize(GemColorData data)
         {
@@ -25,21 +47,69 @@ namespace Match3.Board
             RefreshVisual();
         }
 
-        public void SetSpecialType(GemType type)
+        public void SetSpecialType(GemType type, Sprite icon = null)
         {
             GemType = type;
+            if (icon != null) _overrideIcon = icon;
             RefreshVisual();
         }
 
-        // ── 비주얼 ────────────────────────────────────────────────────────
+        // ── Highlight ────────────────────────────────────────────────────
+
+        public void SetHighlight(bool active)
+        {
+            if (_highlightRenderer != null)
+                _highlightRenderer.gameObject.SetActive(active);
+        }
+
+        // ── Destroy animation ────────────────────────────────────────────
+
+        public void PlayDestroyAnimation(System.Action onComplete)
+        {
+            StartCoroutine(DestroyRoutine(onComplete));
+        }
+
+        private IEnumerator DestroyRoutine(System.Action onComplete)
+        {
+            const float DURATION = 0.12f;
+            float elapsed = 0f;
+            var start = transform.localScale;
+
+            while (elapsed < DURATION)
+            {
+                elapsed += Time.deltaTime;
+                transform.localScale = Vector3.Lerp(start, Vector3.zero, elapsed / DURATION);
+                yield return null;
+            }
+            onComplete?.Invoke();
+        }
+
+        // ── Pool ─────────────────────────────────────────────────────────
+
+        public void OnSpawn()
+        {
+            transform.localScale = _originalScale;
+        }
+
+        public void OnDespawn()
+        {
+            Data          = null;
+            GemType       = GemType.Normal;
+            _overrideIcon = null;
+            SetHighlight(false);
+            transform.localScale = _originalScale;
+        }
+
+        // ── Visual ───────────────────────────────────────────────────────
 
         private void RefreshVisual()
         {
             if (Data == null) return;
 
-            if (Data.Icon != null)
+            var icon = _overrideIcon ?? Data.Icon;
+            if (icon != null)
             {
-                _spriteRenderer.sprite = Data.Icon;
+                _spriteRenderer.sprite = icon;
                 _spriteRenderer.color  = SpecialTint(GemType, UnityEngine.Color.white);
             }
             else
@@ -49,18 +119,16 @@ namespace Match3.Board
             }
         }
 
-        // 특수 젬 시각 구분 (Phase 0 폴백 — 스프라이트 없을 때 색으로만 구분)
-        private static UnityEngine.Color SpecialTint(GemType type, UnityEngine.Color baseColor) =>
+        private static UnityEngine.Color SpecialTint(GemType type, UnityEngine.Color base_) =>
             type switch
             {
-                GemType.CrossH  => UnityEngine.Color.Lerp(baseColor, UnityEngine.Color.white, 0.45f),
-                GemType.CrossV  => UnityEngine.Color.Lerp(baseColor, UnityEngine.Color.white, 0.45f),
-                GemType.Bomb    => UnityEngine.Color.Lerp(baseColor, new UnityEngine.Color(1f, 0.5f, 0f), 0.5f),
+                GemType.CrossH  => UnityEngine.Color.Lerp(base_, UnityEngine.Color.white, 0.45f),
+                GemType.CrossV  => UnityEngine.Color.Lerp(base_, UnityEngine.Color.white, 0.45f),
                 GemType.Rainbow => new UnityEngine.Color(0.95f, 0.95f, 1f),
-                _               => baseColor,
+                _               => base_,
             };
 
-        // ── 폴백 스프라이트 ───────────────────────────────────────────────
+        // ── Fallback sprite ───────────────────────────────────────────────
 
         private static Sprite _fallbackSprite;
 
@@ -89,13 +157,5 @@ namespace Match3.Board
             GemColor.White  => new UnityEngine.Color(0.85f, 0.85f, 0.85f),
             _               => UnityEngine.Color.white,
         };
-
-        public void OnSpawn() { }
-
-        public void OnDespawn()
-        {
-            Data    = null;
-            GemType = GemType.Normal;
-        }
     }
 }

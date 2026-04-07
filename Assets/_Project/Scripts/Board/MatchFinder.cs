@@ -154,7 +154,7 @@ namespace Match3.Board
 
             if (len >= 5)
             {
-                group.SpecialToSpawn  = GemType.Bomb;
+                group.SpecialToSpawn  = GemType.Rainbow;
                 group.SpecialSpawnPos = run.Positions[mid];
             }
             else if (len == 4)

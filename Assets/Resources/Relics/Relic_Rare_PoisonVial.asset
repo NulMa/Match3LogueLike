@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Rare_PoisonVial
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: "\uB3C5 \uC555\uBCD1"
-  Description: "\uC2A4\uD82C \uD0C0\uACA9 \uC2DC \uC801\uC5D0\uAC8C \uB3C5 2 \uC2A4\uD0DD \uCD94\uAC00."
+  RelicName: "Poison Vial"
+  Description: "Skill attacks add 2 poison stacks to the enemy."
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 5

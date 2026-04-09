@@ -15,6 +15,6 @@ MonoBehaviour:
   Tag: 0
   Rarity: 0
   ApplicableTo: 1
-  Description: "데미지 +5"
+  Description: "Damage +5"
   Icon: {fileID: 0}
   Amount: 5

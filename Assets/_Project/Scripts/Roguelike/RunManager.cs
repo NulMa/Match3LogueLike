@@ -102,6 +102,7 @@ namespace Match3.Roguelike
             }
 
             RefreshAvailableNodes();
+            EventBus.Emit(new NodeCompletedEvent());
         }
 
         // ── HP ────────────────────────────────────────────────────────────

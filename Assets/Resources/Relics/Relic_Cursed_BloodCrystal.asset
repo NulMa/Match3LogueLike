@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Cursed_BloodCrystal
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: "\uD53C\uC758 \uC218\uC815"
-  Description: "\uACE8\uB4DC 50% \uCD94\uAC00 \uD68D\uB4DD. \uC804\uD22C \uC2DC\uC791 \uC2DC HP 5 \uC18C\uBAA8."
+  RelicName: "Blood Crystal"
+  Description: "Earn +50% gold. Lose 5 HP at combat start."
   Icon: {fileID: 0}
   Rarity: 2
   EffectType: 3

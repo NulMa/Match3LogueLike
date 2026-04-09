@@ -20,6 +20,9 @@
   "enemy.action.special": "SPECIAL",
   "enemy.action.unknown": "???",
 
+  "node.rest.choice_title": "Rest Site",
+  "node.rest.heal_option": "Heal +{0} HP",
+  "node.rest.upgrade_option": "Upgrade a Skill",
   "node.rest.title": "Skill Upgrade",
   "node.rest.subtitle": "Choose a skill to upgrade.",
   "node.rest.no_skills": "No skills owned",

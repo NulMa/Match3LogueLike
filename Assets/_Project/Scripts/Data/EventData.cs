@@ -13,14 +13,17 @@ namespace Match3.Data
         [System.Serializable]
         public class EventChoice
         {
-            public string          Label;
+            public string           Label;
             public EventOutcomeType OutcomeType;
-            public int             Value;        // 수치 (골드량, HP량, % 등)
+            public int              Value;             // 수치 (골드량, HP량, % 등)
+            public EventOutcomeType SecondaryOutcome;  // 복합 결과 (없으면 None)
+            public int              SecondaryValue;
         }
     }
 
     public enum EventOutcomeType
     {
+        None,
         Gold,
         HealFlat,
         HealPercent,

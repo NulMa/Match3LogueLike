@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_HealingHerb
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: "\uCE58\uC720 \uC57D\uCD08"
-  Description: "\uC804\uD22C \uD6C4 \uCD5C\uB300 HP\uC758 10%\uB97C \uD68C\uBCF5."
+  RelicName: "Healing Herb"
+  Description: "Heal 10% max HP after combat."
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 4

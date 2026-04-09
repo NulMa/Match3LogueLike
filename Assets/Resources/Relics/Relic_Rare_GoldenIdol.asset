@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Rare_GoldenIdol
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: "\uAE08\uC81C \uC870\uAC01\uC0C1"
-  Description: "\uC804\uD22C \uD6C4 \uACE8\uB4DC \uD68D\uB4DD\uB7C9 30% \uC99D\uAC00."
+  RelicName: "Golden Idol"
+  Description: "Gold earned +30% after combat."
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 3

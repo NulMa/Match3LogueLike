@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Cursed_VoidStone
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: "\uD5C8\uACF5\uC758 \uB3CC"
-  Description: "\uCD5C\uB300 HP -15. \uB300\uC2E0 \uC2A4\uD82C\uD0C0\uACA9 \uC2DC \uB3C5 3 \uC2A4\uD0DD."
+  RelicName: "Void Stone"
+  Description: "Max HP -15. Skill attacks apply 3 poison stacks."
   Icon: {fileID: 0}
   Rarity: 2
   EffectType: 5

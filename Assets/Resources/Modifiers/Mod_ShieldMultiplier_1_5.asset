@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3324cb779b27322b7685924130bf8f35, type: 3}
   m_Name: Mod_ShieldMultiplier_1_5
   m_EditorClassIdentifier: Match3.Data::Match3.Data.Mod_ShieldMultiplier
-  Description: "\uBC29\uC5B4\uB9C9 x1.2"
+  Description: "Shield x1.2"
   Icon: {fileID: 0}
   Tag: 0
   Rarity: 0

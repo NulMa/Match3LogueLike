@@ -26,7 +26,7 @@ namespace Match3.UI
         private void OnCombatStarted(CombatStartedEvent evt)
         {
             _hpBar.maxValue = evt.PlayerMaxHp;
-            Refresh(evt.PlayerCurrentHp, evt.PlayerMaxHp, 0);
+            Refresh(evt.PlayerCurrentHp, evt.PlayerMaxHp, evt.PlayerShield);
         }
 
         private void OnHpChanged(PlayerHpChangedEvent evt)

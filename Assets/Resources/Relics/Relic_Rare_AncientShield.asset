@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Rare_AncientShield
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: "\uACE0\uB300\uC758 \uBC29\uD328"
-  Description: "\uC804\uD22C \uC2DC\uC791 \uC2DC \uBC29\uC5B4\uB9C9 8 \uD68D\uB4DD."
+  RelicName: "Ancient Shield"
+  Description: "Gain 8 shield at combat start."
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 1

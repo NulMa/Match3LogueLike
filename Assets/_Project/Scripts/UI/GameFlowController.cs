@@ -24,10 +24,15 @@ namespace Match3.UI
             RunManager.StartRun(startingSkills: _startingSkills, enemyPools: _enemyPools);
         }
 
+        // 승리 시 ModifierSelectedEvent 이후에 유물 보상 표시하기 위해 임시 저장
+        private RelicData[] _pendingRelicChoices;
+        private int         _pendingGoldEarned;
+
         private void OnEnable()
         {
             EventBus.Subscribe<NodeSelectedEvent>(OnNodeSelected);
             EventBus.Subscribe<RunEndEvent>(OnRunEnd);
+            EventBus.Subscribe<ModifierSelectedEvent>(OnModifierSelected);
             EventBus.Subscribe<RelicAcquiredEvent>(OnRelicAcquired);
         }
 
@@ -35,6 +40,7 @@ namespace Match3.UI
         {
             EventBus.Unsubscribe<NodeSelectedEvent>(OnNodeSelected);
             EventBus.Unsubscribe<RunEndEvent>(OnRunEnd);
+            EventBus.Unsubscribe<ModifierSelectedEvent>(OnModifierSelected);
             EventBus.Unsubscribe<RelicAcquiredEvent>(OnRelicAcquired);
         }
 
@@ -67,15 +73,28 @@ namespace Match3.UI
         {
             if (evt.IsVictory)
             {
-                // 렐릭 3택1 보상 먼저 → OnRelicAcquired에서 맵으로 이동
-                var choices = PickRelics(3, RunManager.CurrentNode?.NodeSeed ?? 0);
-                EventBus.Emit(new ShowRelicRewardEvent { Choices = choices, GoldEarned = evt.GoldEarned });
+                // 스킬강화(ModifierRewardUI) 완료 후 유물 보상 표시 → OnModifierSelected에서 처리
+                _pendingRelicChoices = PickRelics(3, RunManager.CurrentNode?.NodeSeed ?? 0);
+                _pendingGoldEarned   = evt.GoldEarned;
             }
             else
             {
                 // TODO Phase 1: GameOver 오버레이 표시
                 SceneLoader.Load(SceneLoader.MAP_SCREEN);
             }
+        }
+
+        private void OnModifierSelected(ModifierSelectedEvent _)
+        {
+            if (_pendingRelicChoices == null) return;
+            var choices      = _pendingRelicChoices;
+            _pendingRelicChoices = null;
+
+            var nodeType = RunManager.CurrentNode?.Type ?? NodeType.Combat;
+            if (nodeType == NodeType.Elite || nodeType == NodeType.Boss)
+                EventBus.Emit(new ShowRelicRewardEvent { Choices = choices, GoldEarned = _pendingGoldEarned });
+            else
+                OnRelicAcquired(new RelicAcquiredEvent { Relic = null, GoldEarned = _pendingGoldEarned });
         }
 
         private void OnRelicAcquired(RelicAcquiredEvent evt)

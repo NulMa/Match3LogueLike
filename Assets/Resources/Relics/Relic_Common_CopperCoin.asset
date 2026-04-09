@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_CopperCoin
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: "\uAD6C\uB9AC \uB3D9\uC804"
-  Description: "\uC804\uD22C \uD6C4 \uACE8\uB4DC \uD68D\uB4DD\uB7C9 15% \uC99D\uAC00."
+  RelicName: "Copper Coin"
+  Description: "Gold earned +15% after combat."
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 3

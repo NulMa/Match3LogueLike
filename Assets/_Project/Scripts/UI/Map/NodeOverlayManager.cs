@@ -75,9 +75,9 @@ namespace Match3.UI
 
             switch (evt.Type)
             {
-                case NodeType.Rest:  BuildRestSkillSelect(); break;
-                case NodeType.Event: BuildEvent();           break;
-                case NodeType.Shop:  BuildShop();            break;
+                case NodeType.Rest:  BuildRestChoice();  break;
+                case NodeType.Event: BuildEvent();       break;
+                case NodeType.Shop:  BuildShop();        break;
             }
         }
 
@@ -98,6 +98,23 @@ namespace Match3.UI
         {
             foreach (Transform t in _contentRoot.transform)
                 Destroy(t.gameObject);
+        }
+
+        // ── REST 0단계: 회복 vs 스킬 강화 선택 ───────────────────────────
+
+        private void BuildRestChoice()
+        {
+            MakeLabel(L.Get("node.rest.choice_title"), 48, 0.88f);
+
+            int healAmt = Mathf.RoundToInt(RunManager.MaxHp * 0.3f);
+            MakeBtn(L.Get("node.rest.heal_option", healAmt), 0.62f, new Color(0.25f, 0.55f, 0.25f), () =>
+            {
+                RunManager.HealPercent(0.3f);
+                Complete();
+            });
+
+            MakeBtn(L.Get("node.rest.upgrade_option"), 0.45f, new Color(0.18f, 0.35f, 0.65f), BuildRestSkillSelect);
+            MakeBtn(L.Get("node.exit"), 0.15f, new Color(0.35f, 0.35f, 0.35f), Complete);
         }
 
         // ── REST 1단계: 스킬 선택 ─────────────────────────────────────────
@@ -188,13 +205,63 @@ namespace Match3.UI
 
         private void BuildEvent()
         {
+            var data = _currentNode?.EventData;
+            if (data == null) { BuildEventFallback(); return; }
+
+            MakeLabel(data.Title, 42, 0.88f);
+            if (!string.IsNullOrEmpty(data.Description))
+                MakeLabel(data.Description, 26, 0.76f);
+
+            float startY = data.Description != null ? 0.63f : 0.70f;
+            float step   = 0.14f;
+            for (int i = 0; i < data.Choices.Length; i++)
+            {
+                var choice = data.Choices[i];
+                float y    = startY - i * step;
+                MakeBtn(choice.Label, y, ChoiceColor(choice.OutcomeType),
+                    () => ApplyEventOutcome(choice));
+            }
+        }
+
+        private void BuildEventFallback()
+        {
             MakeLabel(L.Get("node.event.title"), 48, 0.88f);
             MakeLabel(L.Get("node.event.merchant_desc"), 30, 0.74f);
-
-            MakeBtn(L.Get("node.event.gold_30"),              0.57f, new Color(0.5f, 0.4f, 0.1f), () => { RunManager.AddGold(30);                       Complete(); });
-            MakeBtn(L.Get("node.event.risk_gold", 10, 60),    0.43f, new Color(0.4f, 0.2f, 0.1f), () => { RunManager.TakeDamage(10); RunManager.AddGold(60); Complete(); });
-            MakeBtn(L.Get("node.event.refuse"),               0.28f, new Color(0.3f, 0.3f, 0.3f), Complete);
+            MakeBtn(L.Get("node.event.gold_30"),           0.57f, new Color(0.5f, 0.4f, 0.1f), () => { RunManager.AddGold(30); Complete(); });
+            MakeBtn(L.Get("node.event.risk_gold", 10, 60), 0.43f, new Color(0.4f, 0.2f, 0.1f), () => { RunManager.TakeDamage(10); RunManager.AddGold(60); Complete(); });
+            MakeBtn(L.Get("node.event.refuse"),            0.28f, new Color(0.3f, 0.3f, 0.3f), Complete);
         }
+
+        private void ApplyEventOutcome(EventData.EventChoice choice)
+        {
+            ApplySingleOutcome(choice.OutcomeType, choice.Value);
+            if (choice.SecondaryOutcome != EventOutcomeType.None)
+                ApplySingleOutcome(choice.SecondaryOutcome, choice.SecondaryValue);
+            Complete();
+        }
+
+        private static void ApplySingleOutcome(EventOutcomeType type, int value)
+        {
+            switch (type)
+            {
+                case EventOutcomeType.Gold:        RunManager.AddGold(value);            break;
+                case EventOutcomeType.HealFlat:    RunManager.Heal(value);               break;
+                case EventOutcomeType.HealPercent: RunManager.HealPercent(value / 100f); break;
+                case EventOutcomeType.DamageFlat:  RunManager.TakeDamage(value);         break;
+                case EventOutcomeType.MaxHpUp:     RunManager.AddMaxHp(value);           break;
+            }
+        }
+
+        private static Color ChoiceColor(EventOutcomeType type) => type switch
+        {
+            EventOutcomeType.None        => new Color(0.3f, 0.3f, 0.3f),
+            EventOutcomeType.Gold        => new Color(0.5f, 0.4f, 0.1f),
+            EventOutcomeType.HealFlat    => new Color(0.2f, 0.5f, 0.2f),
+            EventOutcomeType.HealPercent => new Color(0.2f, 0.5f, 0.2f),
+            EventOutcomeType.DamageFlat  => new Color(0.5f, 0.2f, 0.2f),
+            EventOutcomeType.MaxHpUp     => new Color(0.35f, 0.25f, 0.6f),
+            _                            => new Color(0.3f, 0.3f, 0.3f),
+        };
 
         // ── SHOP ──────────────────────────────────────────────────────────
 

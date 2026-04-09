@@ -32,6 +32,9 @@ namespace Match3.Combat
             SwapsPerTurn = Mathf.Max(1, SwapsPerTurn + delta);
         }
 
+        // 전투 시작 시 렐릭 보너스 스왑 추가
+        public void AddSwapBonus(int bonus) => SwapsPerTurn += bonus;
+
         // 스왑 1회 소비. 0이어도 강제 종료는 없음 (UI에서 안내만)
         public void UseSwap()
         {

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_SwiftGlove
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: "\uBE60\uB978 \uC7A5\uAC11"
-  Description: "\uD134\uB2F9 \uC2A4\uC653 +1\uD68C."
+  RelicName: "Swift Glove"
+  Description: "+1 swap per turn."
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 2

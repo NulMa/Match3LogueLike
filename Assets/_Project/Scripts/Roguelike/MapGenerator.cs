@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Match3.Data;
+using UnityEngine;
 
 namespace Match3.Roguelike
 {
@@ -8,35 +9,52 @@ namespace Match3.Roguelike
         // 시스템별 시드 분리 상수
         private const int SEED_NODE_TYPE = 0x1111_1111;
         private const int SEED_ENEMY     = 0x2222_2222;
+        private const int SEED_EVENT     = 0x3333_3333;
         private const int COLS         = ActMap.COLS;
         private const int REGULAR_ROWS = ActMap.REGULAR_ROWS;
         private const int TOTAL_ROWS   = ActMap.TOTAL_ROWS;
         private const int REST_ROW     = ActMap.REST_ROW;
         private const int BOSS_ROW     = ActMap.BOSS_ROW;
         private const int EARLY_ROW_MAX     = 3;  // row 0~2: 전투/이벤트/상점만
-        private const int MAX_SHOPS_PER_ACT = 2;
+        // 경로별 노드 타입 상한 (열 단위 근사)
+        private const int MAX_ELITE_PER_COL = 4;
+        private const int MAX_REST_PER_COL  = 2; // REST_ROW 강제 1 별도이므로 합산 3
+        private const int MAX_SHOP_PER_COL  = 3;
 
         public static ActMap Generate(int seed, int actIndex, ActEnemyPool pool = null)
         {
-            var rng      = new System.Random(seed ^ SEED_NODE_TYPE);
-            var enemyRng = new System.Random(seed ^ SEED_ENEMY);
-            var map      = new ActMap { Nodes = new MapNode[TOTAL_ROWS][] };
+            var rng       = new System.Random(seed ^ SEED_NODE_TYPE);
+            var enemyRng  = new System.Random(seed ^ SEED_ENEMY);
+            var eventRng  = new System.Random(seed ^ SEED_EVENT);
+            var map       = new ActMap { Nodes = new MapNode[TOTAL_ROWS][] };
+            var eventPool = UnityEngine.Resources.LoadAll<EventData>("Events");
 
-            int shopCount = 0;
-            var prevTypes = new NodeType?[COLS];
+            // 열 수를 시드 기반으로 3~5 랜덤 결정
+            int cols = ActMap.COLS + rng.Next(0, 3);
+
+            var prevTypes  = new NodeType?[cols];
+            var eliteCount = new int[cols];
+            var restCount  = new int[cols];
+            var shopCount  = new int[cols];
 
             // 일반 행 (0 ~ REGULAR_ROWS-1)
             for (int row = 0; row < REGULAR_ROWS; row++)
             {
-                map.Nodes[row] = new MapNode[COLS];
-                var curTypes = new NodeType?[COLS];
+                map.Nodes[row] = new MapNode[cols];
+                var curTypes = new NodeType?[cols];
 
-                for (int col = 0; col < COLS; col++)
+                for (int col = 0; col < cols; col++)
                 {
-                    var type     = PickNodeType(rng, row, col, prevTypes, ref shopCount);
+                    var type = PickNodeType(rng, row, col, prevTypes,
+                                           eliteCount[col], restCount[col], shopCount[col]);
+                    if (type == NodeType.Elite) eliteCount[col]++;
+                    if (type == NodeType.Rest)  restCount[col]++;
+                    if (type == NodeType.Shop)  shopCount[col]++;
+
                     int nodeSeed = seed ^ (row * 997 + col * 31) ^ (int)type;
                     var node     = new MapNode { Type = type, Row = row, Col = col, NodeSeed = nodeSeed };
                     AssignEnemy(node, pool, enemyRng);
+                    AssignEvent(node, eventPool, eventRng);
                     map.Nodes[row][col] = node;
                     curTypes[col] = type;
                 }
@@ -78,39 +96,49 @@ namespace Match3.Roguelike
             }
         }
 
+        // ── 이벤트 배치 ───────────────────────────────────────────────────
+
+        private static void AssignEvent(MapNode node, EventData[] pool, System.Random rng)
+        {
+            if (node.Type != NodeType.Event) return;
+            if (pool == null || pool.Length == 0) return;
+            node.EventData = pool[rng.Next(pool.Length)];
+        }
+
         // ── 노드 타입 선택 ────────────────────────────────────────────────
 
         private static NodeType PickNodeType(
-            System.Random rng, int row, int col,
-            NodeType?[] prevTypes, ref int shopCount)
+            System.Random rng, int row, int col, NodeType?[] prevTypes,
+            int colElite, int colRest, int colShop)
         {
             // 보스 직전 행: 전부 휴식
             if (row == REST_ROW) return NodeType.Rest;
 
-            bool isEarlyRow    = row < EARLY_ROW_MAX;
-            bool prevWasEvent  = prevTypes[col] == NodeType.Event;
-            bool shopAvailable = shopCount < MAX_SHOPS_PER_ACT;
+            bool isEarlyRow = row < EARLY_ROW_MAX;
+            var  prev       = prevTypes[col];
 
             var pool = new List<(NodeType type, int weight)>
             {
                 (NodeType.Combat, isEarlyRow ? 60 : 45),
             };
 
-            if (!prevWasEvent)
-                pool.Add((NodeType.Event, isEarlyRow ? 25 : 20));
+            // Event: 연속 금지
+            if (prev != NodeType.Event)
+                pool.Add((NodeType.Event, isEarlyRow ? 35 : 30));
 
-            if (shopAvailable)
+            // Elite: 초반 금지, 연속 금지, 경로 상한 4
+            if (!isEarlyRow && prev != NodeType.Elite && colElite < MAX_ELITE_PER_COL)
+                pool.Add((NodeType.Elite, 15));
+
+            // Rest: 초반 금지, 연속 금지, 경로 상한 2 (REST_ROW 별도)
+            if (!isEarlyRow && prev != NodeType.Rest && colRest < MAX_REST_PER_COL)
+                pool.Add((NodeType.Rest, 10));
+
+            // Shop: 연속 금지, 경로 상한 3
+            if (prev != NodeType.Shop && colShop < MAX_SHOP_PER_COL)
                 pool.Add((NodeType.Shop, isEarlyRow ? 15 : 10));
 
-            if (!isEarlyRow)
-            {
-                pool.Add((NodeType.Elite, 15));
-                pool.Add((NodeType.Rest,  10));
-            }
-
-            var result = WeightedPick(rng, pool);
-            if (result == NodeType.Shop) shopCount++;
-            return result;
+            return WeightedPick(rng, pool);
         }
 
         private static NodeType WeightedPick(System.Random rng, List<(NodeType type, int weight)> pool)
@@ -149,12 +177,25 @@ namespace Match3.Roguelike
             for (int t = 0; t < toCols; t++)
             {
                 if (HasIncoming(connections, t)) continue;
-                // 가장 가까운 from 노드에서 연결 시도
                 for (int dist = 0; dist <= cols; dist++)
                 {
-                    if (t - dist >= 0     && TryAdd(connections, t - dist, t)) break;
-                    if (t + dist < cols   && TryAdd(connections, t + dist, t)) break;
+                    if (t - dist >= 0   && TryAdd(connections, t - dist, t)) break;
+                    if (t + dist < cols && TryAdd(connections, t + dist, t)) break;
                 }
+            }
+
+            // 2b. from 쪽 고립 노드 보완 (교차 체크로 연결 못 받은 경우)
+            for (int f = 0; f < cols; f++)
+            {
+                if (HasOutgoing(connections, f)) continue;
+                for (int dist = 0; dist <= toCols; dist++)
+                {
+                    if (f - dist >= 0      && TryAdd(connections, f, Clamp(f - dist, 0, toCols - 1))) break;
+                    if (f + dist < toCols  && TryAdd(connections, f, Clamp(f + dist, 0, toCols - 1))) break;
+                }
+                // 교차 불가 시 교차 허용하고 강제 연결
+                if (!HasOutgoing(connections, f))
+                    connections.Add((f, Clamp(f, 0, toCols - 1)));
             }
 
             // 3. 추가 연결 (40% 확률, ±1 범위)
@@ -195,6 +236,13 @@ namespace Match3.Roguelike
         {
             foreach (var (_, to) in connections)
                 if (to == t) return true;
+            return false;
+        }
+
+        private static bool HasOutgoing(List<(int f, int t)> connections, int f)
+        {
+            foreach (var (from, _) in connections)
+                if (from == f) return true;
             return false;
         }
 

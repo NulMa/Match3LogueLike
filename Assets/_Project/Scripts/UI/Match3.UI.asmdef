@@ -6,7 +6,8 @@
         "Match3.Data",
         "Match3.Combat",
         "Match3.Roguelike",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

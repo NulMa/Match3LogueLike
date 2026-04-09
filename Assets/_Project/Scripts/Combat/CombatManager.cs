@@ -87,6 +87,7 @@ namespace Match3.Combat
             {
                 PlayerMaxHp     = _player.MaxHp,
                 PlayerCurrentHp = _player.CurrentHp,
+                PlayerShield    = _player.Shield,
                 EnemyMaxHp      = _enemy.MaxHp,
                 EnemyCurrentHp  = _enemy.CurrentHp,
                 EnemyName       = _enemyData?.EnemyName ?? "???",

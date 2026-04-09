@@ -35,12 +35,12 @@ namespace Match3.Combat
 
         protected override void Awake() { }
 
-        public void Initialize(EnemyData data)
+        public void Initialize(EnemyData data, float hpMultiplier = 1f)
         {
             _data        = data;
             _actionIndex = 0;
             _statusEffects.Clear();
-            SetHp(data.BaseHp);
+            SetHp(UnityEngine.Mathf.RoundToInt(data.BaseHp * hpMultiplier));
         }
 
         // 행동 실행 후 다음 행동으로 순환

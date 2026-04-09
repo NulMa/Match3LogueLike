@@ -8,7 +8,7 @@ namespace Match3.Core
     public static class LocalizationManager
     {
         private static Dictionary<string, string> _table;
-        private static string _lang = "ko";
+        private static string _lang = "en";
 
         public static string CurrentLanguage => _lang;
 

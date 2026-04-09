@@ -20,6 +20,9 @@
   "enemy.action.special": "특수",
   "enemy.action.unknown": "???",
 
+  "node.rest.choice_title": "휴식처",
+  "node.rest.heal_option": "HP +{0} 회복",
+  "node.rest.upgrade_option": "스킬 강화",
   "node.rest.title": "스킬 강화",
   "node.rest.subtitle": "강화할 스킬을 선택하세요.",
   "node.rest.no_skills": "보유 스킬 없음",

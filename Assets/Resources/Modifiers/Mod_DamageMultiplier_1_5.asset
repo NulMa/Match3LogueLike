@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db3bddb74e8c30acd4de7454fc2351b4, type: 3}
   m_Name: Mod_DamageMultiplier_1_5
   m_EditorClassIdentifier: Match3.Data::Match3.Data.Mod_DamageMultiplier
-  Description: "\uB370\uBBF8\uC9C0 x1.5"
+  Description: "Damage x1.5"
   Icon: {fileID: 0}
   Tag: 0
   Rarity: 0

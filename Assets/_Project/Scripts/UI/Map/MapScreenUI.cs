@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using Match3.Core;
 using Match3.Data;
@@ -23,6 +26,8 @@ namespace Match3.UI
         private RectTransform            _mapContent;
         private ScrollRect               _scrollRect;
         private readonly List<MapNodeUI> _allNodeUIs   = new List<MapNodeUI>();
+        private static bool              _eventSystemCreated;
+        private TextMeshProUGUI          _hpText;
 
         // 행×열 → x 오프셋 (시드 기반 랜덤, 선 그리기에서도 재사용)
         private readonly Dictionary<(int, int), float> _xJitter = new Dictionary<(int, int), float>();
@@ -30,8 +35,19 @@ namespace Match3.UI
         // ── 생명주기 ──────────────────────────────────────────────────────
 
         private void Awake()     => BuildCanvasHierarchy();
-        private void OnEnable()  => EventBus.Subscribe<NodeSelectedEvent>(OnNodeSelected);
-        private void OnDisable() => EventBus.Unsubscribe<NodeSelectedEvent>(OnNodeSelected);
+        private void OnEnable()
+        {
+            EventBus.Subscribe<NodeSelectedEvent>(OnNodeSelected);
+            EventBus.Subscribe<NodeCompletedEvent>(OnNodeCompleted);
+            EventBus.Subscribe<RunHpChangedEvent>(OnHpChanged);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<NodeSelectedEvent>(OnNodeSelected);
+            EventBus.Unsubscribe<NodeCompletedEvent>(OnNodeCompleted);
+            EventBus.Unsubscribe<RunHpChangedEvent>(OnHpChanged);
+        }
 
         // ── 외부 호출 ─────────────────────────────────────────────────────
 
@@ -61,8 +77,44 @@ namespace Match3.UI
 
             canvasGO.AddComponent<GraphicRaycaster>();
 
+            // EventSystem이 없으면 버튼 클릭이 동작하지 않음 (한 번만 생성)
+            if (!_eventSystemCreated)
+            {
+                _eventSystemCreated = true;
+                var esGO = new GameObject("EventSystem");
+                DontDestroyOnLoad(esGO);
+                esGO.AddComponent<EventSystem>();
+                esGO.AddComponent<InputSystemUIInputModule>();
+            }
+
+            // ── HP 표시 (상단 고정) ───────────────────────────────────────
+            var hpBarGO = MakeRT("HpBar", canvasGO.transform);
+            var hpBarRT = hpBarGO.GetComponent<RectTransform>();
+            hpBarRT.anchorMin        = new Vector2(0f, 0.93f);
+            hpBarRT.anchorMax        = new Vector2(1f, 1f);
+            hpBarRT.offsetMin        = Vector2.zero;
+            hpBarRT.offsetMax        = Vector2.zero;
+            SetImg(hpBarGO, new Color(0.05f, 0.05f, 0.1f, 0.95f));
+
+            var hpTextGO = MakeRT("HpText", hpBarGO.transform);
+            var hpTextRT = hpTextGO.GetComponent<RectTransform>();
+            hpTextRT.anchorMin = Vector2.zero;
+            hpTextRT.anchorMax = Vector2.one;
+            hpTextRT.offsetMin = new Vector2(20f, 0f);
+            hpTextRT.offsetMax = Vector2.zero;
+            _hpText = hpTextGO.AddComponent<TextMeshProUGUI>();
+            _hpText.fontSize  = 36;
+            _hpText.alignment = TextAlignmentOptions.MidlineLeft;
+            _hpText.color     = new Color(1f, 0.35f, 0.35f);
+            RefreshHpText();
+
+            // ── 맵 스크롤 영역 (HP 바 아래) ──────────────────────────────
             var scrollGO = MakeRT("MapScroll", canvasGO.transform);
-            FillParent(scrollGO);
+            var scrollRT = scrollGO.GetComponent<RectTransform>();
+            scrollRT.anchorMin = new Vector2(0f, 0f);
+            scrollRT.anchorMax = new Vector2(1f, 0.93f);
+            scrollRT.offsetMin = Vector2.zero;
+            scrollRT.offsetMax = Vector2.zero;
             SetImg(scrollGO, new Color(0.08f, 0.08f, 0.12f, 1f));
             _scrollRect = scrollGO.AddComponent<ScrollRect>();
             _scrollRect.horizontal        = false;
@@ -284,7 +336,17 @@ namespace Match3.UI
             _scrollRect.verticalNormalizedPosition = normalized;
         }
 
-        private void OnNodeSelected(NodeSelectedEvent _)
+        private void OnNodeSelected(NodeSelectedEvent _)   => RefreshAllNodes();
+        private void OnNodeCompleted(NodeCompletedEvent _)  => RefreshAllNodes();
+        private void OnHpChanged(RunHpChangedEvent _)       => RefreshHpText();
+
+        private void RefreshHpText()
+        {
+            if (_hpText == null) return;
+            _hpText.text = $"♥  {RunManager.CurrentHp} / {RunManager.MaxHp}";
+        }
+
+        private void RefreshAllNodes()
         {
             foreach (var ui in _allNodeUIs) ui.Refresh();
         }

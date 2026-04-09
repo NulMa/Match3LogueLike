@@ -1,5 +1,6 @@
 using Match3.Core;
 using TMPro;
+using L = Match3.Core.LocalizationManager;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -27,29 +28,29 @@ namespace Match3.UI
         private void OnEnable()
         {
             EventBus.Subscribe<RunEndEvent>(OnRunEnd);
-            EventBus.Subscribe<ModifierSelectedEvent>(OnModifierSelected);
+            EventBus.Subscribe<RelicAcquiredEvent>(OnRelicAcquired);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<RunEndEvent>(OnRunEnd);
-            EventBus.Unsubscribe<ModifierSelectedEvent>(OnModifierSelected);
+            EventBus.Unsubscribe<RelicAcquiredEvent>(OnRelicAcquired);
         }
 
         private void OnRunEnd(RunEndEvent evt)
         {
             _pending = evt;
             if (!evt.IsVictory) ShowResult(evt);
-            // 승리는 ModifierSelectedEvent 후 표시
+            // 승리는 렐릭 선택(RelicAcquiredEvent) 후 표시
         }
 
-        private void OnModifierSelected(ModifierSelectedEvent _) => ShowResult(_pending);
+        private void OnRelicAcquired(RelicAcquiredEvent _) => ShowResult(_pending);
 
         private void ShowResult(RunEndEvent evt)
         {
-            _titleText.text = evt.IsVictory ? "Victory!" : "Defeat";
+            _titleText.text = L.Get(evt.IsVictory ? "combat.victory" : "combat.defeat");
             if (_goldText != null)
-                _goldText.text = evt.IsVictory ? $"Gold +{evt.GoldEarned}" : string.Empty;
+                _goldText.text = evt.IsVictory ? L.Get("combat.gold_earned", evt.GoldEarned) : string.Empty;
             Show();
         }
 

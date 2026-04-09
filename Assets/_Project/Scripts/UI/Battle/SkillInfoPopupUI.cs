@@ -1,5 +1,7 @@
 using Match3.Combat;
+using Match3.Core;
 using TMPro;
+using L = Match3.Core.LocalizationManager;
 using UnityEngine;
 
 namespace Match3.UI
@@ -53,19 +55,19 @@ namespace Match3.UI
         private static string BuildStatsString(Match3.Data.ComputedSkill comp)
         {
             var sb = new System.Text.StringBuilder();
-            if (comp.AttackBonus > 0) sb.AppendLine($"Attack +{comp.AttackBonus} this turn");
+            if (comp.AttackBonus > 0) sb.AppendLine(L.Get("skill.attack_bonus", comp.AttackBonus));
             if (comp.Damage > 0)
             {
                 if (comp.Hits > 1)
-                    sb.AppendLine($"DMG: {comp.Damage} x{comp.Hits} hits");
+                    sb.AppendLine(L.Get("skill.dmg_multi", comp.Damage, comp.Hits));
                 else
-                    sb.AppendLine($"DMG: {comp.Damage}");
+                    sb.AppendLine(L.Get("skill.dmg_single", comp.Damage));
             }
-            if (comp.Shield > 0) sb.AppendLine($"Shield: {comp.Shield}");
-            if (comp.Heal   > 0) sb.AppendLine($"Heal: {comp.Heal}");
-            if (comp.BurnPerDamage   > 0) sb.AppendLine($"Burn: 1 stack per {comp.BurnPerDamage} dmg");
+            if (comp.Shield > 0) sb.AppendLine(L.Get("skill.shield", comp.Shield));
+            if (comp.Heal   > 0) sb.AppendLine(L.Get("skill.heal",   comp.Heal));
+            if (comp.BurnPerDamage   > 0) sb.AppendLine(L.Get("skill.burn", comp.BurnPerDamage));
             if (comp.WeaknessPercent > 0 && comp.WeaknessDuration > 0)
-                sb.AppendLine($"Weakness: -{comp.WeaknessPercent}% dmg for {comp.WeaknessDuration} turns");
+                sb.AppendLine(L.Get("skill.weakness", comp.WeaknessPercent, comp.WeaknessDuration));
             return sb.ToString().TrimEnd();
         }
 
@@ -74,7 +76,7 @@ namespace Match3.UI
             if (skill.Modifiers.Count == 0) return string.Empty;
             var sb = new System.Text.StringBuilder();
             foreach (var mod in skill.Modifiers)
-                sb.AppendLine($"+ {mod.Description}");
+                sb.AppendLine(L.Get("skill.modifier_bonus", mod.Description));
             return sb.ToString().TrimEnd();
         }
     }

@@ -7,6 +7,7 @@ using Match3.Combat;
 using Match3.Data;
 using Match3.Roguelike;
 using TMPro;
+using L = Match3.Core.LocalizationManager;
 
 namespace Match3.UI
 {
@@ -103,8 +104,8 @@ namespace Match3.UI
 
         private void BuildRestSkillSelect()
         {
-            MakeLabel("스킬 강화", 48, 0.88f);
-            MakeLabel("강화할 스킬을 선택하세요.", 28, 0.76f);
+            MakeLabel(L.Get("node.rest.title"), 48, 0.88f);
+            MakeLabel(L.Get("node.rest.subtitle"), 28, 0.76f);
 
             // RunManager 시작 스킬 + 런 중 해금 스킬 합산 (중복 제거)
             var skills = new List<SkillData>(RunManager.PlayerSkills);
@@ -113,8 +114,8 @@ namespace Match3.UI
 
             if (skills.Count == 0)
             {
-                MakeLabel("보유 스킬 없음", 30, 0.55f);
-                MakeBtn("나가기", 0.15f, new Color(0.5f, 0.2f, 0.2f), Complete);
+                MakeLabel(L.Get("node.rest.no_skills"), 30, 0.55f);
+                MakeBtn(L.Get("node.exit"), 0.15f, new Color(0.5f, 0.2f, 0.2f), Complete);
                 return;
             }
 
@@ -128,7 +129,7 @@ namespace Match3.UI
                     () => BuildRestModifierSelect(skill));
             }
 
-            MakeBtn("나가기", 0.1f, new Color(0.35f, 0.35f, 0.35f), Complete);
+            MakeBtn(L.Get("node.exit"), 0.1f, new Color(0.35f, 0.35f, 0.35f), Complete);
         }
 
         // ── REST 2단계: 모디파이어 5선택 ─────────────────────────────────
@@ -136,8 +137,8 @@ namespace Match3.UI
         private void BuildRestModifierSelect(SkillData skill)
         {
             ClearContent();
-            MakeLabel($"[{skill.SkillName}] 강화", 42, 0.9f);
-            MakeLabel("모디파이어를 1개 선택하세요.", 26, 0.8f);
+            MakeLabel(L.Get("node.rest.skill_upgrade_title", skill.SkillName), 42, 0.9f);
+            MakeLabel(L.Get("node.rest.modifier_prompt"), 26, 0.8f);
 
             var pool = BuildModifierPool(skill);
             var picks = PickRandom(pool, 5, _currentNode.NodeSeed ^ MapNode.SEED_REWARD);
@@ -155,7 +156,7 @@ namespace Match3.UI
                 });
             }
 
-            MakeBtn("← 뒤로", 0.08f, new Color(0.35f, 0.35f, 0.35f), BuildRestSkillSelect);
+            MakeBtn(L.Get("node.back"), 0.08f, new Color(0.35f, 0.35f, 0.35f), BuildRestSkillSelect);
         }
 
         // 스킬 카테고리에 맞는 모디파이어 풀 구성
@@ -187,21 +188,21 @@ namespace Match3.UI
 
         private void BuildEvent()
         {
-            MakeLabel("이벤트", 48, 0.88f);
-            MakeLabel("낯선 상인이 다가온다.", 30, 0.74f);
+            MakeLabel(L.Get("node.event.title"), 48, 0.88f);
+            MakeLabel(L.Get("node.event.merchant_desc"), 30, 0.74f);
 
-            MakeBtn("골드 +30",           0.57f, new Color(0.5f, 0.4f, 0.1f), () => { RunManager.AddGold(30);                       Complete(); });
-            MakeBtn("HP -10, 골드 +60",   0.43f, new Color(0.4f, 0.2f, 0.1f), () => { RunManager.TakeDamage(10); RunManager.AddGold(60); Complete(); });
-            MakeBtn("거절",               0.28f, new Color(0.3f, 0.3f, 0.3f), Complete);
+            MakeBtn(L.Get("node.event.gold_30"),              0.57f, new Color(0.5f, 0.4f, 0.1f), () => { RunManager.AddGold(30);                       Complete(); });
+            MakeBtn(L.Get("node.event.risk_gold", 10, 60),    0.43f, new Color(0.4f, 0.2f, 0.1f), () => { RunManager.TakeDamage(10); RunManager.AddGold(60); Complete(); });
+            MakeBtn(L.Get("node.event.refuse"),               0.28f, new Color(0.3f, 0.3f, 0.3f), Complete);
         }
 
         // ── SHOP ──────────────────────────────────────────────────────────
 
         private void BuildShop()
         {
-            MakeLabel("상점", 48, 0.88f);
-            MakeLabel("(구현 예정)", 30, 0.6f);
-            MakeBtn("나가기", 0.15f, new Color(0.35f, 0.35f, 0.35f), Complete);
+            MakeLabel(L.Get("node.shop.title"), 48, 0.88f);
+            MakeLabel(L.Get("node.shop.coming_soon"), 30, 0.6f);
+            MakeBtn(L.Get("node.exit"), 0.15f, new Color(0.35f, 0.35f, 0.35f), Complete);
         }
 
         // ── UI 빌더 유틸 ──────────────────────────────────────────────────

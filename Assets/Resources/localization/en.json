@@ -1,0 +1,52 @@
+{
+  "combat.victory": "Victory!",
+  "combat.defeat": "Defeat",
+  "combat.gold_earned": "Gold +{0}",
+
+  "relic_reward.title": "Reward — Choose a Relic",
+  "relic_reward.gold": "Gold +{0}",
+  "relic_reward.no_reward": "No reward (continue)",
+  "relic_reward.rarity_label": "[{0}] {1}",
+
+  "modifier_reward.choose_skill": "Reward: Choose a skill",
+  "modifier_reward.upgrade_skill": "Upgrade: {0}",
+  "modifier_reward.unlock_skill": "[Unlock] {0}",
+  "modifier_reward.rare_label": "[Rare] {0}",
+
+  "enemy.action.attack": "ATK {0}",
+  "enemy.action.defense": "DEF {0}",
+  "enemy.action.debuff": "DBF {0}",
+  "enemy.action.buff": "BUF {0}",
+  "enemy.action.special": "SPECIAL",
+  "enemy.action.unknown": "???",
+
+  "node.rest.title": "Skill Upgrade",
+  "node.rest.subtitle": "Choose a skill to upgrade.",
+  "node.rest.no_skills": "No skills owned",
+  "node.rest.skill_upgrade_title": "{0} Upgrade",
+  "node.rest.modifier_prompt": "Choose 1 modifier.",
+  "node.back": "← Back",
+  "node.exit": "Exit",
+  "node.event.title": "Event",
+  "node.event.merchant_desc": "A strange merchant approaches.",
+  "node.event.gold_30": "Gold +30",
+  "node.event.risk_gold": "HP -{0}, Gold +{1}",
+  "node.event.refuse": "Refuse",
+  "node.shop.title": "Shop",
+  "node.shop.coming_soon": "(Coming soon)",
+
+  "skill.attack_bonus": "Attack +{0} this turn",
+  "skill.dmg_multi": "DMG: {0} x{1} hits",
+  "skill.dmg_single": "DMG: {0}",
+  "skill.shield": "Shield: {0}",
+  "skill.heal": "Heal: {0}",
+  "skill.burn": "Burn: 1 stack per {0} dmg",
+  "skill.weakness": "Weakness: -{0}% dmg for {1} turns",
+  "skill.modifier_bonus": "+ {0}",
+
+  "swap.count": "SWAP {0}/{1}",
+
+  "rarity.common": "Common",
+  "rarity.rare": "Rare",
+  "rarity.cursed": "Cursed"
+}

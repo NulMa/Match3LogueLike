@@ -30,8 +30,8 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 - [x] 상태머신 기본 구조 (PlayerInput → MatchResolve → EnemyTurn)
 - [x] 플레이어 HP / 방어막 (턴 종료 소멸)
 - [x] 적 1종, 카운트다운 + 단순 공격 1패턴
-- [ ] 독 틱 (플레이어 턴 종료 후)
-- [ ] 콤보 카운터 (배율 계산)
+- [x] 독 틱 (플레이어 턴 종료 후)
+- [x] 콤보 카운터 (배율 계산)
 
 
 **UI (최소)**
@@ -66,56 +66,55 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 ### 구현 목록
 
 **로그라이크 구조 (Match3.Roguelike)**
-- [ ] RunManager (런 상태: Act, Node, HP, Gold, 보유 아이템)
+- [x] RunManager (런 상태: Act, Node, HP, Gold, 보유 아이템)
 - [ ] 노드 단위 자동저장 (SaveManager)
-- [ ] 맵 생성 (3 Act × 노드 분기, 시드 기반)
-- [ ] 노드 종류: 일반 전투 / 엘리트 / 이벤트 / 상점 / 휴식 / 보스
+- [x] 맵 생성 (3 Act × 노드 분기, 시드 기반)
+- [x] 노드 종류: 일반 전투 / 엘리트 / 이벤트 / 상점 / 휴식 / 보스 (보스 패턴 미구현)
 
 **스킬 시스템**
-- [ ] 공유 게이지 바 UI (중앙 영역)
-- [ ] 퀵슬롯 3~4개 + 전체 덱 팝업 버튼
-- [ ] SkillData SO 3종 (기본 직업 스킬)
-- [ ] SkillExecutor (게이지 소비 → 효과 실행)
+- [x] 공유 게이지 바 UI (중앙 영역)
+- [x] 퀵슬롯 3~4개 + 전체 덱 팝업 버튼
+- [x] SkillData SO 6종 (Strike / Guard / Heal / Empower / Poison / Weaken)
+- [x] SkillExecutor (자원 소비 → 효과 실행)
 
 **모디파이어 시스템**
-- [ ] 모디파이어 희귀도: `Common / Rare / Epic` (SO 필드)
-- [ ] `ApplicableTo` (`SkillCategoryFlags`): 어느 스킬 카테고리에 붙을 수 있는지 필터
-  - 네이밍 컨벤션: `Mod_{Category}_{Effect}.cs` (예: `Mod_Attack_DamageFlat`, `Mod_Defense_ShieldFlat`, `Mod_Any_CostFlat`)
-- [ ] `BuildTag`: 빌드 컨셉 아이덴티티 태그 (None / Flame / Gambler / …) — 같은 태그 보유 시 드롭 가중치 소폭 증가
-- [ ] `ModifierLibrary` 자동 수집: `Assets/Resources/Modifiers/` 폴더에 SO 추가만 하면 자동 포함 (`Resources.LoadAll`)
-- [ ] 희귀도: `Common / Rare` 2단계. 기본 드롭 가중치 Common 90% / Rare 10% (SO로 관리)
-- [ ] 보유 스킬과 같은 카테고리 태그 모디파이어는 가중치 소폭 증가 (game-design.md 아이템 드롭 시너지 가중치 방식 준용 — 수익 체감 풀 방식)
+- [x] 모디파이어 희귀도: `Common / Rare` (SO 필드)
+- [x] `ApplicableTo` (`SkillCategoryFlags`): 어느 스킬 카테고리에 붙을 수 있는지 필터
+- [x] `BuildTag`: 빌드 컨셉 아이덴티티 태그 — 같은 태그 보유 시 드롭 가중치 소폭 증가
+- [x] `ModifierLibrary` 자동 수집: `Assets/Resources/Modifiers/` 폴더 (`Resources.LoadAll`)
+- [x] 희귀도: `Common / Rare` 2단계. 기본 드롭 가중치 Common 90% / Rare 10%
+- [x] 보유 스킬 카테고리 태그 가중치 증가 (ModifierRewardUI.TagBonus)
 
 **유물 시스템**
-- [ ] RelicData SO 10종 (일반 5 / 희귀 3 / 저주 2)
-- [ ] RelicManager (패시브 효과 적용)
-- [ ] 전투 승리 후 3택1 보상 UI
+- [x] RelicData SO 10종 (일반 5 / 희귀 3 / 저주 2)
+- [x] RelicManager (패시브 효과 적용)
+- [x] 전투 승리 후 3택1 보상 UI
 
 **스폰 가중치 시스템**
-- [ ] GemSpawner 가중치 풀 구현
+- [x] GemSpawner 가중치 풀 구현
 - [ ] 유물 획득 → 색 가중치 반영
 
 **아이템 드롭 시너지 가중치**
-- [ ] ItemDropSystem (태그 기반 풀)
+- [ ] ItemDropSystem (태그 기반 풀, 현재는 ModifierRewardUI 내 인라인)
 - [ ] 아이템 획득 → 태그 가중치 반영
 
 **경제**
-- [ ] 몬스터 처치 골드 드롭
+- [x] 몬스터 처치 골드 드롭 (EnemyData.GoldDrop + CombatManager)
 - [ ] 상점 (스킬·유물·HP 포션 판매)
 
 **이벤트 노드 (3종)**
-- [ ] 골드 획득
+- [x] 골드 획득 (상인 이벤트 — NodeOverlayManager)
 - [ ] 최대 HP 증가 OR 체력 회복 선택
 - [ ] 랜덤 유물·스킬 획득
 
 **휴식처**
-- [ ] HP 30% 회복 OR 스킬 업그레이드 선택
+- [~] HP 30% 회복 OR 스킬 업그레이드 선택 (업그레이드만 구현, HP 회복 미구현)
 
 **보스**
 - [ ] Act 1 보스 1종 (다패턴, 보드 개입 1종)
 
 **스왑 횟수 시스템**
-- [ ] 턴당 기본 1회
+- [x] 턴당 기본 4회 (SwiftGlove 렐릭으로 추가 가능)
 - [ ] 이월 유물 구현
 
 ### Phase 1 플레이테스트 체크리스트

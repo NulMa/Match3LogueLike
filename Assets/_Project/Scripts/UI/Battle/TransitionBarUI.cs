@@ -1,5 +1,6 @@
 using Match3.Core;
 using TMPro;
+using L = Match3.Core.LocalizationManager;
 using UnityEngine;
 
 namespace Match3.UI
@@ -28,7 +29,7 @@ namespace Match3.UI
         private void OnSwapUsed(SwapUsedEvent evt)
         {
             if (_swapCountText != null)
-                _swapCountText.text = $"SWAP {evt.SwapsRemaining}/{evt.SwapsPerTurn}";
+                _swapCountText.text = L.Get("swap.count", evt.SwapsRemaining, evt.SwapsPerTurn);
         }
     }
 }

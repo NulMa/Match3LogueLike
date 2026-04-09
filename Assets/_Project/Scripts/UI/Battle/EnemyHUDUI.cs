@@ -1,5 +1,6 @@
 using Match3.Core;
 using Match3.Data;
+using L = Match3.Core.LocalizationManager;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -51,12 +52,12 @@ namespace Match3.UI
 
         private static string ActionLabel(EnemyActionType type, int value) => type switch
         {
-            EnemyActionType.Attack  => $"ATK {value}",
-            EnemyActionType.Defense => $"DEF {value}",
-            EnemyActionType.Debuff  => $"DBF {value}",
-            EnemyActionType.Buff    => $"BUF {value}",
-            EnemyActionType.Special => "SPECIAL",
-            _                       => "???",
+            EnemyActionType.Attack  => L.Get("enemy.action.attack",  value),
+            EnemyActionType.Defense => L.Get("enemy.action.defense", value),
+            EnemyActionType.Debuff  => L.Get("enemy.action.debuff",  value),
+            EnemyActionType.Buff    => L.Get("enemy.action.buff",    value),
+            EnemyActionType.Special => L.Get("enemy.action.special"),
+            _                       => L.Get("enemy.action.unknown"),
         };
     }
 }

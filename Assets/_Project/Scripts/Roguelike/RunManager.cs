@@ -40,6 +40,7 @@ namespace Match3.Roguelike
             Gold        = 0;
             CurrentNode = null;
             _playerSkills.Clear();
+            RelicManager.Clear();
             if (startingSkills != null)
                 foreach (var s in startingSkills)
                     if (s != null) _playerSkills.Add(s);
@@ -74,7 +75,14 @@ namespace Match3.Roguelike
             if (CurrentNode == null) return;
 
             CurrentNode.IsVisited = true;
-            AddGold(goldEarned);
+
+            // 렐릭 골드 보너스 적용
+            int finalGold = Mathf.RoundToInt(goldEarned * (1f + RelicManager.GetGoldPercentBonus() / 100f));
+            AddGold(finalGold);
+
+            // 렐릭 전투 후 회복
+            float healPct = RelicManager.GetHealAfterCombatPct();
+            if (healPct > 0f) HealPercent(healPct / 100f);
 
             if (CurrentNode.Type == NodeType.Boss)
             {
@@ -113,6 +121,13 @@ namespace Match3.Roguelike
 
         public static void HealPercent(float pct)
             => Heal(Mathf.RoundToInt(MaxHp * pct));
+
+        public static void AddMaxHp(int amount)
+        {
+            MaxHp    += amount;
+            CurrentHp = Mathf.Min(CurrentHp + amount, MaxHp);
+            EventBus.Emit(new RunHpChangedEvent { CurrentHp = CurrentHp, MaxHp = MaxHp });
+        }
 
         // ── 골드 ─────────────────────────────────────────────────────────
 

@@ -28,12 +28,14 @@ namespace Match3.UI
         {
             EventBus.Subscribe<NodeSelectedEvent>(OnNodeSelected);
             EventBus.Subscribe<RunEndEvent>(OnRunEnd);
+            EventBus.Subscribe<RelicAcquiredEvent>(OnRelicAcquired);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<NodeSelectedEvent>(OnNodeSelected);
             EventBus.Unsubscribe<RunEndEvent>(OnRunEnd);
+            EventBus.Unsubscribe<RelicAcquiredEvent>(OnRelicAcquired);
         }
 
         // ── 이벤트 ────────────────────────────────────────────────────────
@@ -45,7 +47,11 @@ namespace Match3.UI
                 case NodeType.Combat:
                 case NodeType.Elite:
                 case NodeType.Boss:
-                    CombatSetup.PendingEnemy = evt.Node.Enemy;
+                    CombatSetup.PendingEnemy     = evt.Node.Enemy;
+                    CombatSetup.PendingNodeType  = evt.Node.Type;
+                    CombatSetup.StartShieldBonus = RelicManager.GetStartShield();
+                    CombatSetup.SwapBonus        = RelicManager.GetSwapBonus();
+                    CombatSetup.PoisonOnHitBonus = RelicManager.GetPoisonOnHit();
                     SceneLoader.Load(SceneLoader.BATTLE_SCREEN);
                     break;
 
@@ -61,14 +67,38 @@ namespace Match3.UI
         {
             if (evt.IsVictory)
             {
-                RunManager.CompleteCurrentNode(evt.GoldEarned);
-                SceneLoader.Load(SceneLoader.MAP_SCREEN);
+                // 렐릭 3택1 보상 먼저 → OnRelicAcquired에서 맵으로 이동
+                var choices = PickRelics(3, RunManager.CurrentNode?.NodeSeed ?? 0);
+                EventBus.Emit(new ShowRelicRewardEvent { Choices = choices, GoldEarned = evt.GoldEarned });
             }
             else
             {
                 // TODO Phase 1: GameOver 오버레이 표시
                 SceneLoader.Load(SceneLoader.MAP_SCREEN);
             }
+        }
+
+        private void OnRelicAcquired(RelicAcquiredEvent evt)
+        {
+            RelicManager.AddRelic(evt.Relic);
+            RunManager.CompleteCurrentNode(evt.GoldEarned);
+            SceneLoader.Load(SceneLoader.MAP_SCREEN);
+        }
+
+        private static RelicData[] PickRelics(int count, int seed)
+        {
+            var all  = UnityEngine.Resources.LoadAll<RelicData>("Relics");
+            var list = new System.Collections.Generic.List<RelicData>(all);
+            var rng  = new System.Random(seed ^ 0x7E1F_A3B2);
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
+            count = UnityEngine.Mathf.Min(count, list.Count);
+            var result = new RelicData[count];
+            for (int i = 0; i < count; i++) result[i] = list[i];
+            return result;
         }
     }
 }

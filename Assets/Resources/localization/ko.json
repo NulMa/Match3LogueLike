@@ -1,0 +1,52 @@
+{
+  "combat.victory": "승리!",
+  "combat.defeat": "패배",
+  "combat.gold_earned": "골드 +{0}",
+
+  "relic_reward.title": "보상 — 렐릭 선택",
+  "relic_reward.gold": "골드 +{0}",
+  "relic_reward.no_reward": "보상 없음 (계속)",
+  "relic_reward.rarity_label": "[{0}] {1}",
+
+  "modifier_reward.choose_skill": "보상: 스킬 선택",
+  "modifier_reward.upgrade_skill": "강화: {0}",
+  "modifier_reward.unlock_skill": "[잠금해제] {0}",
+  "modifier_reward.rare_label": "[희귀] {0}",
+
+  "enemy.action.attack": "ATK {0}",
+  "enemy.action.defense": "DEF {0}",
+  "enemy.action.debuff": "약화 {0}",
+  "enemy.action.buff": "강화 {0}",
+  "enemy.action.special": "특수",
+  "enemy.action.unknown": "???",
+
+  "node.rest.title": "스킬 강화",
+  "node.rest.subtitle": "강화할 스킬을 선택하세요.",
+  "node.rest.no_skills": "보유 스킬 없음",
+  "node.rest.skill_upgrade_title": "{0} 강화",
+  "node.rest.modifier_prompt": "모디파이어를 1개 선택하세요.",
+  "node.back": "← 뒤로",
+  "node.exit": "나가기",
+  "node.event.title": "이벤트",
+  "node.event.merchant_desc": "낯선 상인이 다가온다.",
+  "node.event.gold_30": "골드 +30",
+  "node.event.risk_gold": "HP -{0}, 골드 +{1}",
+  "node.event.refuse": "거절",
+  "node.shop.title": "상점",
+  "node.shop.coming_soon": "(구현 예정)",
+
+  "skill.attack_bonus": "이번 턴 공격력 +{0}",
+  "skill.dmg_multi": "피해: {0} x{1}회",
+  "skill.dmg_single": "피해: {0}",
+  "skill.shield": "방어막: {0}",
+  "skill.heal": "회복: {0}",
+  "skill.burn": "번: {0}피해마다 1 스택",
+  "skill.weakness": "약화: -{0}% 피해 {1}턴",
+  "skill.modifier_bonus": "+ {0}",
+
+  "swap.count": "SWAP {0}/{1}",
+
+  "rarity.common": "일반",
+  "rarity.rare": "희귀",
+  "rarity.cursed": "저주"
+}

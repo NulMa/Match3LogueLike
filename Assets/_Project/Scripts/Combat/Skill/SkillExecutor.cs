@@ -8,11 +8,13 @@ namespace Match3.Combat
     {
         private readonly PlayerEntity _player;
         private readonly EnemyEntity  _enemy;
+        private readonly int          _poisonOnHitBonus;
 
-        public SkillExecutor(PlayerEntity player, EnemyEntity enemy)
+        public SkillExecutor(PlayerEntity player, EnemyEntity enemy, int poisonOnHitBonus = 0)
         {
-            _player = player;
-            _enemy  = enemy;
+            _player           = player;
+            _enemy            = enemy;
+            _poisonOnHitBonus = poisonOnHitBonus;
         }
 
         // 실행 가능 여부 (자원 충족 확인)
@@ -82,6 +84,14 @@ namespace Match3.Combat
                 int burnStacks = totalDmg / c.BurnPerDamage;
                 if (burnStacks > 0)
                     EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Burn, Stacks = burnStacks, IsToPlayer = false });
+            }
+
+            // 렐릭 PoisonOnHit 처리 (타격 횟수 × 보너스)
+            if (_poisonOnHitBonus > 0)
+            {
+                int poisonStacks = c.Hits * _poisonOnHitBonus;
+                _enemy.ApplyPoison(poisonStacks, 1);
+                EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Poison, Stacks = poisonStacks, IsToPlayer = false });
             }
         }
 

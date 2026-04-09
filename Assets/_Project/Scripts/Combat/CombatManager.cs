@@ -40,13 +40,29 @@ namespace Match3.Combat
 
         private void Start()
         {
-            // 맵 노드에서 진입한 경우 시드로 결정된 적 우선, 없으면 인스펙터 값(에디터 테스트용)
             var enemyData = CombatSetup.PendingEnemy ?? _enemyData;
-            CombatSetup.PendingEnemy = null; // 소비 후 초기화
-            if (enemyData != null)
-                _enemy.Initialize(enemyData);
+            float hpMult  = CombatSetup.PendingNodeType switch
+            {
+                NodeType.Elite => 1.5f,
+                NodeType.Boss  => 3.0f,
+                _              => 1.0f,
+            };
+            int startShield    = CombatSetup.StartShieldBonus;
+            int swapBonus      = CombatSetup.SwapBonus;
+            int poisonOnHit    = CombatSetup.PoisonOnHitBonus;
+            CombatSetup.PendingEnemy     = null;
+            CombatSetup.PendingNodeType  = NodeType.Combat;
+            CombatSetup.StartShieldBonus = 0;
+            CombatSetup.SwapBonus        = 0;
+            CombatSetup.PoisonOnHitBonus = 0;
 
-            _executor = new SkillExecutor(_player, _enemy);
+            if (enemyData != null)
+                _enemy.Initialize(enemyData, hpMult);
+
+            if (startShield > 0) _player.AddShield(startShield);
+            if (swapBonus   > 0) _player.AddSwapBonus(swapBonus);
+
+            _executor = new SkillExecutor(_player, _enemy, poisonOnHit);
             _skills   = new List<SkillInstance>();
 
             // 기본 스킬 + 런 중 해금된 스킬 합산

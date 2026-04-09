@@ -3,6 +3,7 @@ using Match3.Combat;
 using Match3.Core;
 using Match3.Data;
 using TMPro;
+using L = Match3.Core.LocalizationManager;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -77,13 +78,13 @@ namespace Match3.UI
                     if (alreadyOwned) continue;
 
                     var captured = data;
-                    CreateButton(_skillRoot, $"[Unlock] {data.SkillName}", () => OnSkillUnlockPicked(captured));
+                    CreateButton(_skillRoot, L.Get("modifier_reward.unlock_skill", data.SkillName), () => OnSkillUnlockPicked(captured));
                 }
             }
 
             _cardRoot.gameObject.SetActive(false);
             _skillRoot.gameObject.SetActive(true);
-            _titleText.text = "Reward: Choose a skill";
+            _titleText.text = L.Get("modifier_reward.choose_skill");
             Show();
         }
 
@@ -102,13 +103,13 @@ namespace Match3.UI
             {
                 var captured = mod;
                 string label = mod.Rarity == ModifierRarity.Rare
-                    ? $"[Rare] {mod.Description}"
+                    ? L.Get("modifier_reward.rare_label", mod.Description)
                     : mod.Description;
                 CreateButton(_cardRoot, label, () => OnModifierPicked(captured));
             }
             _skillRoot.gameObject.SetActive(false);
             _cardRoot.gameObject.SetActive(true);
-            _titleText.text = $"Upgrade: {skill.Base.SkillName}";
+            _titleText.text = L.Get("modifier_reward.upgrade_skill", skill.Base.SkillName);
         }
 
         private void OnModifierPicked(SkillModifierData mod) => Finish(_pendingSkill, mod);

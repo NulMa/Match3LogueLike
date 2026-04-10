@@ -29,6 +29,7 @@ namespace Match3.UI
         // 승리 시 ModifierSelectedEvent 이후에 유물 보상 표시하기 위해 임시 저장
         private RelicData[] _pendingRelicChoices;
         private int         _pendingGoldEarned;
+        private int         _pendingPlayerHp;
 
         private void OnEnable()
         {
@@ -61,6 +62,9 @@ namespace Match3.UI
                     CombatSetup.SwapBonus        = RelicManager.GetSwapBonus();
                     CombatSetup.PoisonOnHitBonus = RelicManager.GetPoisonOnHit();
                     CombatSetup.GemWeights       = RelicManager.GetGemColorWeights();
+                    CombatSetup.SwapCarryover    = RelicManager.HasSwapCarryover();
+                    CombatSetup.PlayerMaxHp      = RunManager.MaxHp;
+                    CombatSetup.PlayerCurrentHp  = RunManager.CurrentHp;
                     SceneLoader.Load(SceneLoader.BATTLE_SCREEN);
                     break;
 
@@ -79,12 +83,19 @@ namespace Match3.UI
                 // 스킬강화(ModifierRewardUI) 완료 후 유물 보상 표시 → OnModifierSelected에서 처리
                 _pendingRelicChoices = PickRelics(3, RunManager.CurrentNode?.NodeSeed ?? 0);
                 _pendingGoldEarned   = evt.GoldEarned;
+                _pendingPlayerHp     = evt.PlayerHpRemaining;
             }
-            else
-            {
-                // TODO Phase 1: GameOver 오버레이 표시
-                SceneLoader.Load(SceneLoader.MAP_SCREEN);
-            }
+            // 패배는 GameOverUI가 RunEndEvent를 수신해 처리
+        }
+
+        // GameOverUI에서 호출 — 런 상태 초기화 후 새 런 시작
+        public void RestartRun()
+        {
+            SaveManager.DeleteSave();
+            RelicManager.Clear();
+            RunState.Clear();
+            RunManager.StartRun(startingSkills: _startingSkills, enemyPools: _enemyPools);
+            SceneLoader.Load(SceneLoader.MAP_SCREEN);
         }
 
         private void OnModifierSelected(ModifierSelectedEvent _)
@@ -103,6 +114,11 @@ namespace Match3.UI
         private void OnRelicAcquired(RelicAcquiredEvent evt)
         {
             RelicManager.AddRelic(evt.Relic);
+            if (_pendingPlayerHp > 0)
+            {
+                RunManager.SetHp(_pendingPlayerHp);
+                _pendingPlayerHp = 0;
+            }
             RunManager.CompleteCurrentNode(evt.GoldEarned);
             SceneLoader.Load(SceneLoader.MAP_SCREEN);
         }

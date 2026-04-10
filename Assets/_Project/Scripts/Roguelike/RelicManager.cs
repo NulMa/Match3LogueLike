@@ -36,6 +36,13 @@ namespace Match3.Roguelike
             return result;
         }
 
+        public static bool  HasSwapCarryover()
+        {
+            foreach (var r in _owned)
+                if (r.EffectType == RelicEffectType.SwapCarryover) return true;
+            return false;
+        }
+
         public static int   GetMaxHpBonus()         => SumInt(RelicEffectType.MaxHpUp);
         public static int   GetStartShield()         => SumInt(RelicEffectType.StartShield);
         public static int   GetSwapBonus()           => SumInt(RelicEffectType.SwapsPerTurn);

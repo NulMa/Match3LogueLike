@@ -36,6 +36,8 @@
   "node.event.risk_gold": "HP -{0}, 골드 +{1}",
   "node.event.refuse": "거절",
   "node.shop.title": "상점",
+  "node.shop.gold": "보유 골드: {0}G",
+  "node.shop.potion": "HP 포션 (+{0}%)",
   "node.shop.coming_soon": "(구현 예정)",
 
   "skill.attack_bonus": "이번 턴 공격력 +{0}",
@@ -48,6 +50,11 @@
   "skill.modifier_bonus": "+ {0}",
 
   "swap.count": "SWAP {0}/{1}",
+
+  "gameover.title": "게임 오버",
+  "gameover.gold": "획득 골드: {0}",
+  "gameover.restart": "다시 시작",
+  "gameover.quit": "메인 메뉴",
 
   "rarity.common": "일반",
   "rarity.rare": "희귀",

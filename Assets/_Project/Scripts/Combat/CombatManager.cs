@@ -16,6 +16,7 @@ namespace Match3.Combat
         private StateMachine         _fsm;
         private bool                 _endTurnPressed;
         private bool                 _enemyActed;
+        private bool                 _firstPlayerTurn;
         private List<SkillInstance>  _skills;
         private SkillExecutor        _executor;
         private int                  _bossPhaseIndex;
@@ -43,20 +44,21 @@ namespace Match3.Combat
         private void Start()
         {
             var enemyData = CombatSetup.PendingEnemy ?? _enemyData;
-            float hpMult  = CombatSetup.PendingNodeType switch
-            {
-                NodeType.Elite => 1.5f,
-                NodeType.Boss  => 3.0f,
-                _              => 1.0f,
-            };
-            int startShield    = CombatSetup.StartShieldBonus;
-            int swapBonus      = CombatSetup.SwapBonus;
-            int poisonOnHit    = CombatSetup.PoisonOnHitBonus;
+            float hpMult  = CombatSetup.PendingNodeType == NodeType.Elite ? 1.5f : 1.0f;
+            int  startShield   = CombatSetup.StartShieldBonus;
+            int  swapBonus     = CombatSetup.SwapBonus;
+            int  poisonOnHit   = CombatSetup.PoisonOnHitBonus;
+            bool swapCarryover  = CombatSetup.SwapCarryover;
+            int  playerMaxHp    = CombatSetup.PlayerMaxHp;
+            int  playerCurrentHp = CombatSetup.PlayerCurrentHp;
             CombatSetup.PendingEnemy     = null;
             CombatSetup.PendingNodeType  = NodeType.Combat;
             CombatSetup.StartShieldBonus = 0;
             CombatSetup.SwapBonus        = 0;
             CombatSetup.PoisonOnHitBonus = 0;
+            CombatSetup.SwapCarryover    = false;
+            CombatSetup.PlayerMaxHp      = 0;
+            CombatSetup.PlayerCurrentHp  = 0;
 
             if (enemyData != null)
                 _enemy.Initialize(enemyData, hpMult);
@@ -64,8 +66,11 @@ namespace Match3.Combat
             _bossPhaseIndex = 0;
             _enemyChargeMult = 1f;
 
-            if (startShield > 0) _player.AddShield(startShield);
-            if (swapBonus   > 0) _player.AddSwapBonus(swapBonus);
+            if (playerMaxHp > 0)   _player.InitFromRun(playerMaxHp, playerCurrentHp);
+            if (startShield > 0)   _player.AddShield(startShield);
+            if (swapBonus   > 0)   _player.AddSwapBonus(swapBonus);
+            if (swapCarryover)     _player.SetSwapCarryover(true);
+            _firstPlayerTurn = true;
 
             _executor = new SkillExecutor(_player, _enemy, poisonOnHit);
             _skills   = new List<SkillInstance>();
@@ -149,8 +154,11 @@ namespace Match3.Combat
             _player.ResetSwaps();
             _player.ResetTurnAttackBonus();
 
-            // 방어막은 적 공격을 받은 후 다음 플레이어 턴 시작 시 소멸
-            _player.ExpireShield();
+            // 첫 플레이어 턴은 방어막 유지 (전투 시작 방어막 보호), 이후 소멸
+            if (_firstPlayerTurn)
+                _firstPlayerTurn = false;
+            else
+                _player.ExpireShield();
             EventBus.Emit(new PlayerHpChangedEvent
             {
                 CurrentHp = _player.CurrentHp,
@@ -216,7 +224,7 @@ namespace Match3.Combat
                 gold = _enemy.Data?.GoldDrop ?? 0;
                 _player.ClearAccumulatedUnused();
             }
-            EventBus.Emit(new RunEndEvent { IsVictory = victory, GoldEarned = gold });
+            EventBus.Emit(new RunEndEvent { IsVictory = victory, GoldEarned = gold, PlayerHpRemaining = _player.CurrentHp });
         }
 
         // ── Enemy action ──────────────────────────────────────────────────

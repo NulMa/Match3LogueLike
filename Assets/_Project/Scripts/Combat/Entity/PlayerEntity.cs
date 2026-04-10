@@ -13,15 +13,30 @@ namespace Match3.Combat
         public int Shield            { get; private set; }
         public int TurnAttackBonus   { get; private set; }
 
+        private bool _swapCarryover;
+
         public IReadOnlyDictionary<GemColor, int> Resources => _resources;
         private readonly Dictionary<GemColor, int> _resources       = new();
         private readonly Dictionary<GemColor, int> _accumulatedUnused = new();
 
+        // ── 런 HP 적용 ───────────────────────────────────────────────────
+
+        public void InitFromRun(int maxHp, int currentHp)
+        {
+            _maxHp    = maxHp;
+            CurrentHp = currentHp;
+        }
+
         // ── 스왑 ──────────────────────────────────────────────────────────
+
+        public void SetSwapCarryover(bool value) => _swapCarryover = value;
 
         public void ResetSwaps()
         {
-            SwapsRemaining = SwapsPerTurn;
+            if (_swapCarryover)
+                SwapsRemaining = Mathf.Min(SwapsRemaining + SwapsPerTurn, SwapsPerTurn * 2);
+            else
+                SwapsRemaining = SwapsPerTurn;
         }
 
         public void AddTurnAttackBonus(int amount) => TurnAttackBonus += amount;

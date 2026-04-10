@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.ActEnemyPool
   CombatEnemies:
   - {fileID: 11400000, guid: 057f28d7041a4a8db76f16bfc43bd0d0, type: 2}
+  - {fileID: 11400000, guid: 3e7a9f2b1c4d5e6f7a8b9c0d1e2f3a4b, type: 2}
   EliteEnemies:
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 4f8b0c3d2e5f6a7b8c9d0e1f2a3b4c5d, type: 2}
+  - {fileID: 11400000, guid: 5a9c1d4e3f6a7b8c9d0e1f2a3b4c5d6e, type: 2}
   Bosses:
-  - {fileID: 11400000, guid: 64f223fc86932504db940423d55142b0, type: 2}
-  - {fileID: 11400000, guid: 5a419cbab35e0bb4b81083066c4137f6, type: 2}
-  - {fileID: 11400000, guid: a480656c2c8db1b4a98ca24e0e22c3bf, type: 2}
+  - {fileID: 11400000, guid: 281a0761a2f8e7d4ca00b047638692dd, type: 2}
+  - {fileID: 11400000, guid: c4217fef2d2d15c44b4538a2d82c94b5, type: 2}
+  - {fileID: 11400000, guid: d0296a90550fd634b8aaf4d6ec1aa8d2, type: 2}

@@ -3,6 +3,7 @@ namespace Match3.Core
     public struct RunEndEvent
     {
         public bool IsVictory;
-        public int GoldEarned;
+        public int  GoldEarned;
+        public int  PlayerHpRemaining;
     }
 }

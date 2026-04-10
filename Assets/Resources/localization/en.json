@@ -36,6 +36,8 @@
   "node.event.risk_gold": "HP -{0}, Gold +{1}",
   "node.event.refuse": "Refuse",
   "node.shop.title": "Shop",
+  "node.shop.gold": "Gold: {0}G",
+  "node.shop.potion": "HP Potion (+{0}%)",
   "node.shop.coming_soon": "(Coming soon)",
 
   "skill.attack_bonus": "Attack +{0} this turn",
@@ -48,6 +50,11 @@
   "skill.modifier_bonus": "+ {0}",
 
   "swap.count": "SWAP {0}/{1}",
+
+  "gameover.title": "Game Over",
+  "gameover.gold": "Gold earned: {0}",
+  "gameover.restart": "Restart",
+  "gameover.quit": "Main Menu",
 
   "rarity.common": "Common",
   "rarity.rare": "Rare",

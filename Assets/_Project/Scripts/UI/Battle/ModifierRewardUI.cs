@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Match3.Combat;
 using Match3.Core;
 using Match3.Data;
+using Match3.Roguelike;
 using TMPro;
 using L = Match3.Core.LocalizationManager;
 using UnityEngine;
@@ -94,10 +95,8 @@ namespace Match3.UI
         {
             _pendingSkill = skill;
 
-            var pool = BuildPool(ToFlags(skill.Base.Category));
-            if (pool.Count == 0) { Finish(skill, null); return; }
-
-            var choices = PickWeighted(pool, 3);
+            var choices = ItemDropSystem.PickModifiers(skill.Base, _library, _dropConfig, 3);
+            if (choices.Count == 0) { Finish(skill, null); return; }
             ClearChildren(_cardRoot);
             foreach (var mod in choices)
             {
@@ -134,84 +133,7 @@ namespace Match3.UI
             Hide();
         }
 
-        // ── 풀 구성 ───────────────────────────────────────────────────────
-
-        private List<SkillModifierData> BuildPool(SkillCategoryFlags category)
-        {
-            var result = new List<SkillModifierData>();
-            if (_library == null) return result;
-            foreach (var mod in _library.AllModifiers)
-                if (mod != null && (mod.ApplicableTo & category) != 0)
-                    result.Add(mod);
-            return result;
-        }
-
-        // ── 가중치 픽 ─────────────────────────────────────────────────────
-
-        private List<SkillModifierData> PickWeighted(List<SkillModifierData> pool, int count)
-        {
-            var remaining = new List<SkillModifierData>(pool);
-            var result    = new List<SkillModifierData>();
-            int take      = Mathf.Min(count, remaining.Count);
-            for (int i = 0; i < take; i++)
-            {
-                var picked = WeightedPickOne(remaining);
-                result.Add(picked);
-                remaining.Remove(picked);
-            }
-            return result;
-        }
-
-        private SkillModifierData WeightedPickOne(List<SkillModifierData> pool)
-        {
-            float total = 0f;
-            var weights = new float[pool.Count];
-            for (int i = 0; i < pool.Count; i++)
-            {
-                weights[i] = BaseWeight(pool[i].Rarity) + TagBonus(pool[i]);
-                total += weights[i];
-            }
-
-            float roll = Random.Range(0f, total);
-            float acc  = 0f;
-            for (int i = 0; i < pool.Count; i++)
-            {
-                acc += weights[i];
-                if (roll <= acc) return pool[i];
-            }
-            return pool[pool.Count - 1];
-        }
-
-        private float BaseWeight(ModifierRarity rarity) => rarity switch
-        {
-            ModifierRarity.Rare => _dropConfig != null ? _dropConfig.RareWeight   : 10f,
-            _                   => _dropConfig != null ? _dropConfig.CommonWeight  : 90f,
-        };
-
-        // 보유한 모든 스킬의 모디파이어 중 같은 BuildTag 수만큼 소폭 증가
-        // None 태그는 시너지 가중치 미적용
-        private float TagBonus(SkillModifierData mod)
-        {
-            if (_dropConfig == null || _skills == null || mod.Tag == BuildTag.None) return 0f;
-            int matchCount = 0;
-            foreach (var skill in _skills)
-                foreach (var owned in skill.Modifiers)
-                    if (owned != null && owned.Tag == mod.Tag)
-                        matchCount++;
-            return matchCount * _dropConfig.TagBonusPerStack;
-        }
-
         // ── 유틸 ─────────────────────────────────────────────────────────
-
-        private static SkillCategoryFlags ToFlags(SkillCategory cat) => cat switch
-        {
-            SkillCategory.Attack  => SkillCategoryFlags.Attack,
-            SkillCategory.Defense => SkillCategoryFlags.Defense,
-            SkillCategory.Heal    => SkillCategoryFlags.Heal,
-            SkillCategory.Debuff  => SkillCategoryFlags.Debuff,
-            SkillCategory.Buff    => SkillCategoryFlags.Buff,
-            _                     => SkillCategoryFlags.None,
-        };
 
         private void CreateButton(Transform parent, string label, System.Action onClick)
         {

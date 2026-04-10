@@ -17,5 +17,12 @@ namespace Match3.Core
 
         // 유물 보석 스폰 가중치 보정 — BoardController가 Start()에서 읽고 null로 초기화
         public static Dictionary<GemColor, float> GemWeights { get; set; }
+
+        // 미사용 스왑 이월 유물 여부 — CombatManager가 Start()에서 읽고 초기화
+        public static bool SwapCarryover { get; set; }
+
+        // RunManager HP → 배틀씬 브릿지
+        public static int PlayerMaxHp     { get; set; }
+        public static int PlayerCurrentHp { get; set; }
     }
 }

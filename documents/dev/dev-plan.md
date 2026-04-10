@@ -67,7 +67,7 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 
 **로그라이크 구조 (Match3.Roguelike)**
 - [x] RunManager (런 상태: Act, Node, HP, Gold, 보유 아이템)
-- [ ] 노드 단위 자동저장 (SaveManager)
+- [x] 노드 단위 자동저장 (SaveManager)
 - [x] 맵 생성 (3 Act × 노드 분기, 시드 기반)
 - [x] 노드 종류: 일반 전투 / 엘리트 / 이벤트 / 상점 / 휴식 / 보스 (보스 패턴 미구현)
 
@@ -92,11 +92,11 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 
 **스폰 가중치 시스템**
 - [x] GemSpawner 가중치 풀 구현
-- [ ] 유물 획득 → 색 가중치 반영
+- [x] 유물 획득 → 색 가중치 반영
 
 **아이템 드롭 시너지 가중치**
-- [ ] ItemDropSystem (태그 기반 풀, 현재는 ModifierRewardUI 내 인라인)
-- [ ] 아이템 획득 → 태그 가중치 반영
+- [x] ItemDropSystem (태그 기반 풀, 현재는 ModifierRewardUI 내 인라인)
+- [x] 아이템 획득 → 태그 가중치 반영
 
 **경제**
 - [x] 몬스터 처치 골드 드롭 (EnemyData.GoldDrop + CombatManager)
@@ -114,14 +114,14 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 - [x] 랜덤 유물·스킬 획득 (EventOutcomeType.GiveRandomRelic / GiveRandomSkill)
 
 **휴식처**
-- [~] HP 30% 회복 OR 스킬 업그레이드 선택 (업그레이드만 구현, HP 회복 미구현)
+- [x] HP 30% 회복 OR 스킬 업그레이드 선택
 
 **보스**
-- [ ] Act 1 보스 1종 (다패턴, 보드 개입 1종)
+- [x] Act 1 보스 3종 (2페이즈, HpThreshold 50%)
 
 **스왑 횟수 시스템**
 - [x] 턴당 기본 4회 (SwiftGlove 렐릭으로 추가 가능)
-- [ ] 이월 유물 구현
+- [x] 이월 유물 구현 (SwapCarryover)
 
 ### Phase 1 플레이테스트 체크리스트
 
@@ -133,11 +133,12 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 
 ### ★ Phase 1 종료 시 BM 방향 결정
 
-플레이테스트 결과 기반으로 아래 중 선택:
-- **B**: 무료 + Act 1 체험 → 전체 잠금 해제 IAP
-- **C**: 무료 + 보상형 광고만 + 광고 제거 IAP
-
-결정 전까지 광고·IAP 코드 작성 불필요.
+- ~~**B**: 무료 + Act 1 체험 → 전체 잠금 해제 IAP~~
+- **[확정] C**: 무료 + 전면광고(보상 없음) + 광고 제거 IAP
+  - 보상형 광고 미사용 — 로그라이크 빌드 결정(유물·스킬 선택)에 강제성 발생 우려
+  - 전면광고 타이밍: 런 종료 후, 전투→맵 복귀 시 일정 빈도
+  - Firebase Remote Config로 광고 빈도 원격 조정
+  - 구현 시점: Phase 3
 
 ### Phase 1 → Phase 2 진입 조건
 
@@ -177,10 +178,11 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 - [ ] LocalizationManager 구현
 - [ ] 영어 번역 (출시용)
 
-**수익화 (BM 확정 후)**
-- [ ] AdMob 통합 (보상형 필수, 전면·배너는 BM에 따라)
-- [ ] IAP 구현 (광고 제거 or 잠금 해제)
-- [ ] Firebase Remote Config (광고 빈도 원격 제어)
+**수익화 (Phase 3 구현)**
+- [ ] AdMob 통합 — 전면광고 (런 종료 후 / 전투→맵 복귀 시)
+- [ ] IAP 구현 — 광고 제거 단건 판매
+- [ ] Firebase Remote Config — 광고 빈도 원격 제어
+- [ ] 광고 제거 구매자: 전면광고 완전 비활성화
 
 **메타 성장**
 - [ ] 성좌(별자리) 시스템
@@ -232,7 +234,7 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 
 | 항목 | 결정 시점 | 현재 상태 |
 |------|-----------|-----------|
-| BM 방향 (B or C) | Phase 1 종료 후 | 미결 |
+| BM 방향 (B or C) | Phase 1 종료 후 | **C안 확정** (전면광고 + 광고 제거 IAP) |
 | 저주 유물 방향 (강제 vs 선택 혼합) | Phase 1 중 | C (혼합) 확정 |
 | 색맹 접근성 심볼 배정 | — | 보석 형태 구분으로 해결, 별도 심볼 불필요 |
 | 블록별 역할 분담 고도화 | Phase 1 플레이테스트 후 | 미결 |

@@ -99,7 +99,7 @@ namespace Match3.UI
             var hpTextGO = MakeRT("HpText", hpBarGO.transform);
             var hpTextRT = hpTextGO.GetComponent<RectTransform>();
             hpTextRT.anchorMin = Vector2.zero;
-            hpTextRT.anchorMax = Vector2.one;
+            hpTextRT.anchorMax = new Vector2(0.75f, 1f);
             hpTextRT.offsetMin = new Vector2(20f, 0f);
             hpTextRT.offsetMax = Vector2.zero;
             _hpText = hpTextGO.AddComponent<TextMeshProUGUI>();
@@ -107,6 +107,29 @@ namespace Match3.UI
             _hpText.alignment = TextAlignmentOptions.MidlineLeft;
             _hpText.color     = new Color(1f, 0.35f, 0.35f);
             RefreshHpText();
+
+            // ── 새 런 버튼 (우측) ─────────────────────────────────────────
+            var newRunGO = MakeRT("NewRunBtn", hpBarGO.transform);
+            var newRunRT = newRunGO.GetComponent<RectTransform>();
+            newRunRT.anchorMin = new Vector2(0.75f, 0.1f);
+            newRunRT.anchorMax = new Vector2(0.98f, 0.9f);
+            newRunRT.offsetMin = Vector2.zero;
+            newRunRT.offsetMax = Vector2.zero;
+            SetImg(newRunGO, new Color(0.55f, 0.15f, 0.15f, 0.9f));
+            var newRunBtn = newRunGO.AddComponent<Button>();
+            newRunBtn.onClick.AddListener(() => GameFlowController.Instance?.RestartRun());
+
+            var newRunLabel = MakeRT("Label", newRunGO.transform);
+            var newRunLabelRT = newRunLabel.GetComponent<RectTransform>();
+            newRunLabelRT.anchorMin = Vector2.zero;
+            newRunLabelRT.anchorMax = Vector2.one;
+            newRunLabelRT.offsetMin = Vector2.zero;
+            newRunLabelRT.offsetMax = Vector2.zero;
+            var newRunTmp = newRunLabel.AddComponent<TextMeshProUGUI>();
+            newRunTmp.text      = "새 런";
+            newRunTmp.fontSize  = 28;
+            newRunTmp.alignment = TextAlignmentOptions.Center;
+            newRunTmp.color     = Color.white;
 
             // ── 맵 스크롤 영역 (HP 바 아래) ──────────────────────────────
             var scrollGO = MakeRT("MapScroll", canvasGO.transform);

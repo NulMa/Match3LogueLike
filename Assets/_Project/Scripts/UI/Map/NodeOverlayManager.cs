@@ -163,8 +163,8 @@ namespace Match3.UI
             MakeLabel(L.Get("node.rest.skill_upgrade_title", skill.SkillName), 42, 0.9f);
             MakeLabel(L.Get("node.rest.modifier_prompt"), 26, 0.8f);
 
-            var pool = BuildModifierPool(skill);
-            var picks = PickRandom(pool, 5, _currentNode.NodeSeed ^ MapNode.SEED_REWARD);
+            var picks = ItemDropSystem.PickModifiersSeeded(
+                skill, _modifierLibrary, 5, _currentNode.NodeSeed ^ MapNode.SEED_REWARD);
 
             float startY = 0.68f;
             float step   = 0.13f;
@@ -180,17 +180,6 @@ namespace Match3.UI
             }
 
             MakeBtn(L.Get("node.back"), 0.08f, new Color(0.35f, 0.35f, 0.35f), BuildRestSkillSelect);
-        }
-
-        // 스킬 카테고리에 맞는 모디파이어 풀 구성
-        private List<SkillModifierData> BuildModifierPool(SkillData skill)
-        {
-            var flag   = (SkillCategoryFlags)(1 << (int)skill.Category);
-            var result = new List<SkillModifierData>();
-            foreach (var mod in _modifierLibrary.AllModifiers)
-                if ((mod.ApplicableTo & flag) != 0 || mod.ApplicableTo == SkillCategoryFlags.Any)
-                    result.Add(mod);
-            return result;
         }
 
         // 시드 기반 Fisher-Yates, count개 뽑기

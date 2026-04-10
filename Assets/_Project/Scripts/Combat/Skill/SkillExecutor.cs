@@ -1,5 +1,6 @@
 using Match3.Core;
 using Match3.Data;
+using UnityEngine;
 
 namespace Match3.Combat
 {
@@ -168,8 +169,9 @@ namespace Match3.Combat
 
         public static int ScaleCost(int baseCost, float scale, int flatDelta)
         {
+            if (baseCost <= 0) return 0;
             int scaled = (int)(baseCost * scale) + flatDelta;
-            return scaled < 0 ? 0 : scaled;
+            return Mathf.Max(1, scaled);
         }
     }
 }

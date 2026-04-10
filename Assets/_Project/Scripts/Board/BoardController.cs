@@ -33,6 +33,7 @@ namespace Match3.Board
         private Vector2Int _hintPosA;
         private Vector2Int _hintPosB;
         private bool       _hintActive;
+        private int        _swapsRemaining = int.MaxValue; // SwapUsedEvent로 동기화
 
         private void Awake()
         {
@@ -53,6 +54,7 @@ namespace Match3.Board
             EventBus.Subscribe<GemColorSealedEvent>(OnGemColorSealed);
             EventBus.Subscribe<TurnEndedEvent>(OnTurnEnded);
             EventBus.Subscribe<GemWeightChangedEvent>(OnGemWeightChanged);
+            EventBus.Subscribe<SwapUsedEvent>(OnSwapUsed);
         }
 
         private void OnDisable()
@@ -60,6 +62,7 @@ namespace Match3.Board
             EventBus.Unsubscribe<GemColorSealedEvent>(OnGemColorSealed);
             EventBus.Unsubscribe<TurnEndedEvent>(OnTurnEnded);
             EventBus.Unsubscribe<GemWeightChangedEvent>(OnGemWeightChanged);
+            EventBus.Unsubscribe<SwapUsedEvent>(OnSwapUsed);
         }
 
         private void OnGemColorSealed(GemColorSealedEvent evt) =>
@@ -70,6 +73,9 @@ namespace Match3.Board
 
         private void OnGemWeightChanged(GemWeightChangedEvent evt) =>
             _spawner.AddWeight(evt.Color, evt.Delta);
+
+        private void OnSwapUsed(SwapUsedEvent evt) =>
+            _swapsRemaining = evt.SwapsRemaining;
 
         private void Start()
         {
@@ -101,7 +107,7 @@ namespace Match3.Board
             if (pressed)
             {
                 var gem = GemAtScreen(screenPos);
-                if (gem != null && WorldToGrid(gem.transform.position, out var pos))
+                if (gem != null && WorldToGrid(gem.transform.position, out var pos) && _swapsRemaining > 0)
                 {
                     _dragGem      = gem;
                     _dragStartPos = pos;

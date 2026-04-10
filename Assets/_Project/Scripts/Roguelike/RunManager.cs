@@ -103,6 +103,7 @@ namespace Match3.Roguelike
             }
 
             RefreshAvailableNodes();
+            SaveManager.Save();
             EventBus.Emit(new NodeCompletedEvent());
         }
 
@@ -157,7 +158,16 @@ namespace Match3.Roguelike
         public static void RestoreCurrentNode(MapNode node)
         {
             CurrentNode = node;
-            RefreshAvailableNodes();
+            if (!node.IsVisited)
+            {
+                // 노드 선택 후 완료 전 종료 → 해당 노드 재진입 허용
+                _availableNodes.Clear();
+                _availableNodes.Add(node);
+            }
+            else
+            {
+                RefreshAvailableNodes();
+            }
         }
 
         // ── 내부 ─────────────────────────────────────────────────────────

@@ -65,6 +65,7 @@ namespace Match3.Roguelike
             if (!CanSelectNode(node)) return;
             CurrentNode = node;
             _availableNodes.Clear();
+            SaveManager.Save();
             EventBus.Emit(new NodeSelectedEvent { Node = node });
         }
 
@@ -143,6 +144,20 @@ namespace Match3.Roguelike
             if (Gold < amount) return false;
             Gold -= amount;
             return true;
+        }
+
+        // ── 저장/로드 복원용 (SaveManager 전용) ──────────────────────────
+
+        public static void RestoreAct(int act)
+        {
+            CurrentAct = Mathf.Clamp(act, 0, Acts.Length - 1);
+            RefreshAvailableNodes();
+        }
+
+        public static void RestoreCurrentNode(MapNode node)
+        {
+            CurrentNode = node;
+            RefreshAvailableNodes();
         }
 
         // ── 내부 ─────────────────────────────────────────────────────────

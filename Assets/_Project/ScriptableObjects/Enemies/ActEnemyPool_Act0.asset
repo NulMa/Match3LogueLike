@@ -14,5 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.ActEnemyPool
   CombatEnemies:
   - {fileID: 11400000, guid: 057f28d7041a4a8db76f16bfc43bd0d0, type: 2}
-  EliteEnemies: []
-  Boss: {fileID: 0}
+  EliteEnemies:
+  - {fileID: 0}
+  Bosses:
+  - {fileID: 11400000, guid: 64f223fc86932504db940423d55142b0, type: 2}
+  - {fileID: 11400000, guid: 5a419cbab35e0bb4b81083066c4137f6, type: 2}
+  - {fileID: 11400000, guid: a480656c2c8db1b4a98ca24e0e22c3bf, type: 2}

@@ -8,6 +8,7 @@ namespace Match3.Data
         public string    Title;
         [TextArea(2, 5)]
         public string    Description;
+        public Sprite    Illustration;  // 이벤트 팝업 일러스트 (선택)
         public EventChoice[] Choices;
 
         [System.Serializable]
@@ -29,5 +30,7 @@ namespace Match3.Data
         HealPercent,
         DamageFlat,
         MaxHpUp,
+        GiveRandomRelic,  // 노드 시드 기반 랜덤 유물 1개 지급
+        GiveRandomSkill,  // 노드 시드 기반 랜덤 스킬 1개 지급
     }
 }

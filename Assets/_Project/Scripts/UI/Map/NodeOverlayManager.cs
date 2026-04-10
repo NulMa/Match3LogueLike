@@ -15,10 +15,15 @@ namespace Match3.UI
     {
         [SerializeField] private Material        _uiMaterial;
         [SerializeField] private ModifierLibrary _modifierLibrary;
+        [SerializeField] private SaveCatalog     _saveCatalog;
+        [SerializeField] private ShopConfig      _shopConfig;
 
         private Canvas     _canvas;
         private GameObject _contentRoot;
         private MapNode    _currentNode;
+
+        // 상점 세션 내 구매 완료 아이템 키 (SO name 또는 "potion")
+        private readonly HashSet<string> _shopSold = new HashSet<string>();
 
         // ── 생명주기 ─────────────────────────────────────────────────────
 
@@ -86,6 +91,7 @@ namespace Match3.UI
             _canvas.gameObject.SetActive(false);
             ClearContent();
             _currentNode = null;
+            _shopSold.Clear();
         }
 
         private void Complete()
@@ -240,7 +246,7 @@ namespace Match3.UI
             Complete();
         }
 
-        private static void ApplySingleOutcome(EventOutcomeType type, int value)
+        private void ApplySingleOutcome(EventOutcomeType type, int value)
         {
             switch (type)
             {
@@ -249,6 +255,36 @@ namespace Match3.UI
                 case EventOutcomeType.HealPercent: RunManager.HealPercent(value / 100f); break;
                 case EventOutcomeType.DamageFlat:  RunManager.TakeDamage(value);         break;
                 case EventOutcomeType.MaxHpUp:     RunManager.AddMaxHp(value);           break;
+
+                case EventOutcomeType.GiveRandomRelic:
+                {
+                    var all  = Resources.LoadAll<RelicData>("Relics");
+                    var pool = new List<RelicData>();
+                    foreach (var r in all)
+                        if (!RelicManager.HasRelic(r)) pool.Add(r);
+                    if (pool.Count == 0) break;
+                    var rng = new System.Random(_currentNode.NodeSeed ^ 0x3F1A_2B4C);
+                    RelicManager.AddRelic(pool[rng.Next(pool.Count)]);
+                    break;
+                }
+
+                case EventOutcomeType.GiveRandomSkill:
+                {
+                    if (_saveCatalog == null) break;
+                    var pool = new List<SkillData>();
+                    foreach (var s in _saveCatalog.Skills)
+                    {
+                        if (s == null) continue;
+                        bool owned = false;
+                        foreach (var ps in RunManager.PlayerSkills)
+                            if (ps == s) { owned = true; break; }
+                        if (!owned) pool.Add(s);
+                    }
+                    if (pool.Count == 0) break;
+                    var rng = new System.Random(_currentNode.NodeSeed ^ 0x7C2D_5E6F);
+                    RunManager.AddSkill(pool[rng.Next(pool.Count)]);
+                    break;
+                }
             }
         }
 
@@ -265,11 +301,123 @@ namespace Match3.UI
 
         // ── SHOP ──────────────────────────────────────────────────────────
 
+        private class ShopEntry
+        {
+            public string      Key;
+            public string      Label;
+            public int         Price;
+            public Color       BgColor;
+            public Action      Buy;
+        }
+
         private void BuildShop()
         {
+            ClearContent();
             MakeLabel(L.Get("node.shop.title"), 48, 0.88f);
-            MakeLabel(L.Get("node.shop.coming_soon"), 30, 0.6f);
-            MakeBtn(L.Get("node.exit"), 0.15f, new Color(0.35f, 0.35f, 0.35f), Complete);
+            MakeLabel(L.Get("node.shop.gold", RunManager.Gold), 28, 0.79f);
+
+            var items = GenerateShopItems();
+            float y    = 0.68f;
+            float step = 0.155f;
+
+            foreach (var item in items)
+            {
+                if (_shopSold.Contains(item.Key)) continue;
+
+                bool canAfford = RunManager.Gold >= item.Price;
+                string label   = $"{item.Label}  [{item.Price}G]";
+
+                if (canAfford)
+                {
+                    var captured = item;
+                    MakeBtn(label, y, captured.BgColor, () =>
+                    {
+                        if (!RunManager.SpendGold(captured.Price)) return;
+                        captured.Buy();
+                        _shopSold.Add(captured.Key);
+                        BuildShop();
+                    });
+                }
+                else
+                {
+                    MakeBtn(label, y, new Color(0.25f, 0.25f, 0.25f), null);
+                }
+
+                y -= step;
+            }
+
+            MakeBtn(L.Get("node.exit"), 0.1f, new Color(0.35f, 0.35f, 0.35f), Complete);
+        }
+
+        private List<ShopEntry> GenerateShopItems()
+        {
+            var entries = new List<ShopEntry>();
+            int seed    = _currentNode?.NodeSeed ?? 0;
+            int skillCount  = _shopConfig ? _shopConfig.SkillCount        : 2;
+            int relicCount  = _shopConfig ? _shopConfig.RelicCount        : 1;
+            int skillPrice  = _shopConfig ? _shopConfig.SkillPrice        : 75;
+            int relicPrice  = _shopConfig ? _shopConfig.RelicPrice        : 150;
+            int potionPrice = _shopConfig ? _shopConfig.PotionPrice       : 50;
+            int potionHeal  = _shopConfig ? _shopConfig.PotionHealPercent : 30;
+
+            // 스킬 (플레이어 미보유 중 랜덤)
+            if (_saveCatalog != null)
+            {
+                var available = new List<SkillData>();
+                foreach (var s in _saveCatalog.Skills)
+                {
+                    if (s == null) continue;
+                    bool owned = false;
+                    foreach (var ps in RunManager.PlayerSkills)
+                        if (ps == s) { owned = true; break; }
+                    if (!owned) available.Add(s);
+                }
+
+                foreach (var skill in PickRandom(available, skillCount, seed ^ 0x5A1B_2C3D))
+                {
+                    var captured = skill;
+                    entries.Add(new ShopEntry
+                    {
+                        Key     = captured.name,
+                        Label   = captured.SkillName,
+                        Price   = skillPrice,
+                        BgColor = new Color(0.18f, 0.35f, 0.65f),
+                        Buy     = () => RunManager.AddSkill(captured),
+                    });
+                }
+            }
+
+            // 유물 (미보유 중 랜덤)
+            var allRelics = Resources.LoadAll<RelicData>("Relics");
+            var availableRelics = new List<RelicData>();
+            foreach (var r in allRelics)
+                if (!RelicManager.HasRelic(r)) availableRelics.Add(r);
+
+            foreach (var relic in PickRandom(availableRelics, relicCount, seed ^ 0x1F2E_3D4C))
+            {
+                var captured = relic;
+                entries.Add(new ShopEntry
+                {
+                    Key     = captured.name,
+                    Label   = captured.RelicName,
+                    Price   = relicPrice,
+                    BgColor = new Color(0.5f, 0.3f, 0.1f),
+                    Buy     = () => RelicManager.AddRelic(captured),
+                });
+            }
+
+            // 포션 (항상 1개)
+            int healPct = potionHeal;
+            entries.Add(new ShopEntry
+            {
+                Key     = "potion",
+                Label   = L.Get("node.shop.potion", potionHeal),
+                Price   = potionPrice,
+                BgColor = new Color(0.25f, 0.55f, 0.25f),
+                Buy     = () => RunManager.HealPercent(healPct / 100f),
+            });
+
+            return entries;
         }
 
         // ── UI 빌더 유틸 ──────────────────────────────────────────────────

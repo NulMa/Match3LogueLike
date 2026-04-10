@@ -8,7 +8,8 @@ namespace Match3.Data
         public EnemyActionType ActionType;
         public string ActionDescription;
         public Sprite ActionIcon;
-        public int Value;
-        public bool IsSpecial;  // true면 단독 사용만 (Phase 1: Effects[] 조합으로 확장 예정)
+        public int Value;          // 주 수치 (공격력, 회복량, SealGemColor 시 GemColor int 등)
+        public int SecondaryValue; // 부가 수치 (SealGemColor 지속 턴, Buff 배율 % 등)
+        public bool IsSpecial;     // true면 단독 사용만 (Phase 1: Effects[] 조합으로 확장 예정)
     }
 }

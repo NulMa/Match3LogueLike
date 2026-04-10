@@ -60,6 +60,13 @@ namespace Match3.Combat
             // 상태이상은 카테고리와 무관하게 ComputedSkill 값이 있으면 항상 적용
             ApplyStatusEffects(computed);
 
+            if (skill.Base.WeightBonusAmount > 0)
+                EventBus.Emit(new GemWeightChangedEvent
+                {
+                    Color = skill.Base.WeightBonusColor,
+                    Delta = skill.Base.WeightBonusAmount,
+                });
+
             EventBus.Emit(new SkillUsedEvent());
             EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
         }

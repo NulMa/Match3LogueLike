@@ -24,6 +24,18 @@ namespace Match3.Roguelike
 
         // ── 효과 합산 ─────────────────────────────────────────────────────
 
+        public static Dictionary<GemColor, float> GetGemColorWeights()
+        {
+            var result = new Dictionary<GemColor, float>();
+            foreach (var r in _owned)
+            {
+                if (r.EffectType != RelicEffectType.GemColorWeight || r.Value <= 0) continue;
+                if (!result.ContainsKey(r.TargetColor)) result[r.TargetColor] = 0f;
+                result[r.TargetColor] += r.Value;
+            }
+            return result;
+        }
+
         public static int   GetMaxHpBonus()         => SumInt(RelicEffectType.MaxHpUp);
         public static int   GetStartShield()         => SumInt(RelicEffectType.StartShield);
         public static int   GetSwapBonus()           => SumInt(RelicEffectType.SwapsPerTurn);

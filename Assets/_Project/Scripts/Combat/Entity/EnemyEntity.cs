@@ -7,16 +7,35 @@ namespace Match3.Combat
     {
         private EnemyData _data;
         private int       _actionIndex;
+        private int       _phaseIndex;
 
         // 상태이상 목록 (DOT + 약화)
         private readonly List<StatusEffect> _statusEffects = new();
 
         public EnemyData Data => _data;
 
-        public EnemyActionData CurrentAction =>
-            _data != null && _data.ActionSequence?.Length > 0
-                ? _data.ActionSequence[_actionIndex % _data.ActionSequence.Length]
-                : null;
+        public EnemyActionData CurrentAction
+        {
+            get
+            {
+                var seq = ActiveSequence;
+                return seq != null && seq.Length > 0
+                    ? seq[_actionIndex % seq.Length]
+                    : null;
+            }
+        }
+
+        private EnemyActionData[] ActiveSequence
+        {
+            get
+            {
+                if (_data?.Phases != null && _data.Phases.Length > 0)
+                    return _data.Phases[_phaseIndex].ActionSequence;
+                return _data?.ActionSequence;
+            }
+        }
+
+        public int PhaseIndex => _phaseIndex;
 
         // 현재 약화로 인한 데미지 감소율 % (복수 약화 합산, 최대 100)
         public int WeaknessPercent
@@ -39,8 +58,16 @@ namespace Match3.Combat
         {
             _data        = data;
             _actionIndex = 0;
+            _phaseIndex  = 0;
             _statusEffects.Clear();
             SetHp(UnityEngine.Mathf.RoundToInt(data.BaseHp * hpMultiplier));
+        }
+
+        // 보스 페이즈 전환 (CombatManager에서 HP 임계값 확인 후 호출)
+        public void SetPhase(int index)
+        {
+            _phaseIndex  = UnityEngine.Mathf.Clamp(index, 0, _data.Phases.Length - 1);
+            _actionIndex = 0;
         }
 
         // 행동 실행 후 다음 행동으로 순환

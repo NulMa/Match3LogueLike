@@ -2,6 +2,7 @@ using UnityEngine;
 using Match3.Core;
 using Match3.Data;
 using Match3.Roguelike;
+using Match3.Combat;
 
 namespace Match3.UI
 {
@@ -21,7 +22,8 @@ namespace Match3.UI
             if (Instance != null) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            RunManager.StartRun(startingSkills: _startingSkills, enemyPools: _enemyPools);
+            if (!SaveManager.Load(_enemyPools))
+                RunManager.StartRun(startingSkills: _startingSkills, enemyPools: _enemyPools);
         }
 
         // 승리 시 ModifierSelectedEvent 이후에 유물 보상 표시하기 위해 임시 저장
@@ -58,6 +60,7 @@ namespace Match3.UI
                     CombatSetup.StartShieldBonus = RelicManager.GetStartShield();
                     CombatSetup.SwapBonus        = RelicManager.GetSwapBonus();
                     CombatSetup.PoisonOnHitBonus = RelicManager.GetPoisonOnHit();
+                    CombatSetup.GemWeights       = RelicManager.GetGemColorWeights();
                     SceneLoader.Load(SceneLoader.BATTLE_SCREEN);
                     break;
 

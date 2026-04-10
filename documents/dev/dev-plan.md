@@ -100,12 +100,18 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 
 **경제**
 - [x] 몬스터 처치 골드 드롭 (EnemyData.GoldDrop + CombatManager)
-- [ ] 상점 (스킬·유물·HP 포션 판매)
+- [x] 상점 (스킬·유물·HP 포션 판매)
+
+**상점 가격 정책 (미확정 — 플레이테스트 후 ShopConfig SO로 조정)**
+- STS 참고: 스킬(카드) Common 45~75g / Rare 135~175g, 유물 Common 150g / Rare 300g, 포션 20~50g
+- 현재 임시값: 스킬 75g / 유물 150g / 포션 50g (희귀도 구분 없음)
+- 확정 방향: Common/Rare 2단계 가격 분리, ShopConfig에 희귀도별 필드 추가
+- 랜덤 할인(STS의 Sale) 고려: 1개 아이템 20~30% 할인 (노드 시드 기반), Phase 2 이후 추가
 
 **이벤트 노드 (3종)**
 - [x] 골드 획득 (상인 이벤트 — NodeOverlayManager)
-- [ ] 최대 HP 증가 OR 체력 회복 선택
-- [ ] 랜덤 유물·스킬 획득
+- [x] 최대 HP 증가 OR 체력 회복 선택 (EventData SO로 구성, EventOutcomeType.MaxHpUp / HealPercent)
+- [x] 랜덤 유물·스킬 획득 (EventOutcomeType.GiveRandomRelic / GiveRandomSkill)
 
 **휴식처**
 - [~] HP 30% 회복 OR 스킬 업그레이드 선택 (업그레이드만 구현, HP 회복 미구현)

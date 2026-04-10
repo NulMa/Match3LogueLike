@@ -9,5 +9,6 @@ namespace Match3.Data
         HealAfterCombat,    // 전투 후 HP +value% 회복
         PoisonOnHit,        // 스킬 타격 시 독 +value 스택
         ChainBonusFlat,     // 연쇄 보너스 추가 (미래 확장용)
+        GemColorWeight,     // 특정 보석 색 스폰 가중치 +value (TargetColor 필드 사용)
     }
 }

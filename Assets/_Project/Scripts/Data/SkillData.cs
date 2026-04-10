@@ -22,6 +22,10 @@ namespace Match3.Data
         public int           BaseWeaknessPercent  = 20; // 약화 데미지 감소율 % (기본 20)
         public int           BaseWeaknessDuration;     // 약화 지속 턴
 
+        // 보석 스폰 가중치 일시 부스트 (발동 시 해당 색 가중치 증가, 0이면 미적용)
+        public GemColor WeightBonusColor;
+        public float    WeightBonusAmount;
+
         // 보상 풀에서 이 스킬에 붙을 수 있는 모디파이어 후보
         public SkillModifierData[] ModifierPool;
     }

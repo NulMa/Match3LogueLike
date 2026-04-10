@@ -18,6 +18,8 @@ namespace Match3.Combat
         private bool                 _enemyActed;
         private List<SkillInstance>  _skills;
         private SkillExecutor        _executor;
+        private int                  _bossPhaseIndex;
+        private float                _enemyChargeMult = 1f; // Buff(차지) 액션 배율
 
         // ── Lifecycle ─────────────────────────────────────────────────────
 
@@ -58,6 +60,9 @@ namespace Match3.Combat
 
             if (enemyData != null)
                 _enemy.Initialize(enemyData, hpMult);
+
+            _bossPhaseIndex = 0;
+            _enemyChargeMult = 1f;
 
             if (startShield > 0) _player.AddShield(startShield);
             if (swapBonus   > 0) _player.AddSwapBonus(swapBonus);
@@ -175,9 +180,31 @@ namespace Match3.Combat
             _enemyActed = false;
 
             if (_enemy.IsAlive)
+            {
+                CheckBossPhaseTransition();
                 ExecuteEnemyAction();
+            }
 
             _enemyActed = true;
+        }
+
+        private void CheckBossPhaseTransition()
+        {
+            if (!_enemy.Data.IsBoss) return;
+            var phases = _enemy.Data.Phases;
+            float hpPct = (float)_enemy.CurrentHp / _enemy.MaxHp;
+
+            // 현재 페이즈보다 높은 인덱스 중 조건 만족하는 가장 높은 것으로 전환
+            for (int i = phases.Length - 1; i > _bossPhaseIndex; i--)
+            {
+                if (hpPct <= phases[i].HpThreshold)
+                {
+                    _bossPhaseIndex = i;
+                    _enemy.SetPhase(i);
+                    // TODO: EventBus.Emit(new BossPhaseChangedEvent { Phase = i }); — UI 연출 Phase 2
+                    break;
+                }
+            }
         }
 
         private void EnterCombatResult()
@@ -202,8 +229,10 @@ namespace Match3.Combat
             switch (action.ActionType)
             {
                 case EnemyActionType.Attack:
-                    // 약화는 타격당 내림 적용 — 소수점은 버림 (타격 판정은 유지)
-                    int attackDmg = UnityEngine.Mathf.FloorToInt(action.Value * (1f - _enemy.WeaknessPercent / 100f));
+                    // 차지 배율 + 약화 감소 적용
+                    int attackDmg = UnityEngine.Mathf.FloorToInt(
+                        action.Value * _enemyChargeMult * (1f - _enemy.WeaknessPercent / 100f));
+                    _enemyChargeMult = 1f; // 차지 소비
                     _player.TakeDamage(attackDmg);
                     EventBus.Emit(new DamageEvent { Amount = attackDmg, IsToPlayer = true });
                     EventBus.Emit(new PlayerHpChangedEvent
@@ -214,11 +243,31 @@ namespace Match3.Combat
                     });
                     break;
 
-                case EnemyActionType.Defense:
                 case EnemyActionType.Buff:
+                    // 차지: SecondaryValue가 있으면 배율%, 없으면 기본 2배
+                    _enemyChargeMult = action.SecondaryValue > 0
+                        ? 1f + action.SecondaryValue / 100f
+                        : 2f;
+                    break;
+
+                case EnemyActionType.HealSelf:
+                    _enemy.Heal(action.Value);
+                    EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
+                    break;
+
+                case EnemyActionType.SealGemColor:
+                    int duration = action.SecondaryValue > 0 ? action.SecondaryValue : 2;
+                    EventBus.Emit(new GemColorSealedEvent
+                    {
+                        Color    = (GemColor)action.Value,
+                        Duration = duration,
+                    });
+                    break;
+
+                case EnemyActionType.Defense:
                 case EnemyActionType.Debuff:
                 case EnemyActionType.Special:
-                    // Phase 1에서 구현
+                    // Phase 2에서 확장
                     break;
             }
 

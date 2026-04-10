@@ -48,7 +48,40 @@ namespace Match3.Board
             );
         }
 
-        private void Start()  => FillBoard();
+        private void OnEnable()
+        {
+            EventBus.Subscribe<GemColorSealedEvent>(OnGemColorSealed);
+            EventBus.Subscribe<TurnEndedEvent>(OnTurnEnded);
+            EventBus.Subscribe<GemWeightChangedEvent>(OnGemWeightChanged);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<GemColorSealedEvent>(OnGemColorSealed);
+            EventBus.Unsubscribe<TurnEndedEvent>(OnTurnEnded);
+            EventBus.Unsubscribe<GemWeightChangedEvent>(OnGemWeightChanged);
+        }
+
+        private void OnGemColorSealed(GemColorSealedEvent evt) =>
+            _spawner.SealColor(evt.Color, evt.Duration);
+
+        private void OnTurnEnded(TurnEndedEvent _) =>
+            _spawner.TickSeals();
+
+        private void OnGemWeightChanged(GemWeightChangedEvent evt) =>
+            _spawner.AddWeight(evt.Color, evt.Delta);
+
+        private void Start()
+        {
+            // 유물 보석 가중치 적용 (CombatSetup 브릿지)
+            if (CombatSetup.GemWeights != null)
+            {
+                foreach (var kvp in CombatSetup.GemWeights)
+                    _spawner.AddWeight(kvp.Key, kvp.Value);
+                CombatSetup.GemWeights = null;
+            }
+            FillBoard();
+        }
 
         private void Update()
         {

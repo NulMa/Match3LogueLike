@@ -62,10 +62,11 @@ namespace Match3.Roguelike
                 prevTypes = curTypes;
             }
 
-            // 보스 행
+            // 보스 행 — 풀에서 시드 기반으로 1종 선택
             int bossSeed = seed ^ (BOSS_ROW * 997) ^ (int)NodeType.Boss;
             var bossNode = new MapNode { Type = NodeType.Boss, Row = BOSS_ROW, Col = 0, NodeSeed = bossSeed };
-            if (pool?.Boss != null) bossNode.Enemy = pool.Boss;
+            if (pool?.Bosses?.Length > 0)
+                bossNode.Enemy = pool.Bosses[new System.Random(bossSeed).Next(pool.Bosses.Length)];
             map.Nodes[BOSS_ROW] = new MapNode[] { bossNode };
 
             // 연결 생성: row 0 ~ REST_ROW-1

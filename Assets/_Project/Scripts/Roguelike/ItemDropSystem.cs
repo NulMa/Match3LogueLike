@@ -1,0 +1,131 @@
+using System.Collections.Generic;
+using Match3.Combat;
+using Match3.Data;
+using UnityEngine;
+
+namespace Match3.Roguelike
+{
+    // 모디파이어 드롭 가중치 픽 전담. ModifierRewardUI · NodeOverlayManager가 호출.
+    // 태그 시너지: RunState에서 보유 모디파이어 태그를 읽어 동일 태그 가중치 증가.
+    public static class ItemDropSystem
+    {
+        // 스킬 카테고리에 맞는 모디파이어 count개 뽑기 (태그 시너지 가중치 적용)
+        public static List<SkillModifierData> PickModifiers(
+            SkillData targetSkill,
+            ModifierLibrary library,
+            ModifierDropConfig config,
+            int count)
+        {
+            var pool = BuildPool(targetSkill, library);
+            return PickWeighted(pool, config, count);
+        }
+
+        // 시드 기반 결정론적 픽 (휴식처 노드용)
+        public static List<SkillModifierData> PickModifiersSeeded(
+            SkillData targetSkill,
+            ModifierLibrary library,
+            int count,
+            int seed)
+        {
+            var pool = BuildPool(targetSkill, library);
+            var copy = new List<SkillModifierData>(pool);
+            var rng  = new System.Random(seed);
+            for (int i = copy.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (copy[i], copy[j]) = (copy[j], copy[i]);
+            }
+            int take = Mathf.Min(count, copy.Count);
+            return copy.GetRange(0, take);
+        }
+
+        // ── Pool 구성 ─────────────────────────────────────────────────────
+
+        private static List<SkillModifierData> BuildPool(SkillData skill, ModifierLibrary library)
+        {
+            var flag   = ToFlags(skill.Category);
+            var result = new List<SkillModifierData>();
+            if (library == null) return result;
+            foreach (var mod in library.AllModifiers)
+                if (mod != null && (mod.ApplicableTo & flag) != 0)
+                    result.Add(mod);
+            return result;
+        }
+
+        // ── 가중치 픽 ─────────────────────────────────────────────────────
+
+        private static List<SkillModifierData> PickWeighted(
+            List<SkillModifierData> pool,
+            ModifierDropConfig config,
+            int count)
+        {
+            var remaining = new List<SkillModifierData>(pool);
+            var result    = new List<SkillModifierData>();
+            int take      = Mathf.Min(count, remaining.Count);
+            for (int i = 0; i < take; i++)
+            {
+                var picked = WeightedPickOne(remaining, config);
+                result.Add(picked);
+                remaining.Remove(picked);
+            }
+            return result;
+        }
+
+        private static SkillModifierData WeightedPickOne(
+            List<SkillModifierData> pool,
+            ModifierDropConfig config)
+        {
+            float total   = 0f;
+            var   weights = new float[pool.Count];
+            for (int i = 0; i < pool.Count; i++)
+            {
+                weights[i] = BaseWeight(pool[i].Rarity, config) + TagBonus(pool[i], config);
+                total += weights[i];
+            }
+            float roll = Random.Range(0f, total);
+            float acc  = 0f;
+            for (int i = 0; i < pool.Count; i++)
+            {
+                acc += weights[i];
+                if (roll <= acc) return pool[i];
+            }
+            return pool[pool.Count - 1];
+        }
+
+        private static float BaseWeight(ModifierRarity rarity, ModifierDropConfig config) => rarity switch
+        {
+            ModifierRarity.Rare => config != null ? config.RareWeight  : 10f,
+            _                   => config != null ? config.CommonWeight : 90f,
+        };
+
+        // 보유한 모든 스킬의 모디파이어 중 같은 BuildTag 수만큼 소폭 증가 (None 태그 미적용)
+        private static float TagBonus(SkillModifierData mod, ModifierDropConfig config)
+        {
+            if (config == null || mod.Tag == BuildTag.None) return 0f;
+
+            // RunManager.PlayerSkills + RunState.UnlockedSkills (중복 제거)
+            var allSkills = new List<SkillData>(RunManager.PlayerSkills);
+            foreach (var s in RunState.UnlockedSkills)
+                if (!allSkills.Contains(s)) allSkills.Add(s);
+
+            int matchCount = 0;
+            foreach (var skill in allSkills)
+                foreach (var owned in RunState.GetModifiers(skill))
+                    if (owned != null && owned.Tag == mod.Tag) matchCount++;
+
+            return matchCount * config.TagBonusPerStack;
+        }
+
+        // ── 유틸 ──────────────────────────────────────────────────────────
+
+        private static SkillCategoryFlags ToFlags(SkillCategory cat) => cat switch
+        {
+            SkillCategory.Attack  => SkillCategoryFlags.Attack,
+            SkillCategory.Defense => SkillCategoryFlags.Defense,
+            SkillCategory.Heal    => SkillCategoryFlags.Heal,
+            SkillCategory.Debuff  => SkillCategoryFlags.Debuff,
+            SkillCategory.Buff    => SkillCategoryFlags.Buff,
+            _                     => SkillCategoryFlags.None,
+        };
+    }
+}

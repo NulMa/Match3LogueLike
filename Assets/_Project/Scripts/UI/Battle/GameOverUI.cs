@@ -1,0 +1,157 @@
+using Match3.Combat;
+using Match3.Core;
+using Match3.Roguelike;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using L = Match3.Core.LocalizationManager;
+
+namespace Match3.UI
+{
+    // 패배 시 전체화면 오버레이.
+    // RunEndEvent(IsVictory=false) 수신 → 표시.
+    // GameFlowController.Instance.RestartRun()으로 런 재시작.
+    public class GameOverUI : MonoBehaviour
+    {
+        private Canvas    _canvas;
+        private TMP_Text  _titleText;
+        private TMP_Text  _subText;
+
+        private void Awake() => BuildCanvas();
+
+        private void OnEnable()  => EventBus.Subscribe<RunEndEvent>(OnRunEnd);
+        private void OnDisable() => EventBus.Unsubscribe<RunEndEvent>(OnRunEnd);
+
+        private void OnRunEnd(RunEndEvent evt)
+        {
+            if (evt.IsVictory) return;
+            _subText.text = L.Get("gameover.gold", evt.GoldEarned);
+            _canvas.gameObject.SetActive(true);
+        }
+
+        // ── Canvas 구성 ───────────────────────────────────────────────────
+
+        private void BuildCanvas()
+        {
+            var go = new GameObject("GameOverCanvas");
+            DontDestroyOnLoad(go);
+
+            _canvas = go.AddComponent<Canvas>();
+            _canvas.renderMode   = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 20;
+
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode         = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080, 1920);
+            scaler.matchWidthOrHeight  = 0.5f;
+
+            go.AddComponent<GraphicRaycaster>();
+
+            // 배경 딤
+            MakeImage("Dim", go.transform, new Color(0f, 0f, 0f, 0.85f), Vector2.zero, Vector2.one);
+
+            // 카드
+            var card = MakeImage("Card", go.transform,
+                new Color(0.1f, 0.08f, 0.12f, 1f),
+                new Vector2(0.1f, 0.3f), new Vector2(0.9f, 0.75f));
+
+            // 제목
+            _titleText = MakeLabel(card.transform, L.Get("gameover.title"), 72,
+                new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.95f));
+            _titleText.color = new Color(0.9f, 0.3f, 0.3f);
+
+            // 부제 (골드 등)
+            _subText = MakeLabel(card.transform, "", 32,
+                new Vector2(0.05f, 0.52f), new Vector2(0.95f, 0.70f));
+            _subText.color = new Color(0.8f, 0.8f, 0.8f);
+
+            // 다시 시작 버튼
+            MakeButton(card.transform, L.Get("gameover.restart"),
+                new Vector2(0.1f, 0.28f), new Vector2(0.9f, 0.46f),
+                new Color(0.2f, 0.45f, 0.2f), OnRestart);
+
+            // 메인 메뉴 버튼
+            MakeButton(card.transform, L.Get("gameover.quit"),
+                new Vector2(0.1f, 0.08f), new Vector2(0.9f, 0.25f),
+                new Color(0.35f, 0.35f, 0.35f), OnQuit);
+
+            _canvas.gameObject.SetActive(false);
+        }
+
+        // ── 버튼 액션 ─────────────────────────────────────────────────────
+
+        private void OnRestart()
+        {
+            _canvas.gameObject.SetActive(false);
+            GameFlowController.Instance.RestartRun();
+        }
+
+        private void OnQuit()
+        {
+            _canvas.gameObject.SetActive(false);
+            SaveManager.DeleteSave();
+            SceneLoader.Load(SceneLoader.MAP_SCREEN);
+        }
+
+        // ── UI 유틸 ───────────────────────────────────────────────────────
+
+        private static GameObject MakeImage(string name, Transform parent,
+            Color color, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go  = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.layer = 5;
+            var rt  = go.AddComponent<RectTransform>();
+            rt.anchorMin = anchorMin; rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            go.AddComponent<Image>().color = color;
+            return go;
+        }
+
+        private static TMP_Text MakeLabel(Transform parent, string text,
+            int fontSize, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go  = new GameObject("Label");
+            go.transform.SetParent(parent, false);
+            go.layer = 5;
+            var rt  = go.AddComponent<RectTransform>();
+            rt.anchorMin = anchorMin; rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.text      = text;
+            tmp.fontSize  = fontSize;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color     = Color.white;
+            return tmp;
+        }
+
+        private static void MakeButton(Transform parent, string label,
+            Vector2 anchorMin, Vector2 anchorMax,
+            Color bgColor, System.Action onClick)
+        {
+            var go  = new GameObject("Btn");
+            go.transform.SetParent(parent, false);
+            go.layer = 5;
+            var rt  = go.AddComponent<RectTransform>();
+            rt.anchorMin = anchorMin; rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            var img = go.AddComponent<Image>();
+            img.color = bgColor;
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.onClick.AddListener(() => onClick());
+
+            var txtGO = new GameObject("Text");
+            txtGO.transform.SetParent(go.transform, false);
+            txtGO.layer = 5;
+            var trt   = txtGO.AddComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
+            var tmp   = txtGO.AddComponent<TextMeshProUGUI>();
+            tmp.text      = label;
+            tmp.fontSize  = 36;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color     = Color.white;
+        }
+    }
+}

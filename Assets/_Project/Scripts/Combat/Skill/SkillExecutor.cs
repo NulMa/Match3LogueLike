@@ -35,7 +35,7 @@ namespace Match3.Combat
             if (skill.Base.Costs == null) return;
             foreach (var cost in skill.Base.Costs)
             {
-                int required = ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta);
+                int required = ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + _player.SkillCostBonus);
                 _player.ConsumeResource(cost.Color, required);
             }
 
@@ -76,7 +76,9 @@ namespace Match3.Combat
 
         private void ExecuteAttack(ComputedSkill c)
         {
-            int perHit   = c.Damage + _player.TurnAttackBonus;
+            // 플레이어 약화 적용 (적 디버프에 의한)
+            float weaknessReduction = 1f - _player.EnemyWeaknessPercent / 100f;
+            int perHit   = Mathf.Max(0, (int)((c.Damage + _player.TurnAttackBonus) * weaknessReduction));
             int totalDmg = 0;
             for (int i = 0; i < c.Hits; i++)
             {
@@ -118,6 +120,7 @@ namespace Match3.Combat
             {
                 _player.Heal(c.Heal);
                 EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
+                EventBus.Emit(new PlayerHealedEvent { Amount = c.Heal });
             }
         }
 
@@ -161,7 +164,7 @@ namespace Match3.Combat
             if (skill.Base.Costs == null) return true;
             foreach (var cost in skill.Base.Costs)
             {
-                int required = ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta);
+                int required = ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + _player.SkillCostBonus);
                 if (_player.GetResource(cost.Color) < required) return false;
             }
             return true;

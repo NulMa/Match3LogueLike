@@ -15,6 +15,20 @@ namespace Match3.Combat
 
         private bool _swapCarryover;
 
+        // ── 적에 의한 디버프 ──────────────────────────────────────────────
+        private int _enemyWeaknessPercent;
+        private int _enemyWeaknessDuration;
+        private int _skillCostBonus;
+        private int _skillCostBonusDuration;
+
+        // 플레이어가 받은 독 (적 액션에 의한)
+        private int _poisonStacks;
+        private int _poisonDmgPerStack;
+
+        public int EnemyWeaknessPercent => _enemyWeaknessDuration > 0 ? _enemyWeaknessPercent : 0;
+        public int SkillCostBonus       => _skillCostBonusDuration > 0 ? _skillCostBonus : 0;
+        public int PoisonStacks         => _poisonStacks;
+
         public IReadOnlyDictionary<GemColor, int> Resources => _resources;
         private readonly Dictionary<GemColor, int> _resources       = new();
         private readonly Dictionary<GemColor, int> _accumulatedUnused = new();
@@ -110,10 +124,76 @@ namespace Match3.Combat
             Shield += amount;
         }
 
+        // 방어막 일부 흡수 (망령 등)
+        public int AbsorbShield(int amount)
+        {
+            int actual = Mathf.Min(Shield, amount);
+            Shield -= actual;
+            return actual;
+        }
+
         // 플레이어 턴 시작 시 방어막 소멸
         public void ExpireShield()
         {
             Shield = 0;
+        }
+
+        // 방어막 무시 피해 (유령)
+        public void TakeDamagePiercing(int amount)
+        {
+            base.TakeDamage(amount);
+        }
+
+        // ── 디버프 적용 ───────────────────────────────────────────────────
+
+        public void ApplyEnemyWeakness(int percent, int duration)
+        {
+            _enemyWeaknessPercent  = percent;
+            _enemyWeaknessDuration = Mathf.Max(_enemyWeaknessDuration, duration);
+        }
+
+        public void ApplySkillCostIncrease(int amount, int duration)
+        {
+            _skillCostBonus         = Mathf.Max(_skillCostBonus, amount);
+            _skillCostBonusDuration = Mathf.Max(_skillCostBonusDuration, duration);
+        }
+
+        public void ApplyPoison(int stacks, int dmgPerStack)
+        {
+            _poisonStacks      += stacks;
+            _poisonDmgPerStack  = _poisonDmgPerStack == 0
+                ? dmgPerStack
+                : Mathf.Max(_poisonDmgPerStack, dmgPerStack);
+        }
+
+        // 디버프 턴 감소 (적 턴 종료 후 호출)
+        public void TickPlayerDebuffs()
+        {
+            if (_enemyWeaknessDuration  > 0) _enemyWeaknessDuration--;
+            if (_skillCostBonusDuration > 0) _skillCostBonusDuration--;
+        }
+
+        // 독 틱 (플레이어 턴 종료 후 호출). 반환값 = 실제 독 피해
+        public int ProcessDotTick()
+        {
+            if (_poisonStacks <= 0) return 0;
+            int dmg = _poisonStacks * _poisonDmgPerStack;
+            _poisonStacks = Mathf.Max(0, _poisonStacks - 1);
+            TakeDamage(dmg);
+            return dmg;
+        }
+
+        // 스킬 게이지(자원) 전체 감소
+        public void ReduceAllResources(int amount)
+        {
+            var keys = new System.Collections.Generic.List<Match3.Data.GemColor>(_resources.Keys);
+            foreach (var key in keys)
+                _resources[key] = Mathf.Max(0, _resources[key] - amount);
+        }
+
+        public void UseSwapForced()
+        {
+            SwapsRemaining = Mathf.Max(0, SwapsRemaining - 1);
         }
     }
 }

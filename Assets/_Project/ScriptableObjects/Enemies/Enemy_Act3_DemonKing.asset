@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2b125c1fb19c9b4480af4013a771455, type: 3}
+  m_Name: Enemy_Act3_DemonKing
+  m_EditorClassIdentifier: Match3.Data::Match3.Data.EnemyData
+  EnemyName: 마왕
+  EnemySprite: {fileID: 0}
+  BaseHp: 900
+  GoldDrop: 120
+  ActionSequence: []
+  Phases:
+  - HpThreshold: 0.0
+    ActionSequence:
+    - {fileID: 11400000, guid: 03740f3d76aa5964091790bc99999ce6, type: 2}
+  - HpThreshold: 0.5
+    ActionSequence:
+    - {fileID: 11400000, guid: 03740f3d76aa5964091790bc99999ce6, type: 2}
+  SpecialBehavior: 8192
+  FleeHpThreshold: 0.5
+  FleeCountdownTurns: 3
+  BonusDmgMultiplier: 1.5
+  ShieldAbsorbPercent: 50
+  ReviveHpPercent: 0.3
+  ReviveExplosionMultiplier: 3
+  SkillGaugeReduceAmount: 2
+  SpawnTileType: 1
+  SpawnTileCount: 2
+  BossShieldPercent: 0.2
+  BossShieldRegenPercent: 0.05
+  BossChargeturns: 5

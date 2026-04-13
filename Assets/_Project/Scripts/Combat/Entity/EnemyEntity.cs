@@ -12,6 +12,36 @@ namespace Match3.Combat
         // 상태이상 목록 (DOT + 약화)
         private readonly List<StatusEffect> _statusEffects = new();
 
+        // ── 적 방어막 (ShieldSelf, MirrorDefense, BossShieldPhase) ───────
+        private int  _shield;
+        private bool _shieldJustBroke;
+        public  int  Shield         => _shield;
+        public  bool ShieldJustBroke => _shieldJustBroke;
+        public  void ClearShieldBroke() => _shieldJustBroke = false;
+
+        // ── 특수 행동 상태 ────────────────────────────────────────────────
+        // ReviveOnce
+        private bool _hasRevived;
+        private bool _reviveExplodePending;
+        public  bool ReviveExplodePending => _reviveExplodePending;
+        public  void ClearReviveExplode() => _reviveExplodePending = false;
+
+        // FleeAtThreshold
+        private bool _fleeStarted;
+        private int  _fleeTurnsRemaining;
+        public  bool IsFleeStarted => _fleeStarted;
+
+        // EscalatingAttacks
+        private int _attackCount;
+        public  int CurrentAttackCount => _attackCount;
+
+        // BossShieldPhase
+        private int  _bossShieldHp;
+        private int  _bossChargeturnsLeft = -1;
+        public  int  BossShieldHp    => _bossShieldHp;
+        public  bool IsBossCharging  => _bossChargeturnsLeft > 0;
+        public  bool BossChargeReady => _bossChargeturnsLeft == 0;
+
         public EnemyData Data => _data;
 
         public EnemyActionData CurrentAction
@@ -60,6 +90,17 @@ namespace Match3.Combat
             _actionIndex = 0;
             _phaseIndex  = 0;
             _statusEffects.Clear();
+
+            _shield           = 0;
+            _shieldJustBroke  = false;
+            _hasRevived       = false;
+            _reviveExplodePending = false;
+            _fleeStarted      = false;
+            _fleeTurnsRemaining = 0;
+            _attackCount      = 1;
+            _bossShieldHp     = 0;
+            _bossChargeturnsLeft = -1;
+
             SetHp(UnityEngine.Mathf.RoundToInt(data.BaseHp * hpMultiplier));
         }
 
@@ -73,13 +114,109 @@ namespace Match3.Combat
         // 행동 실행 후 다음 행동으로 순환
         public void AdvanceAction()
         {
-            if (_data?.ActionSequence?.Length > 0)
-                _actionIndex = (_actionIndex + 1) % _data.ActionSequence.Length;
+            var seq = ActiveSequence;
+            if (seq != null && seq.Length > 0)
+                _actionIndex = (_actionIndex + 1) % seq.Length;
 
             // 약화 턴 감소
             foreach (var e in _statusEffects)
                 if (e.Type == StatusEffectType.Weakness) e.TickDuration();
             _statusEffects.RemoveAll(e => e.IsExpired);
+        }
+
+        // ── 방어막 ────────────────────────────────────────────────────────
+
+        public void AddShield(int amount) => _shield += amount;
+
+        // ── 특수 행동 메서드 ──────────────────────────────────────────────
+
+        // FleeAtThreshold: HP가 임계값 이하이고 아직 도주 안 시작한 경우 도주 개시. 반환 true = 이번 턴 시작.
+        public bool TryStartFlee()
+        {
+            if (_fleeStarted) return false;
+            float hpPct = (float)CurrentHp / MaxHp;
+            if (_data == null || !_data.SpecialBehavior.HasFlag(EnemySpecialBehavior.FleeAtThreshold)) return false;
+            if (hpPct > _data.FleeHpThreshold) return false;
+            _fleeStarted        = true;
+            _fleeTurnsRemaining = _data.FleeCountdownTurns;
+            return true;
+        }
+
+        // 도주 턴 감소. 반환 true = 탈출 완료.
+        public bool TickFlee()
+        {
+            if (!_fleeStarted) return false;
+            _fleeTurnsRemaining--;
+            return _fleeTurnsRemaining <= 0;
+        }
+
+        // EscalatingAttacks: 타격 횟수 1 증가
+        public void AdvanceAttackCount() => _attackCount++;
+
+        // BossShieldPhase
+        public void InitBossShield(int amount)
+        {
+            _bossShieldHp        = amount;
+            _bossChargeturnsLeft = -1;
+        }
+
+        public void RegenBossShield(int amount) => _bossShieldHp += amount;
+
+        // 보스 방어막에 피해 흡수. 반환 true = 방어막 격파.
+        public bool AbsorbBossShield(ref int damage)
+        {
+            if (_bossShieldHp <= 0) return false;
+            int absorbed = UnityEngine.Mathf.Min(_bossShieldHp, damage);
+            _bossShieldHp -= absorbed;
+            damage        -= absorbed;
+            return _bossShieldHp <= 0;
+        }
+
+        public void StartBossCharge(int turns) => _bossChargeturnsLeft = turns;
+
+        // 차징 카운트다운. 반환 true = 즉사 발동.
+        public bool TickBossCharge()
+        {
+            if (_bossChargeturnsLeft <= 0) return false;
+            _bossChargeturnsLeft--;
+            return _bossChargeturnsLeft == 0;
+        }
+
+        // ── TakeDamage override ───────────────────────────────────────────
+
+        public override void TakeDamage(int amount)
+        {
+            _shieldJustBroke = false;
+
+            // 일반 방어막 흡수
+            if (_shield > 0)
+            {
+                int absorbed = UnityEngine.Mathf.Min(_shield, amount);
+                _shield  -= absorbed;
+                amount   -= absorbed;
+                if (_shield == 0 && absorbed > 0) _shieldJustBroke = true;
+            }
+
+            if (amount <= 0) return;
+
+            // ReviveOnce: 치명타 차단
+            bool hasRevive = _data?.SpecialBehavior.HasFlag(EnemySpecialBehavior.ReviveOnce) == true;
+            if (hasRevive && !_hasRevived && CurrentHp > 0 && amount >= CurrentHp)
+            {
+                _hasRevived           = true;
+                _reviveExplodePending = true;
+                CurrentHp = UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(_data.ReviveHpPercent * MaxHp));
+                return;
+            }
+
+            int before = CurrentHp;
+            base.TakeDamage(amount);
+            int actualDmg = before - CurrentHp;
+
+            // HealHalfDamageTaken
+            if (actualDmg > 0 && IsAlive
+                && _data?.SpecialBehavior.HasFlag(EnemySpecialBehavior.HealHalfDamageTaken) == true)
+                Heal(actualDmg / 2);
         }
 
         // ── 상태이상 적용 ─────────────────────────────────────────────────

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5fb1d3ce5d7e6e4b930cb3891497206, type: 3}
+  m_Name: ActEnemyPool_Act2
+  m_EditorClassIdentifier: Match3.Data::Match3.Data.ActEnemyPool
+  CombatEnemies:
+  - {fileID: 11400000, guid: c3899801e5c69bf54ec7c899ff6aecd5, type: 2}
+  - {fileID: 11400000, guid: 33c9313c4bd2b731d2ff544a61cd06de, type: 2}
+  - {fileID: 11400000, guid: 466f05acbd64636fa7a07888b2db6807, type: 2}
+  - {fileID: 11400000, guid: 847ae1a6ef3584d1b00750480e1c7ef9, type: 2}
+  - {fileID: 11400000, guid: 49efe93a1519cbf543e5848511a054b2, type: 2}
+  EliteEnemies:
+  - {fileID: 11400000, guid: 5e611436f157e8a2001ea11ee6bb074e, type: 2}
+  - {fileID: 11400000, guid: 8c79d06a686d80d06be9af58dafd11b2, type: 2}
+  Bosses:
+  - {fileID: 11400000, guid: 4d860d8cf73ac6fd9d1b27787e8d5359, type: 2}

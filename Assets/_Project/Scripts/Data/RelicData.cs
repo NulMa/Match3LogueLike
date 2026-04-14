@@ -12,6 +12,7 @@ namespace Match3.Data
         public RelicRarity     Rarity;
         public RelicEffectType EffectType;
         public float           Value;
-        public GemColor        TargetColor; // GemColorWeight 유물일 때만 사용
+        public float           SecondaryValue; // 저주 유물 패널티 or 복합 효과 보조값
+        public GemColor        TargetColor;    // GemColorWeight 유물일 때만 사용
     }
 }

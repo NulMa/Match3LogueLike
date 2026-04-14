@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
+  m_Name: Relic_Common_FocusCrystal
+  m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
+  RelicName: 집중의 수정
+  Description: 전투 시작 시 랜덤 1색 자원 +3.
+  Icon: {fileID: 0}
+  Rarity: 0
+  EffectType: 17
+  Value: 3
+  SecondaryValue: 0
+  TargetColor: 0

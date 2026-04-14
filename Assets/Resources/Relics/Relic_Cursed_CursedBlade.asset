@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
+  m_Name: Relic_Cursed_CursedBlade
+  m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
+  RelicName: 저주받은 검
+  Description: 스킬 공격력 +50%. 전투 시작 시 HP -8.
+  Icon: {fileID: 0}
+  Rarity: 2
+  EffectType: 26
+  Value: 50
+  SecondaryValue: -8
+  TargetColor: 0

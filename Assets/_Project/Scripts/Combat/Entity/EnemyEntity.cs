@@ -241,8 +241,8 @@ namespace Match3.Combat
 
         // ── DOT 틱 (플레이어 턴 종료 후 호출) ────────────────────────────
 
-        // 반환값: (독 피해, 출혈 피해)
-        public (int poisonDmg, int bleedDmg) ProcessDotTick()
+        // 반환값: (독 피해, 출혈 피해). dotDoubleTick=true 시 틱당 스택 2 소모·피해 2배
+        public (int poisonDmg, int bleedDmg) ProcessDotTick(bool dotDoubleTick = false)
         {
             int poison = 0, bleed = 0;
 
@@ -250,8 +250,14 @@ namespace Match3.Combat
             {
                 switch (e.Type)
                 {
-                    case StatusEffectType.Poison: poison += e.TickDot(); break;
-                    case StatusEffectType.Bleed:  bleed  += e.TickDot(); break;
+                    case StatusEffectType.Poison:
+                        poison += e.TickDot();
+                        if (dotDoubleTick && e.Stacks > 0) poison += e.TickDot();
+                        break;
+                    case StatusEffectType.Bleed:
+                        bleed += e.TickDot();
+                        if (dotDoubleTick && e.Stacks > 0) bleed += e.TickDot();
+                        break;
                 }
             }
 

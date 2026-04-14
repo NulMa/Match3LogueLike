@@ -24,6 +24,16 @@ namespace Match3.Combat
         private bool                 _enemyFled;            // 적 도주 여부
         private int                  _demonKingComboIndex;  // 마왕 콤보 순서
 
+        // ── 렐릭 전투 효과 ────────────────────────────────────────────────
+        private int   _lowHpDmgReduction;
+        private float _healOnUnblockedDmgPct;
+        private int   _bonusSwapInterval;
+        private int   _chainCostThreshold;
+        private int   _goldPerUnusedGem;
+        private bool  _dotDoubleTick;
+        private int   _turnCount;          // 플레이어 턴 횟수 (BonusSwapInterval용)
+        private int   _turnMaxChain;       // 이번 턴 최대 연쇄 수 (ChainCostReduction용)
+
         // ── Lifecycle ─────────────────────────────────────────────────────
 
         private void Awake()
@@ -37,6 +47,7 @@ namespace Match3.Combat
             EventBus.Subscribe<SwapExecutedEvent>(OnSwapExecuted);
             EventBus.Subscribe<PlayerHealedEvent>(OnPlayerHealed);
             EventBus.Subscribe<DamageEvent>(OnDamageDealt);
+            EventBus.Subscribe<BoardChainCompletedEvent>(OnBoardChainCompleted);
         }
 
         private void OnDisable()
@@ -45,6 +56,7 @@ namespace Match3.Combat
             EventBus.Unsubscribe<SwapExecutedEvent>(OnSwapExecuted);
             EventBus.Unsubscribe<PlayerHealedEvent>(OnPlayerHealed);
             EventBus.Unsubscribe<DamageEvent>(OnDamageDealt);
+            EventBus.Unsubscribe<BoardChainCompletedEvent>(OnBoardChainCompleted);
         }
 
         private void Start()
@@ -55,16 +67,62 @@ namespace Match3.Combat
             int  swapBonus     = CombatSetup.SwapBonus;
             int  poisonOnHit   = CombatSetup.PoisonOnHitBonus;
             bool swapCarryover  = CombatSetup.SwapCarryover;
+            int  swapCarryoverMax = CombatSetup.SwapCarryoverMax;
             int  playerMaxHp    = CombatSetup.PlayerMaxHp;
             int  playerCurrentHp = CombatSetup.PlayerCurrentHp;
-            CombatSetup.PendingEnemy     = null;
-            CombatSetup.PendingNodeType  = NodeType.Combat;
-            CombatSetup.StartShieldBonus = 0;
-            CombatSetup.SwapBonus        = 0;
-            CombatSetup.PoisonOnHitBonus = 0;
-            CombatSetup.SwapCarryover    = false;
-            CombatSetup.PlayerMaxHp      = 0;
-            CombatSetup.PlayerCurrentHp  = 0;
+            // 전투 시작 즉시 적용
+            int  healAtStart      = CombatSetup.HealAtCombatStart;
+            int  enterWeaken      = CombatSetup.EnterWeakenTurns;
+            int  startResource    = CombatSetup.StartResourceBonus;
+            int  firstTurnCostDown = CombatSetup.FirstTurnCostDown;
+            // SkillExecutor 전달
+            float attackBonusPct    = CombatSetup.AttackBonusPct;
+            int   attackBonusPerHit = CombatSetup.AttackBonusPerHit;
+            int   healSkillBonus    = CombatSetup.HealSkillBonus;
+            int   poisonSkillBonus  = CombatSetup.PoisonSkillBonus;
+            int   shieldFlatBonus   = CombatSetup.ShieldFlatBonus;
+            int   skillResourceBonus = CombatSetup.SkillResourceBonus;
+            int   skillHpCost       = CombatSetup.SkillHpCost;
+            float skillHpCostMult   = CombatSetup.SkillHpCostMult;
+            int   costReductionAll  = CombatSetup.CostReductionAll;
+            // CombatManager 전용
+            _lowHpDmgReduction     = CombatSetup.LowHpDmgReduction;
+            _healOnUnblockedDmgPct = CombatSetup.HealOnUnblockedDmgPct;
+            _bonusSwapInterval     = CombatSetup.BonusSwapInterval;
+            _chainCostThreshold    = CombatSetup.ChainCostThreshold;
+            _goldPerUnusedGem      = CombatSetup.GoldPerUnusedGem;
+            _dotDoubleTick         = CombatSetup.DotDoubleTick;
+            bool weaknessImmunity  = CombatSetup.WeaknessImmunity;
+            // CombatSetup 초기화
+            CombatSetup.PendingEnemy          = null;
+            CombatSetup.PendingNodeType       = NodeType.Combat;
+            CombatSetup.StartShieldBonus      = 0;
+            CombatSetup.SwapBonus             = 0;
+            CombatSetup.PoisonOnHitBonus      = 0;
+            CombatSetup.SwapCarryover         = false;
+            CombatSetup.SwapCarryoverMax      = 0;
+            CombatSetup.PlayerMaxHp           = 0;
+            CombatSetup.PlayerCurrentHp       = 0;
+            CombatSetup.HealAtCombatStart     = 0;
+            CombatSetup.EnterWeakenTurns      = 0;
+            CombatSetup.StartResourceBonus    = 0;
+            CombatSetup.FirstTurnCostDown     = 0;
+            CombatSetup.AttackBonusPct        = 0f;
+            CombatSetup.AttackBonusPerHit     = 0;
+            CombatSetup.HealSkillBonus        = 0;
+            CombatSetup.PoisonSkillBonus      = 0;
+            CombatSetup.ShieldFlatBonus       = 0;
+            CombatSetup.SkillResourceBonus    = 0;
+            CombatSetup.SkillHpCost           = 0;
+            CombatSetup.SkillHpCostMult       = 1f;
+            CombatSetup.CostReductionAll      = 0;
+            CombatSetup.LowHpDmgReduction     = 0;
+            CombatSetup.HealOnUnblockedDmgPct = 0f;
+            CombatSetup.BonusSwapInterval     = 0;
+            CombatSetup.ChainCostThreshold    = 0;
+            CombatSetup.GoldPerUnusedGem      = 0;
+            CombatSetup.WeaknessImmunity      = false;
+            CombatSetup.DotDoubleTick         = false;
 
             if (enemyData != null)
                 _enemy.Initialize(enemyData, hpMult);
@@ -73,14 +131,39 @@ namespace Match3.Combat
             _enemyChargeMult     = 1f;
             _enemyFled           = false;
             _demonKingComboIndex = 0;
+            _turnCount           = 0;
+            _turnMaxChain        = 0;
 
-            if (playerMaxHp > 0)   _player.InitFromRun(playerMaxHp, playerCurrentHp);
-            if (startShield > 0)   _player.AddShield(startShield);
-            if (swapBonus   > 0)   _player.AddSwapBonus(swapBonus);
-            if (swapCarryover)     _player.SetSwapCarryover(true);
+            if (playerMaxHp > 0)       _player.InitFromRun(playerMaxHp, playerCurrentHp);
+            if (startShield > 0)       _player.AddShield(startShield);
+            if (swapBonus   > 0)       _player.AddSwapBonus(swapBonus);
+            if (swapCarryover)         _player.SetSwapCarryover(true);
+            if (swapCarryoverMax > 0)  _player.SetSwapCarryoverMax(swapCarryoverMax);
+            _player.SetWeaknessImmunity(weaknessImmunity);
+            _player.SetDotDoubleTick(_dotDoubleTick);
+            if (costReductionAll > 0)  _player.SetRelicCostReduction(costReductionAll);
+            if (firstTurnCostDown > 0) _player.SetFirstTurnCostDown(firstTurnCostDown);
             _firstPlayerTurn = true;
 
-            _executor = new SkillExecutor(_player, _enemy, poisonOnHit);
+            // 전투 시작 효과
+            if (healAtStart > 0)
+            {
+                _player.Heal(healAtStart);
+                EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
+            }
+            if (enterWeaken > 0 && enemyData != null)
+                _enemy.ApplyWeakness(20, enterWeaken);
+            if (startResource > 0)
+            {
+                var colors = new[] { GemColor.Red, GemColor.Blue, GemColor.Green, GemColor.Yellow, GemColor.Purple };
+                var rndColor = colors[UnityEngine.Random.Range(0, colors.Length)];
+                _player.AddResource(rndColor, startResource);
+            }
+
+            _executor = new SkillExecutor(_player, _enemy,
+                poisonOnHit, attackBonusPct, attackBonusPerHit,
+                healSkillBonus, poisonSkillBonus, shieldFlatBonus,
+                skillResourceBonus, skillHpCost, skillHpCostMult);
             _skills   = new List<SkillInstance>();
 
             // 기본 스킬 + 런 중 해금된 스킬 합산
@@ -166,12 +249,25 @@ namespace Match3.Combat
             _player.ResetSwaps();
             _player.ResetTurnAttackBonus();
             _player.TickPlayerDebuffs();
+            _player.SetChainCostBonus(0);
+            _turnMaxChain = 0;
 
             // 첫 플레이어 턴은 방어막 유지 (전투 시작 방어막 보호), 이후 소멸
             if (_firstPlayerTurn)
+            {
                 _firstPlayerTurn = false;
+            }
             else
+            {
                 _player.ExpireShield();
+                _player.ClearFirstTurnCostDown();
+                _turnCount++;
+            }
+
+            // BonusSwapInterval: N턴마다 스왑 +1
+            if (_bonusSwapInterval > 0 && _turnCount > 0 && _turnCount % _bonusSwapInterval == 0)
+                _player.AddBonusSwap(1);
+
             EventBus.Emit(new PlayerHpChangedEvent
             {
                 CurrentHp = _player.CurrentHp,
@@ -194,7 +290,7 @@ namespace Match3.Combat
 
             if (!_enemy.IsAlive) return;
 
-            var (poisonDmg, bleedDmg) = _enemy.ProcessDotTick();
+            var (poisonDmg, bleedDmg) = _enemy.ProcessDotTick(_dotDoubleTick);
 
             if (poisonDmg > 0)
                 EventBus.Emit(new DamageEvent { Amount = poisonDmg, IsToPlayer = false });
@@ -332,6 +428,11 @@ namespace Match3.Combat
             if (victory)
             {
                 gold = _enemy.Data?.GoldDrop ?? 0;
+                if (_goldPerUnusedGem > 0)
+                {
+                    foreach (var kvp in _player.GetAccumulatedUnused())
+                        gold += kvp.Value * _goldPerUnusedGem;
+                }
                 _player.ClearAccumulatedUnused();
             }
             EventBus.Emit(new RunEndEvent { IsVictory = victory, GoldEarned = gold, PlayerHpRemaining = _player.CurrentHp });
@@ -502,6 +603,10 @@ namespace Match3.Combat
             if (sb.HasFlag(EnemySpecialBehavior.BonusDmgVsShield) && _player.Shield > 0)
                 dmg = Mathf.RoundToInt(dmg * (_enemy.Data?.BonusDmgMultiplier ?? 1.5f));
 
+            // LowHpDmgReduction: HP 20% 이하 시 받는 피해 감소
+            if (_lowHpDmgReduction > 0 && _player.CurrentHp <= Mathf.RoundToInt(_player.MaxHp * 0.2f))
+                dmg = Mathf.Max(0, dmg - _lowHpDmgReduction);
+
             int prevShield = _player.Shield;
 
             if (sb.HasFlag(EnemySpecialBehavior.PierceShield))
@@ -526,6 +631,14 @@ namespace Match3.Combat
                 MaxHp     = _player.MaxHp,
                 Shield    = _player.Shield,
             });
+
+            // HealOnUnblockedDmgPct: 방어막 미차단 피해의 N% 회복 (사망 시 무효)
+            if (_healOnUnblockedDmgPct > 0 && hpDmg > 0 && _player.IsAlive)
+            {
+                int healAmt = Mathf.Max(1, Mathf.RoundToInt(hpDmg * _healOnUnblockedDmgPct / 100f));
+                _player.Heal(healAmt);
+                EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
+            }
         }
 
         private void EmitEnemyNextAction()
@@ -563,7 +676,21 @@ namespace Match3.Combat
             int amount = Mathf.Max(1, Mathf.RoundToInt(evt.Count * ChainMultiplier(evt.ChainIndex)));
             _player.AddResource(evt.Color, amount);
             EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
+
+            // ChainCostReduction: 이번 턴 최대 연쇄 수 추적
+            if (_chainCostThreshold > 0)
+            {
+                int chainCount = evt.ChainIndex + 1;
+                if (chainCount > _turnMaxChain)
+                {
+                    _turnMaxChain = chainCount;
+                    if (_turnMaxChain >= _chainCostThreshold)
+                        _player.SetChainCostBonus(1); // -1 코스트 (RelicCostDelta에서 음수 처리)
+                }
+            }
         }
+
+        private void OnBoardChainCompleted(BoardChainCompletedEvent _) { }
 
         private void OnSwapExecuted(SwapExecutedEvent _)
         {

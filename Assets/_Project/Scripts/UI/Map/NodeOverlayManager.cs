@@ -348,6 +348,14 @@ namespace Match3.UI
             int relicPrice  = _shopConfig ? _shopConfig.RelicPrice        : 150;
             int potionPrice = _shopConfig ? _shopConfig.PotionPrice       : 50;
             int potionHeal  = _shopConfig ? _shopConfig.PotionHealPercent : 30;
+            float discount  = Mathf.Clamp(RelicManager.GetShopDiscount(), 0f, 100f);
+            if (discount > 0f)
+            {
+                float mult  = 1f - discount / 100f;
+                skillPrice  = Mathf.Max(1, Mathf.RoundToInt(skillPrice  * mult));
+                relicPrice  = Mathf.Max(1, Mathf.RoundToInt(relicPrice  * mult));
+                potionPrice = Mathf.Max(1, Mathf.RoundToInt(potionPrice * mult));
+            }
 
             // 스킬 (플레이어 미보유 중 랜덤)
             if (_saveCatalog != null)

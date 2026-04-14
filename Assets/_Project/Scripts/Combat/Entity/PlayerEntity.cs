@@ -14,6 +14,28 @@ namespace Match3.Combat
         public int TurnAttackBonus   { get; private set; }
 
         private bool _swapCarryover;
+        private int  _swapCarryoverMax; // 0 = 기본 SwapsPerTurn×2
+
+        // ── 렐릭 플래그 ───────────────────────────────────────────────────
+        private bool _weaknessImmunity;
+        private bool _dotDoubleTick;
+        // 렐릭 코스트 효과 (적 디버프와 별도)
+        private int _relicCostReduction; // 영구 스킬 코스트 감소 (양수 = 감소)
+        private int _firstTurnCostDown;  // 첫 턴에만 적용, EnterPlayerInput(2회차)에서 클리어
+        private int _chainCostBonus;     // 연쇄 조건 달성 시 CombatManager가 설정
+
+        public bool WeaknessImmunity  => _weaknessImmunity;
+        public bool DotDoubleTick     => _dotDoubleTick;
+        // 총 렐릭 코스트 감소 (SkillExecutor에서 flatDelta에 합산)
+        public int RelicCostDelta     => -(_relicCostReduction + _firstTurnCostDown + _chainCostBonus);
+
+        public void SetWeaknessImmunity(bool val)  => _weaknessImmunity      = val;
+        public void SetDotDoubleTick(bool val)      => _dotDoubleTick         = val;
+        public void SetRelicCostReduction(int val)  => _relicCostReduction    = val;
+        public void SetFirstTurnCostDown(int val)   => _firstTurnCostDown     = val;
+        public void ClearFirstTurnCostDown()        => _firstTurnCostDown     = 0;
+        public void SetChainCostBonus(int val)      => _chainCostBonus        = val;
+        public void SetSwapCarryoverMax(int val)    => _swapCarryoverMax      = val;
 
         // ── 적에 의한 디버프 ──────────────────────────────────────────────
         private int _enemyWeaknessPercent;
@@ -25,7 +47,7 @@ namespace Match3.Combat
         private int _poisonStacks;
         private int _poisonDmgPerStack;
 
-        public int EnemyWeaknessPercent => _enemyWeaknessDuration > 0 ? _enemyWeaknessPercent : 0;
+        public int EnemyWeaknessPercent => (!_weaknessImmunity && _enemyWeaknessDuration > 0) ? _enemyWeaknessPercent : 0;
         public int SkillCostBonus       => _skillCostBonusDuration > 0 ? _skillCostBonus : 0;
         public int PoisonStacks         => _poisonStacks;
 
@@ -48,10 +70,15 @@ namespace Match3.Combat
         public void ResetSwaps()
         {
             if (_swapCarryover)
-                SwapsRemaining = Mathf.Min(SwapsRemaining + SwapsPerTurn, SwapsPerTurn * 2);
+            {
+                int cap = _swapCarryoverMax > 0 ? _swapCarryoverMax : SwapsPerTurn * 2;
+                SwapsRemaining = Mathf.Min(SwapsRemaining + SwapsPerTurn, cap);
+            }
             else
                 SwapsRemaining = SwapsPerTurn;
         }
+
+        public void AddBonusSwap(int amount) => SwapsRemaining += amount;
 
         public void AddTurnAttackBonus(int amount) => TurnAttackBonus += amount;
         public void ResetTurnAttackBonus()         => TurnAttackBonus  = 0;
@@ -178,7 +205,16 @@ namespace Match3.Combat
         {
             if (_poisonStacks <= 0) return 0;
             int dmg = _poisonStacks * _poisonDmgPerStack;
-            _poisonStacks = Mathf.Max(0, _poisonStacks - 1);
+            if (_dotDoubleTick && _poisonStacks >= 2)
+            {
+                // 스택 2 소모, 2회 틱 피해
+                _poisonStacks = Mathf.Max(0, _poisonStacks - 2);
+                dmg *= 2;
+            }
+            else
+            {
+                _poisonStacks = Mathf.Max(0, _poisonStacks - 1);
+            }
             TakeDamage(dmg);
             return dmg;
         }

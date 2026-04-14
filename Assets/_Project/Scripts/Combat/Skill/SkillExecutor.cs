@@ -10,12 +10,37 @@ namespace Match3.Combat
         private readonly PlayerEntity _player;
         private readonly EnemyEntity  _enemy;
         private readonly int          _poisonOnHitBonus;
+        private readonly float        _attackBonusPct;
+        private readonly int          _attackBonusPerHit;
+        private readonly int          _healSkillBonus;
+        private readonly int          _poisonSkillBonus;
+        private readonly int          _shieldFlatBonus;
+        private readonly int          _skillResourceBonus;
+        private readonly int          _skillHpCost;
+        private readonly float        _skillHpCostMult;
 
-        public SkillExecutor(PlayerEntity player, EnemyEntity enemy, int poisonOnHitBonus = 0)
+        public SkillExecutor(PlayerEntity player, EnemyEntity enemy,
+            int   poisonOnHitBonus  = 0,
+            float attackBonusPct    = 0f,
+            int   attackBonusPerHit = 0,
+            int   healSkillBonus    = 0,
+            int   poisonSkillBonus  = 0,
+            int   shieldFlatBonus   = 0,
+            int   skillResourceBonus = 0,
+            int   skillHpCost       = 0,
+            float skillHpCostMult   = 1f)
         {
-            _player           = player;
-            _enemy            = enemy;
-            _poisonOnHitBonus = poisonOnHitBonus;
+            _player             = player;
+            _enemy              = enemy;
+            _poisonOnHitBonus   = poisonOnHitBonus;
+            _attackBonusPct     = attackBonusPct;
+            _attackBonusPerHit  = attackBonusPerHit;
+            _healSkillBonus     = healSkillBonus;
+            _poisonSkillBonus   = poisonSkillBonus;
+            _shieldFlatBonus    = shieldFlatBonus;
+            _skillResourceBonus = skillResourceBonus;
+            _skillHpCost        = skillHpCost;
+            _skillHpCostMult    = skillHpCostMult;
         }
 
         // 실행 가능 여부 (자원 충족 확인)
@@ -35,8 +60,30 @@ namespace Match3.Combat
             if (skill.Base.Costs == null) return;
             foreach (var cost in skill.Base.Costs)
             {
-                int required = ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + _player.SkillCostBonus);
+                int required = ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + _player.SkillCostBonus + _player.RelicCostDelta);
                 _player.ConsumeResource(cost.Color, required);
+            }
+
+            // 저주 유물 HP 코스트 + 효과 배율
+            if (_skillHpCost > 0)
+            {
+                _player.TakeDamage(_skillHpCost);
+                EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
+                if (_skillHpCostMult != 1f)
+                {
+                    computed.Damage       = Mathf.RoundToInt(computed.Damage       * _skillHpCostMult);
+                    computed.Heal         = Mathf.RoundToInt(computed.Heal         * _skillHpCostMult);
+                    computed.Shield       = Mathf.RoundToInt(computed.Shield       * _skillHpCostMult);
+                    computed.PoisonStacks = Mathf.RoundToInt(computed.PoisonStacks * _skillHpCostMult);
+                    computed.BleedStacks  = Mathf.RoundToInt(computed.BleedStacks  * _skillHpCostMult);
+                }
+            }
+
+            // 스킬 사용 시 빨강 자원 +N
+            if (_skillResourceBonus > 0)
+            {
+                _player.AddResource(GemColor.Red, _skillResourceBonus);
+                EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
             }
 
             // 효과 실행
@@ -78,13 +125,15 @@ namespace Match3.Combat
         {
             // 플레이어 약화 적용 (적 디버프에 의한)
             float weaknessReduction = 1f - _player.EnemyWeaknessPercent / 100f;
-            int perHit   = Mathf.Max(0, (int)((c.Damage + _player.TurnAttackBonus) * weaknessReduction));
+            float attackMult        = 1f + _attackBonusPct / 100f;
             int totalDmg = 0;
             for (int i = 0; i < c.Hits; i++)
             {
+                int perHit = Mathf.Max(0, (int)((c.Damage + _player.TurnAttackBonus) * weaknessReduction * attackMult));
                 _enemy.TakeDamage(perHit);
                 totalDmg += perHit;
                 EventBus.Emit(new DamageEvent { Amount = perHit, IsToPlayer = false });
+                if (_attackBonusPerHit > 0) _player.AddTurnAttackBonus(_attackBonusPerHit);
             }
             EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
 
@@ -107,20 +156,22 @@ namespace Match3.Combat
 
         private void ExecuteDefense(ComputedSkill c)
         {
-            if (c.Shield > 0)
+            int shield = c.Shield + _shieldFlatBonus;
+            if (shield > 0)
             {
-                _player.AddShield(c.Shield);
+                _player.AddShield(shield);
                 EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
             }
         }
 
         private void ExecuteHeal(ComputedSkill c)
         {
-            if (c.Heal > 0)
+            int heal = c.Heal + _healSkillBonus;
+            if (heal > 0)
             {
-                _player.Heal(c.Heal);
+                _player.Heal(heal);
                 EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
-                EventBus.Emit(new PlayerHealedEvent { Amount = c.Heal });
+                EventBus.Emit(new PlayerHealedEvent { Amount = heal });
             }
         }
 
@@ -128,11 +179,15 @@ namespace Match3.Combat
         {
             bool changed = false;
 
-            if (c.PoisonStacks > 0)
+            if (c.PoisonStacks > 0 || _poisonSkillBonus > 0)
             {
-                _enemy.ApplyPoison(c.PoisonStacks, c.PoisonDamage);
-                EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Poison, Stacks = c.PoisonStacks, IsToPlayer = false });
-                changed = true;
+                int stacks = c.PoisonStacks + _poisonSkillBonus;
+                if (stacks > 0)
+                {
+                    _enemy.ApplyPoison(stacks, c.PoisonDamage > 0 ? c.PoisonDamage : 1);
+                    EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Poison, Stacks = stacks, IsToPlayer = false });
+                    changed = true;
+                }
             }
             if (c.BleedStacks > 0)
             {
@@ -164,7 +219,7 @@ namespace Match3.Combat
             if (skill.Base.Costs == null) return true;
             foreach (var cost in skill.Base.Costs)
             {
-                int required = ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + _player.SkillCostBonus);
+                int required = ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + _player.SkillCostBonus + _player.RelicCostDelta);
                 if (_player.GetResource(cost.Color) < required) return false;
             }
             return true;

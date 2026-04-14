@@ -63,8 +63,32 @@ namespace Match3.UI
                     CombatSetup.PoisonOnHitBonus = RelicManager.GetPoisonOnHit();
                     CombatSetup.GemWeights       = RelicManager.GetGemColorWeights();
                     CombatSetup.SwapCarryover    = RelicManager.HasSwapCarryover();
+                    CombatSetup.SwapCarryoverMax = RelicManager.GetSwapCarryoverMax();
                     CombatSetup.PlayerMaxHp      = RunManager.MaxHp;
                     CombatSetup.PlayerCurrentHp  = RunManager.CurrentHp;
+                    // 전투 시작 즉시 적용
+                    CombatSetup.HealAtCombatStart  = RelicManager.GetHealAtCombatStart();
+                    CombatSetup.EnterWeakenTurns   = RelicManager.GetEnterWeakenTurns();
+                    CombatSetup.StartResourceBonus = RelicManager.GetStartResourceBonus();
+                    CombatSetup.FirstTurnCostDown  = RelicManager.GetFirstTurnCostDown();
+                    // SkillExecutor 전달
+                    CombatSetup.AttackBonusPct      = RelicManager.GetAttackBonusPct();
+                    CombatSetup.AttackBonusPerHit   = RelicManager.GetAttackBonusPerHit();
+                    CombatSetup.HealSkillBonus      = RelicManager.GetHealSkillBonus();
+                    CombatSetup.PoisonSkillBonus    = RelicManager.GetPoisonSkillBonus();
+                    CombatSetup.ShieldFlatBonus     = RelicManager.GetShieldFlatBonus();
+                    CombatSetup.SkillResourceBonus  = RelicManager.GetSkillResourceBonus();
+                    CombatSetup.SkillHpCost         = RelicManager.GetSkillHpCost();
+                    CombatSetup.SkillHpCostMult     = RelicManager.GetSkillHpCostMultiplier();
+                    CombatSetup.CostReductionAll    = RelicManager.GetCostReductionAll();
+                    // CombatManager 직접 사용
+                    CombatSetup.LowHpDmgReduction     = RelicManager.GetLowHpDmgReduction();
+                    CombatSetup.HealOnUnblockedDmgPct = RelicManager.GetHealOnUnblockedDmgPct();
+                    CombatSetup.BonusSwapInterval     = RelicManager.GetBonusSwapInterval();
+                    CombatSetup.ChainCostThreshold    = RelicManager.GetChainCostReductionThreshold();
+                    CombatSetup.GoldPerUnusedGem      = RelicManager.GetGoldPerUnusedGem();
+                    CombatSetup.WeaknessImmunity      = RelicManager.HasWeaknessImmunity();
+                    CombatSetup.DotDoubleTick         = RelicManager.HasDotDoubleTick();
                     SceneLoader.Load(SceneLoader.BATTLE_SCREEN);
                     break;
 

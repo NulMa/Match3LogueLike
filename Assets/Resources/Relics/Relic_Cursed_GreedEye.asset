@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Cursed_GreedEye
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 탐욕의 눈
-  Description: 금 획득 +80%. 스킬 코스트 전투 내내 +1.
+  RelicName: Greed Eye
+  Description: Gold gained +80%. Skill costs increased by +1.
   Icon: {fileID: 0}
   Rarity: 2
   EffectType: 3

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_TenacityWill
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 끊질기는 의지
-  Description: HP 20% 이하일 때 받는 피해 -2.
+  RelicName: Tenacity Will
+  Description: Reduce incoming damage by 3 when below 20% HP.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 16

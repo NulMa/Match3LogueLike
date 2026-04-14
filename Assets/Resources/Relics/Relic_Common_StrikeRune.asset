@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_StrikeRune
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 타격의 각인
-  Description: 스킬 타격마다 이번 턴 공격력 +1 누적.
+  RelicName: Strike Rune
+  Description: Each attack hit grants +1 Attack Bonus this turn.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 14

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_TravelersPurse
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 여행자의 지갑
-  Description: 턴 종료 시 소멸 보석 1개당 금 +1.
+  RelicName: Traveler's Purse
+  Description: Gain +1 Gold per unused resource at turn end.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 15

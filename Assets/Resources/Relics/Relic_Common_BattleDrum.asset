@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_BattleDrum
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 전투의 북소리
-  Description: 스킬 사용 시 빨강 자원 +2.
+  RelicName: Battle Drum
+  Description: Gain +2 Red resource after using a skill.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 18

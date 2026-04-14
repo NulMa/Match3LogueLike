@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Rare_TwinHeadedSerpent
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 쌍두사
-  Description: 독·출혜 틱 발동 시 스택 2 소모. (ex. 15스택 → 15두 +14두, 잔여 13)
+  RelicName: Twin Serpent
+  Description: DoT ticks consume 2 stacks and deal double damage.
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 22

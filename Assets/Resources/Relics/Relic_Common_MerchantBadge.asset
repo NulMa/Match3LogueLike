@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_MerchantBadge
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 상인의 배지
-  Description: 상점 가격 12.5% 할인.
+  RelicName: Merchant Badge
+  Description: Shop prices reduced by 12.5%.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 12

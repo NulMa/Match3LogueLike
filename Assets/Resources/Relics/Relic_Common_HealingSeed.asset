@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_HealingSeed
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 치유의 씨앙
-  Description: 힐 스킬 회복량 +1.
+  RelicName: Healing Seed
+  Description: Heal skills restore +1 additional HP.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 9

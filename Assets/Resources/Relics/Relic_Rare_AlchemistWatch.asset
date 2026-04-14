@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Rare_AlchemistWatch
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 연금술사의 시계
-  Description: 전투 첫 턴에만 모든 스킬 코스트 -1.
+  RelicName: Alchemist Watch
+  Description: All skill costs -1 on the first turn of combat.
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 25

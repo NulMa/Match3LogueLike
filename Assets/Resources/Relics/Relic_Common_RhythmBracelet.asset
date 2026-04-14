@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_RhythmBracelet
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 리듬 팔찌
-  Description: 2턴마다 스왓 +1 보너스.
+  RelicName: Rhythm Bracelet
+  Description: Every 2 turns, gain +1 Swap.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 10

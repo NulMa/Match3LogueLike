@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Rare_WeaknessImmunity
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 무감각의 문신
-  Description: 약화(Weakness) 디버프를 무시한다.
+  RelicName: Stone Amulet
+  Description: Immune to the Weakness debuff.
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 21

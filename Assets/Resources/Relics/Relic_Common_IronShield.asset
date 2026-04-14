@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_IronShield
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 철제 방패
-  Description: 전투 시작 시 방어막 +8.
+  RelicName: Iron Shield
+  Description: Start combat with +8 Shield.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 1

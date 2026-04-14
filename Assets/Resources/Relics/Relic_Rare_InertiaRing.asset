@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Rare_InertiaRing
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 관성의 반지
-  Description: 미사용 스왓을 다음 턴으로 이월 (최대 +3).
+  RelicName: Inertia Ring
+  Description: Unused swaps carry over to the next turn (max +3).
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 8

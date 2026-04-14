@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Rare_PurpleLens
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 보라 렌즈
-  Description: 보라 보석 스폰 가중치 +25.
+  RelicName: Purple Lens
+  Description: Purple gem spawn weight +10.
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 7

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_GuardianFeather
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 수호의 깃털
-  Description: 방어막 흡수 시 +1 추가 흡수.
+  RelicName: Guardian Feather
+  Description: Shield skills grant +1 additional Shield.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 19

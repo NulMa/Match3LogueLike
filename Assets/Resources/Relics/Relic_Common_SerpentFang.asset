@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30818d390d62e9542b673eef33203db4, type: 3}
   m_Name: Relic_Common_SerpentFang
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
-  RelicName: 독사의 이빨
-  Description: 독 스킬 사용 시 독 스택 +1.
+  RelicName: Serpent Fang
+  Description: Attacks apply +1 Poison stack on hit.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 13

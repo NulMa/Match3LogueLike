@@ -17,6 +17,6 @@ MonoBehaviour:
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 7
-  Value: 25
+  Value: 10
   SecondaryValue: 0
   TargetColor: 4

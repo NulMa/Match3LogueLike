@@ -120,7 +120,7 @@ namespace Match3.Roguelike
 
             var pool = new List<(NodeType type, int weight)>
             {
-                (NodeType.Combat, isEarlyRow ? 60 : 45),
+                (NodeType.Combat, isEarlyRow ? 60 : 20),
             };
 
             // Event: 연속 금지
@@ -129,7 +129,7 @@ namespace Match3.Roguelike
 
             // Elite: 초반 금지, 연속 금지, 경로 상한 4
             if (!isEarlyRow && prev != NodeType.Elite && colElite < MAX_ELITE_PER_COL)
-                pool.Add((NodeType.Elite, 15));
+                pool.Add((NodeType.Elite, 30));
 
             // Rest: 초반 금지, 연속 금지, 경로 상한 2 (REST_ROW 별도)
             if (!isEarlyRow && prev != NodeType.Rest && colRest < MAX_REST_PER_COL)

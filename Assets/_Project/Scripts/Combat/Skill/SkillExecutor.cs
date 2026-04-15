@@ -7,6 +7,7 @@ namespace Match3.Combat
     // 스킬 실행: 코스트 검증 → 소비 → 효과 적용 → 이벤트 발행
     public class SkillExecutor
     {
+        public  int           PlayerRelicCostDelta => _player.RelicCostDelta;
         private readonly PlayerEntity _player;
         private readonly EnemyEntity  _enemy;
         private readonly int          _poisonOnHitBonus;

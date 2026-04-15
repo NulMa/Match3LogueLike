@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Relic_Cursed_VoidRing
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
   RelicName: Void Ring
-  Description: All skill costs -1 (min 1). Max HP -30 on acquire.
+  Description: All skill costs reduced. Max HP -30 on acquire.
   Icon: {fileID: 0}
   Rarity: 2
   EffectType: 28
-  Value: 1
+  Value: 2
   SecondaryValue: -30
   TargetColor: 0

@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05dbc79e0efa68d3d86f6c52eb848a3f, type: 3}
   m_Name: Mod_CostFlat_Minus1
   m_EditorClassIdentifier: Match3.Data::Match3.Data.Mod_CostFlat
-  Description: "\uCF54\uC2A4\uD2B8 -1"
+  Description: "Cost -10"
   Icon: {fileID: 0}
-  Rarity: 1
+  Rarity: 0
   ApplicableTo: -1
-  Delta: -1
+  CostIncrease: 0
+  Delta: -10

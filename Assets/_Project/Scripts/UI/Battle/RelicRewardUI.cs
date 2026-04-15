@@ -74,32 +74,26 @@ namespace Match3.UI
             MakeLabel(L.Get("relic_reward.title"), 46, 0.92f);
             MakeLabel(L.Get("relic_reward.gold", evt.GoldEarned), 30, 0.84f);
 
-            int count  = evt.Choices?.Length ?? 0;
-            float step = count > 0 ? 0.55f / count : 0f;
-            float startY = 0.72f;
+            var relic = evt.Choices != null && evt.Choices.Length > 0 ? evt.Choices[0] : null;
 
-            for (int i = 0; i < count; i++)
+            if (relic != null)
             {
-                var relic = evt.Choices[i];
-                if (relic == null) continue;
-                float y = startY - i * (step + 0.02f);
-                MakeRelicBtn(relic, y, step * 0.9f, evt.GoldEarned);
+                MakeRelicCard(relic, 0.58f);
+                MakeTakeBtn(relic, evt.GoldEarned);
             }
 
-            if (count == 0)
-                MakeContinueBtn(L.Get("relic_reward.no_reward"), 0.15f, evt.GoldEarned, null);
+            MakeContinueBtn(L.Get("relic_reward.no_reward"), 0.18f, evt.GoldEarned, null);
         }
 
-        private void MakeRelicBtn(RelicData relic, float anchorY, float height, int goldEarned)
+        private void MakeRelicCard(RelicData relic, float centerY)
         {
             var go = MakeImg($"Relic_{relic.RelicName}", _contentRoot.transform,
                              RARITY_COLORS[(int)relic.Rarity]);
             var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.05f, anchorY - height * 0.5f);
-            rt.anchorMax = new Vector2(0.95f, anchorY + height * 0.5f);
+            rt.anchorMin = new Vector2(0.05f, centerY - 0.18f);
+            rt.anchorMax = new Vector2(0.95f, centerY + 0.18f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
 
-            // 이름
             var nameGO = new GameObject("Name");
             nameGO.transform.SetParent(go.transform, false);
             nameGO.layer = 5;
@@ -114,7 +108,6 @@ namespace Match3.UI
             nTMP.alignment = TextAlignmentOptions.Left;
             nTMP.color     = Color.white;
 
-            // 설명
             var descGO = new GameObject("Desc");
             descGO.transform.SetParent(go.transform, false);
             descGO.layer = 5;
@@ -128,9 +121,29 @@ namespace Match3.UI
             dTMP.alignment          = TextAlignmentOptions.Left;
             dTMP.color              = new Color(0.9f, 0.9f, 0.9f);
             dTMP.enableWordWrapping = true;
+        }
 
-            var btn = go.AddComponent<Button>();
-            btn.onClick.AddListener(() =>
+        private void MakeTakeBtn(RelicData relic, int goldEarned)
+        {
+            var go = MakeImg("TakeBtn", _contentRoot.transform, new Color(0.2f, 0.6f, 0.3f));
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.1f, 0.30f);
+            rt.anchorMax = new Vector2(0.9f, 0.42f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+
+            var txtGO = new GameObject("Text");
+            txtGO.transform.SetParent(go.transform, false);
+            txtGO.layer = 5;
+            var tRT = txtGO.AddComponent<RectTransform>();
+            tRT.anchorMin = Vector2.zero; tRT.anchorMax = Vector2.one;
+            tRT.offsetMin = tRT.offsetMax = Vector2.zero;
+            var tmp = txtGO.AddComponent<TextMeshProUGUI>();
+            tmp.text      = L.Get("relic_reward.take");
+            tmp.fontSize  = 28;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color     = Color.white;
+
+            go.AddComponent<Button>().onClick.AddListener(() =>
             {
                 EventBus.Emit(new RelicAcquiredEvent { Relic = relic, GoldEarned = goldEarned });
                 _canvas.gameObject.SetActive(false);

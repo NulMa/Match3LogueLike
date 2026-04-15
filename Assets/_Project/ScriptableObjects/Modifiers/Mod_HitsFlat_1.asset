@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98e2763dbd83377bd78543982f0244b4, type: 3}
   m_Name: Mod_HitsFlat_1
   m_EditorClassIdentifier: Match3.Data::Match3.Data.Mod_HitsFlat
-  Description: "\uD0C0\uC218 +1"
+  Description: "Hits +1"
   Icon: {fileID: 0}
   Rarity: 1
   ApplicableTo: 1
+  CostIncrease: 40
   Amount: 1

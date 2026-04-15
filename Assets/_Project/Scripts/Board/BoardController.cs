@@ -55,6 +55,7 @@ namespace Match3.Board
             EventBus.Subscribe<TurnEndedEvent>(OnTurnEnded);
             EventBus.Subscribe<GemWeightChangedEvent>(OnGemWeightChanged);
             EventBus.Subscribe<SwapUsedEvent>(OnSwapUsed);
+            EventBus.Subscribe<GemConvertRequestEvent>(OnGemConvertRequest);
         }
 
         private void OnDisable()
@@ -63,6 +64,7 @@ namespace Match3.Board
             EventBus.Unsubscribe<TurnEndedEvent>(OnTurnEnded);
             EventBus.Unsubscribe<GemWeightChangedEvent>(OnGemWeightChanged);
             EventBus.Unsubscribe<SwapUsedEvent>(OnSwapUsed);
+            EventBus.Unsubscribe<GemConvertRequestEvent>(OnGemConvertRequest);
         }
 
         private void OnGemColorSealed(GemColorSealedEvent evt) =>
@@ -73,6 +75,24 @@ namespace Match3.Board
 
         private void OnGemWeightChanged(GemWeightChangedEvent evt) =>
             _spawner.AddWeight(evt.Color, evt.Delta);
+
+        private void OnGemConvertRequest(GemConvertRequestEvent evt)
+        {
+            var candidates = new System.Collections.Generic.List<Vector2Int>();
+            for (int x = 0; x < COLS; x++)
+                for (int y = 0; y < ROWS; y++)
+                {
+                    var gem = _grid[x, y];
+                    if (gem != null && gem.GemType == GemType.Normal && gem.Color != evt.TargetColor)
+                        candidates.Add(new Vector2Int(x, y));
+                }
+            if (candidates.Count == 0) return;
+
+            var pick = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+            GemColorData data = null;
+            foreach (var d in _gemColorData) { if (d.Color == evt.TargetColor) { data = d; break; } }
+            if (data != null) _grid[pick.x, pick.y].Initialize(data);
+        }
 
         private void OnSwapUsed(SwapUsedEvent evt) =>
             _swapsRemaining = evt.SwapsRemaining;

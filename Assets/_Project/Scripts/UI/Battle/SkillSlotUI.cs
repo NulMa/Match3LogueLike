@@ -23,14 +23,16 @@ namespace Match3.UI
         private SkillInstance                _skill;
         private System.Action<SkillInstance> _onClicked;
         private SkillInfoPopupUI             _infoPopup;
+        private System.Func<int>             _getRelicCostDelta;
         private bool                         _holdTriggered;
         private Coroutine                    _holdCoroutine;
 
-        public void Initialize(SkillInstance skill, System.Action<SkillInstance> onClicked, SkillInfoPopupUI infoPopup)
+        public void Initialize(SkillInstance skill, System.Action<SkillInstance> onClicked, SkillInfoPopupUI infoPopup, System.Func<int> getRelicCostDelta = null)
         {
-            _skill     = skill;
-            _onClicked = onClicked;
-            _infoPopup = infoPopup;
+            _skill             = skill;
+            _onClicked         = onClicked;
+            _infoPopup         = infoPopup;
+            _getRelicCostDelta = getRelicCostDelta;
 
             if (_icon != null && skill.Base.Icon != null)
                 _icon.sprite = skill.Base.Icon;
@@ -117,10 +119,11 @@ namespace Match3.UI
                 return;
             }
 
-            var computed = _skill.Compute();
-            var cost     = _skill.Base.Costs[0];
-            int required = SkillExecutor.ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta);
-            int have     = resources != null && resources.TryGetValue(cost.Color, out int v) ? v : 0;
+            var computed   = _skill.Compute();
+            var cost       = _skill.Base.Costs[0];
+            int relicDelta = _getRelicCostDelta?.Invoke() ?? 0;
+            int required   = SkillExecutor.ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + relicDelta);
+            int have       = resources != null && resources.TryGetValue(cost.Color, out int v) ? v : 0;
             _costText.text = $"{required}/{have}";
         }
     }

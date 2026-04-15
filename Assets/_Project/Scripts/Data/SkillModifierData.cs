@@ -11,6 +11,7 @@ namespace Match3.Data
         public ModifierRarity     Rarity;
         public SkillCategoryFlags ApplicableTo; // 적용 가능한 스킬 카테고리 필터 (복수 지정 가능)
         public BuildTag           Tag;          // 빌드 컨셉 태그 — 시너지 가중치 기준, None이면 미적용
+        public int                CostIncrease; // 스킬 코스트 증가량 (Compute에서 자동 합산)
 
         public abstract void Apply(ref ComputedSkill result, CombatContext ctx);
     }

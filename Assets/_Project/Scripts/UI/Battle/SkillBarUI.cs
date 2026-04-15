@@ -54,7 +54,7 @@ namespace Match3.UI
             foreach (var skill in skills)
             {
                 var slot = Instantiate(_slotPrefab, _slotRoot);
-                slot.Initialize(skill, OnSlotClicked, _infoPopup);
+                slot.Initialize(skill, OnSlotClicked, _infoPopup, () => _executor?.PlayerRelicCostDelta ?? 0);
                 _slots.Add(slot);
             }
 

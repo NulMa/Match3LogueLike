@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.Mod_ShieldFlat
   Rarity: 0
   ApplicableTo: 2
-  Description: "\uBC29\uC5B4\uB9C9 +4"
+  Description: "Shield +4"
   Icon: {fileID: 0}
+  CostIncrease: 10
   Amount: 4

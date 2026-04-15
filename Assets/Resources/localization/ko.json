@@ -3,9 +3,10 @@
   "combat.defeat": "패배",
   "combat.gold_earned": "골드 +{0}",
 
-  "relic_reward.title": "보상 — 렐릭 선택",
+  "relic_reward.title": "유물 보상",
   "relic_reward.gold": "골드 +{0}",
-  "relic_reward.no_reward": "보상 없음 (계속)",
+  "relic_reward.take": "획득",
+  "relic_reward.no_reward": "넘기기",
   "relic_reward.rarity_label": "[{0}] {1}",
 
   "modifier_reward.choose_skill": "보상: 스킬 선택",

@@ -18,7 +18,7 @@ MonoBehaviour:
   Category: 2
   Costs:
   - Color: 2
-    Amount: 3
+    Amount: 30
   BaseDamage: 0
   BaseHits: 0
   BaseShield: 0

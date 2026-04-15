@@ -3,9 +3,10 @@
   "combat.defeat": "Defeat",
   "combat.gold_earned": "Gold +{0}",
 
-  "relic_reward.title": "Reward — Choose a Relic",
+  "relic_reward.title": "Relic Reward",
   "relic_reward.gold": "Gold +{0}",
-  "relic_reward.no_reward": "No reward (continue)",
+  "relic_reward.take": "Take",
+  "relic_reward.no_reward": "Skip",
   "relic_reward.rarity_label": "[{0}] {1}",
 
   "modifier_reward.choose_skill": "Reward: Choose a skill",

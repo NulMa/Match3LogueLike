@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Relic_Rare_AlchemistWatch
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
   RelicName: Alchemist Watch
-  Description: All skill costs -1 on the first turn of combat.
+  Description: All skill costs reduced on the first turn of combat.
   Icon: {fileID: 0}
   Rarity: 1
   EffectType: 25
-  Value: 1
+  Value: 10
   SecondaryValue: 0
   TargetColor: 0

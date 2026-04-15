@@ -10,10 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86b84a04ac3ab5c41fd2d110c9b3591c, type: 3}
-  m_Name: Mod_DamageFlat_5
+  m_Name: Mod_DamageFlat_2
   m_EditorClassIdentifier: Match3.Data::Match3.Data.Mod_DamageFlat
   Rarity: 0
   ApplicableTo: 1
-  Description: "데미지 +5"
+  Description: "Damage +2"
   Icon: {fileID: 0}
-  Amount: 5
+  CostIncrease: 10
+  Amount: 2

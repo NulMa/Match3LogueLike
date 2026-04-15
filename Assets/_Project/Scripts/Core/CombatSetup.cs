@@ -47,9 +47,9 @@ namespace Match3.Core
         public static int   LowHpDmgReduction     { get; set; } // HP 20% 이하 피해 -N
         public static float HealOnUnblockedDmgPct { get; set; } // 막히지 않은 피해의 N% 회복
         public static int   BonusSwapInterval     { get; set; } // N턴마다 스왑 +1
-        public static int   ChainCostThreshold    { get; set; } // 연쇄 N회 이상 시 코스트 -1
         public static int   GoldPerUnusedGem      { get; set; } // 소멸 자원당 골드 +N
         public static bool  WeaknessImmunity      { get; set; } // 약화 무효
         public static bool  DotDoubleTick         { get; set; } // DoT 틱 2스택 소모
+        public static bool  ColorCarryover        { get; set; } // 전 턴 마지막 매칭 색 → 다음 턴 매칭마다 랜덤 보석 변환
     }
 }

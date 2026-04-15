@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Relic_Common_FocusCrystal
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
   RelicName: Focus Crystal
-  Description: Gain +3 of a random resource at combat start.
+  Description: Gain a random resource at combat start.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 17
-  Value: 3
+  Value: 30
   SecondaryValue: 0
   TargetColor: 0

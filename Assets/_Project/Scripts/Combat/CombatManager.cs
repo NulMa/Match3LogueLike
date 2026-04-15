@@ -17,6 +17,9 @@ namespace Match3.Combat
         private bool                 _endTurnPressed;
         private bool                 _enemyActed;
         private bool                 _firstPlayerTurn;
+        private bool                 _colorCarryover;
+        private GemColor?            _carryoverColor;   // 전 턴 마지막 매칭 색
+        private GemColor             _lastMatchedColor; // 이번 턴 마지막 매칭 색
         private List<SkillInstance>  _skills;
         private SkillExecutor        _executor;
         private int                  _bossPhaseIndex;
@@ -28,11 +31,9 @@ namespace Match3.Combat
         private int   _lowHpDmgReduction;
         private float _healOnUnblockedDmgPct;
         private int   _bonusSwapInterval;
-        private int   _chainCostThreshold;
         private int   _goldPerUnusedGem;
         private bool  _dotDoubleTick;
         private int   _turnCount;          // 플레이어 턴 횟수 (BonusSwapInterval용)
-        private int   _turnMaxChain;       // 이번 턴 최대 연쇄 수 (ChainCostReduction용)
 
         // ── Lifecycle ─────────────────────────────────────────────────────
 
@@ -89,9 +90,9 @@ namespace Match3.Combat
             _lowHpDmgReduction     = CombatSetup.LowHpDmgReduction;
             _healOnUnblockedDmgPct = CombatSetup.HealOnUnblockedDmgPct;
             _bonusSwapInterval     = CombatSetup.BonusSwapInterval;
-            _chainCostThreshold    = CombatSetup.ChainCostThreshold;
             _goldPerUnusedGem      = CombatSetup.GoldPerUnusedGem;
             _dotDoubleTick         = CombatSetup.DotDoubleTick;
+            _colorCarryover        = CombatSetup.ColorCarryover;
             bool weaknessImmunity  = CombatSetup.WeaknessImmunity;
             // CombatSetup 초기화
             CombatSetup.PendingEnemy          = null;
@@ -119,10 +120,10 @@ namespace Match3.Combat
             CombatSetup.LowHpDmgReduction     = 0;
             CombatSetup.HealOnUnblockedDmgPct = 0f;
             CombatSetup.BonusSwapInterval     = 0;
-            CombatSetup.ChainCostThreshold    = 0;
             CombatSetup.GoldPerUnusedGem      = 0;
             CombatSetup.WeaknessImmunity      = false;
             CombatSetup.DotDoubleTick         = false;
+            CombatSetup.ColorCarryover        = false;
 
             if (enemyData != null)
                 _enemy.Initialize(enemyData, hpMult);
@@ -132,7 +133,6 @@ namespace Match3.Combat
             _enemyFled           = false;
             _demonKingComboIndex = 0;
             _turnCount           = 0;
-            _turnMaxChain        = 0;
 
             if (playerMaxHp > 0)       _player.InitFromRun(playerMaxHp, playerCurrentHp);
             if (startShield > 0)       _player.AddShield(startShield);
@@ -213,6 +213,8 @@ namespace Match3.Combat
         {
             if (_fsm.ActiveStateName != "PlayerInput") return;
 
+            if (_colorCarryover) _carryoverColor = _lastMatchedColor;
+
             var unused = _player.FlushResources();
             EventBus.Emit(new TurnEndedEvent { UnusedResources = unused });
             EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
@@ -249,8 +251,6 @@ namespace Match3.Combat
             _player.ResetSwaps();
             _player.ResetTurnAttackBonus();
             _player.TickPlayerDebuffs();
-            _player.SetChainCostBonus(0);
-            _turnMaxChain = 0;
 
             // 첫 플레이어 턴은 방어막 유지 (전투 시작 방어막 보호), 이후 소멸
             if (_firstPlayerTurn)
@@ -677,17 +677,18 @@ namespace Match3.Combat
             _player.AddResource(evt.Color, amount);
             EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
 
-            // ChainCostReduction: 이번 턴 최대 연쇄 수 추적
-            if (_chainCostThreshold > 0)
+            // 매치 기본 데미지: 매치 보석 수 × 연쇄 배율
+            if (_enemy.IsAlive)
             {
-                int chainCount = evt.ChainIndex + 1;
-                if (chainCount > _turnMaxChain)
-                {
-                    _turnMaxChain = chainCount;
-                    if (_turnMaxChain >= _chainCostThreshold)
-                        _player.SetChainCostBonus(1); // -1 코스트 (RelicCostDelta에서 음수 처리)
-                }
+                int swapDmg = Mathf.Max(1, Mathf.RoundToInt(evt.Count * ChainMultiplier(evt.ChainIndex)));
+                _enemy.TakeDamage(swapDmg);
+                EventBus.Emit(new DamageEvent { Amount = swapDmg, IsToPlayer = false });
             }
+
+            // ColorCarryover: 이번 턴 마지막 매칭 색 추적 + 전 턴 carryover 변환 요청
+            _lastMatchedColor = evt.Color;
+            if (_colorCarryover && _carryoverColor.HasValue)
+                EventBus.Emit(new GemConvertRequestEvent { TargetColor = _carryoverColor.Value });
         }
 
         private void OnBoardChainCompleted(BoardChainCompletedEvent _) { }

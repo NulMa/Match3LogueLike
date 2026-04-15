@@ -113,16 +113,6 @@ namespace Match3.Roguelike
             return min == int.MaxValue ? 0 : min;
         }
 
-        // ChainCostReduction: 가장 낮은 연쇄 임계값 반환. 없으면 0.
-        public static int GetChainCostReductionThreshold()
-        {
-            int min = int.MaxValue;
-            foreach (var r in _owned)
-                if (r.EffectType == RelicEffectType.ChainCostReduction && r.Value > 0)
-                    min = Mathf.Min(min, (int)r.Value);
-            return min == int.MaxValue ? 0 : min;
-        }
-
         // SwapCarryover: 최대 이월량 반환 (SecondaryValue 우선, 없으면 기본 ×2 상한)
         public static int GetSwapCarryoverMax()
         {
@@ -155,6 +145,13 @@ namespace Match3.Roguelike
         {
             foreach (var r in _owned)
                 if (r.EffectType == RelicEffectType.DotDoubleTick) return true;
+            return false;
+        }
+
+        public static bool HasColorCarryover()
+        {
+            foreach (var r in _owned)
+                if (r.EffectType == RelicEffectType.ColorCarryover) return true;
             return false;
         }
 

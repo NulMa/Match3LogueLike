@@ -22,19 +22,17 @@ namespace Match3.Combat
         // 렐릭 코스트 효과 (적 디버프와 별도)
         private int _relicCostReduction; // 영구 스킬 코스트 감소 (양수 = 감소)
         private int _firstTurnCostDown;  // 첫 턴에만 적용, EnterPlayerInput(2회차)에서 클리어
-        private int _chainCostBonus;     // 연쇄 조건 달성 시 CombatManager가 설정
 
         public bool WeaknessImmunity  => _weaknessImmunity;
         public bool DotDoubleTick     => _dotDoubleTick;
         // 총 렐릭 코스트 감소 (SkillExecutor에서 flatDelta에 합산)
-        public int RelicCostDelta     => -(_relicCostReduction + _firstTurnCostDown + _chainCostBonus);
+        public int RelicCostDelta     => -(_relicCostReduction + _firstTurnCostDown);
 
         public void SetWeaknessImmunity(bool val)  => _weaknessImmunity      = val;
         public void SetDotDoubleTick(bool val)      => _dotDoubleTick         = val;
         public void SetRelicCostReduction(int val)  => _relicCostReduction    = val;
         public void SetFirstTurnCostDown(int val)   => _firstTurnCostDown     = val;
         public void ClearFirstTurnCostDown()        => _firstTurnCostDown     = 0;
-        public void SetChainCostBonus(int val)      => _chainCostBonus        = val;
         public void SetSwapCarryoverMax(int val)    => _swapCarryoverMax      = val;
 
         // ── 적에 의한 디버프 ──────────────────────────────────────────────

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Relic_Common_BattleDrum
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
   RelicName: Battle Drum
-  Description: Gain +2 Red resource after using a skill.
+  Description: Gain some Red resource after using a skill.
   Icon: {fileID: 0}
   Rarity: 0
   EffectType: 18
-  Value: 2
+  Value: 5
   SecondaryValue: 0
   TargetColor: 0

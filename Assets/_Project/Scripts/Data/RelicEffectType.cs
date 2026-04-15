@@ -31,12 +31,12 @@ namespace Match3.Data
         WeaknessImmunity   = 21, // 약화 디버프 무효
         DotDoubleTick      = 22, // 독·출혈 틱 1회당 스택 2 소모 (2회 피해)
         HealOnUnblockedDmg = 23, // 방어막 미차단 피해의 value% HP 회복 (사망 시 무효)
-        ChainCostReduction = 24, // 연쇄 value회 이상 시 해당 턴 스킬 코스트 -1
         FirstTurnCostDown  = 25, // 전투 첫 턴 모든 스킬 코스트 -value
 
         // ── Cursed 신규 ──────────────────────────────────────────────────
         AttackBonus        = 26, // 스킬 공격력 ×(1 + value/100), SecondaryValue = 전투 시작 HP 패널티
         SkillHpCost        = 27, // 스킬 사용 시 HP -value, 효과 ×SecondaryValue
         CostReductionAll   = 28, // 모든 스킬 코스트 -value (최소 1), SecondaryValue = 최대 HP 패널티
+        ColorCarryover     = 29, // 턴 종료 시 마지막 매칭 색 기억 → 다음 턴 매칭마다 랜덤 보석 1개 해당 색으로 변환
     }
 }

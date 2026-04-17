@@ -2,7 +2,11 @@
     "name": "Match3.Editor",
     "rootNamespace": "Match3.Editor",
     "references": [
-        "Match3.Data"
+        "Match3.Data",
+        "Match3.Core",
+        "Match3.Combat",
+        "Match3.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

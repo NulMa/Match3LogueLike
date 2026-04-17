@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyAction_SealColor_Blue_Default
   m_EditorClassIdentifier: Match3.Data::Match3.Data.EnemyActionData
   ActionType: 5
-  ActionDescription: "\uD30C\uB780 \uBCF4\uC11D \uBD09\uC778"
+  ActionDescription: 
   ActionIcon: {fileID: 0}
   Value: 1
   SecondaryValue: 2

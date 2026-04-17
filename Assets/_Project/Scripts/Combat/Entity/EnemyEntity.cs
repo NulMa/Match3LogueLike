@@ -12,6 +12,9 @@ namespace Match3.Combat
         // 상태이상 목록 (DOT + 약화)
         private readonly List<StatusEffect> _statusEffects = new();
 
+        // 출혈 raw 누적 (수익체감 공식, 틱당 raw 1 감소)
+        private int _bleedRawTotal;
+
         // ── 적 방어막 (ShieldSelf, MirrorDefense, BossShieldPhase) ───────
         private int  _shield;
         private bool _shieldJustBroke;
@@ -100,6 +103,7 @@ namespace Match3.Combat
             _attackCount      = 1;
             _bossShieldHp     = 0;
             _bossChargeturnsLeft = -1;
+            _bleedRawTotal    = 0;
 
             SetHp(UnityEngine.Mathf.RoundToInt(data.BaseHp * hpMultiplier));
         }
@@ -227,6 +231,8 @@ namespace Match3.Combat
             _statusEffects.Add(new StatusEffect(StatusEffectType.Poison, damagePerStack, stacks: stacks));
         }
 
+        public void ApplyBleedRaw(int rawAmount) => _bleedRawTotal += rawAmount;
+
         public void ApplyBleed(int stacks, int damagePerStack)
         {
             foreach (var e in _statusEffects) if (e.Type == StatusEffectType.Bleed) { e.AddStacks(stacks); return; }
@@ -259,6 +265,14 @@ namespace Match3.Combat
                         if (dotDoubleTick && e.Stacks > 0) bleed += e.TickDot();
                         break;
                 }
+            }
+
+            // BleedRaw 수익체감 틱: 실효% = raw/(raw+100), MaxHp 기반 피해, raw 1 감소
+            if (_bleedRawTotal > 0)
+            {
+                int rawDmg = UnityEngine.Mathf.FloorToInt(_bleedRawTotal / (_bleedRawTotal + 100f) * MaxHp);
+                bleed += rawDmg;
+                _bleedRawTotal = UnityEngine.Mathf.Max(0, _bleedRawTotal - 1);
             }
 
             _statusEffects.RemoveAll(e => e.IsExpired);

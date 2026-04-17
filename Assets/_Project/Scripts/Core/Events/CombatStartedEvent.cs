@@ -1,12 +1,15 @@
+using Match3.Data;
+
 namespace Match3.Core
 {
     public struct CombatStartedEvent
     {
-        public int PlayerMaxHp;
-        public int PlayerCurrentHp;
-        public int PlayerShield;
-        public int EnemyMaxHp;
-        public int EnemyCurrentHp;
-        public string EnemyName;
+        public int                  PlayerMaxHp;
+        public int                  PlayerCurrentHp;
+        public int                  PlayerShield;
+        public int                  EnemyMaxHp;
+        public int                  EnemyCurrentHp;
+        public string               EnemyName;
+        public EnemySpecialBehavior EnemyTraits;    // 특성 플래그 (HUD 아이콘용)
     }
 }

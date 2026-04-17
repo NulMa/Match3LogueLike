@@ -35,3 +35,12 @@ PlayerInput   ← EndTurn 버튼 대기, 스왑/스킬 사용 가능
 플레이어 턴 시작 시 소멸 (기본)
 초과 피해 = 방어막 초과분만 HP 차감
 ```
+
+## 상태이상 시스템
+- 타입: `Poison`, `Bleed`, `Burn`, `Weakness`, `ColorSeal`, `ColorFlood`
+- DOT (Poison/Bleed): `Stacks` = 남은 스택, `Value` = 스택당 틱 데미지. 플레이어 턴 종료 후 `ProcessDotTick` 호출.
+- Weakness: `Value` = 공격력 감소%, `Duration` = 남은 턴. `AdvanceAction` 시 1 감소.
+- 적용 위치: `CombatManager`(전투 시작 Weaken), `SkillExecutor.ApplyStatusEffects`(스킬)
+- **UI 연동**: 상태이상 변경 시마다 `EnemyStatusChangedEvent { StatusEffect[] ActiveEffects }` emit.  
+  발행 위치: ① CombatStarted 직후 ② ProcessDotTick 후 ③ AdvanceAction 후 ④ SkillExecutor.ApplyStatusEffects 후
+- `EnemyHUDUI._traitsRoot` 에 고유 특성 아이콘 + 상태이상 아이콘 통합 표시 (같은 줄)

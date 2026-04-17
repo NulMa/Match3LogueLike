@@ -57,9 +57,10 @@ else
     fi
   done
 
-  # 5. Find()/FindObjectOfType() 사용 금지
+  # 5. Find()/FindObjectOfType() 사용 금지 (Editor 툴 제외)
   echo "→ 금지 API 검사..."
   for f in $STAGED_CS; do
+    if echo "$f" | grep -qE "/Editor/"; then continue; fi
     FORBIDDEN=$(git diff --cached "$f" | grep '^+' | grep -vE '^\+\+\+' | \
       grep -E '\bFind\s*\(|\bFindObjectOfType\s*<' || true)
     if [ -n "$FORBIDDEN" ]; then

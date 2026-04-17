@@ -228,6 +228,14 @@ Phase 0 (4주)  →  Phase 1 (6주)  →  Phase 2 (6주)  →  Phase 3 (4주)
 
 ---
 
+## 미구현 UI 항목 (Phase 2)
+
+| 항목 | 설명 |
+|------|------|
+| 플레이어 상태이상 패널 | `Panel - PlayerHUD` 아래 `Panel - StatusEffects` 추가. `StatusEffectEvent(IsToPlayer=true)` 구독하여 독·약화 등 아이콘 표시. 구조는 EnemyHUDUI의 `_traitsRoot` 패턴 동일하게. |
+
+---
+
 ## 미결 항목 트래킹
 
 개발 중 확정이 필요한 항목. game-design.md TODO와 연동.

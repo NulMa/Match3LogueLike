@@ -49,6 +49,7 @@ namespace Match3.Combat
             EventBus.Subscribe<PlayerHealedEvent>(OnPlayerHealed);
             EventBus.Subscribe<DamageEvent>(OnDamageDealt);
             EventBus.Subscribe<BoardChainCompletedEvent>(OnBoardChainCompleted);
+            EventBus.Subscribe<SkillUsedEvent>(OnSkillUsed);
         }
 
         private void OnDisable()
@@ -58,6 +59,7 @@ namespace Match3.Combat
             EventBus.Unsubscribe<PlayerHealedEvent>(OnPlayerHealed);
             EventBus.Unsubscribe<DamageEvent>(OnDamageDealt);
             EventBus.Unsubscribe<BoardChainCompletedEvent>(OnBoardChainCompleted);
+            EventBus.Unsubscribe<SkillUsedEvent>(OnSkillUsed);
         }
 
         private void Start()
@@ -195,8 +197,10 @@ namespace Match3.Combat
                 PlayerShield    = _player.Shield,
                 EnemyMaxHp      = _enemy.MaxHp,
                 EnemyCurrentHp  = _enemy.CurrentHp,
-                EnemyName       = _enemyData?.EnemyName ?? "???",
+                EnemyName       = enemyData?.EnemyName ?? "???",
+                EnemyTraits     = enemyData?.SpecialBehavior ?? EnemySpecialBehavior.None,
             });
+            EmitEnemyStatusChanged();
             EmitSwapCount();
             EmitEnemyNextAction();
             EventBus.Emit(new SkillsReadyEvent { Skills = _skills, Executor = _executor });
@@ -248,6 +252,7 @@ namespace Match3.Combat
         private void EnterPlayerInput()
         {
             _endTurnPressed = false;
+            _executor?.SetComboActive(false);
             _player.ResetSwaps();
             _player.ResetTurnAttackBonus();
             _player.TickPlayerDebuffs();
@@ -259,7 +264,12 @@ namespace Match3.Combat
             }
             else
             {
-                _player.ExpireShield();
+                // ShieldPersist 모디파이어: 방어막 절반 유지, 없으면 전부 소멸
+                if (_executor?.HasShieldPersist == true)
+                    _player.HalveShield();
+                else
+                    _player.ExpireShield();
+                _executor?.ResetReactiveDefense();
                 _player.ClearFirstTurnCostDown();
                 _turnCount++;
             }
@@ -298,6 +308,7 @@ namespace Match3.Combat
                 EventBus.Emit(new DamageEvent { Amount = bleedDmg, IsToPlayer = false });
             if (poisonDmg > 0 || bleedDmg > 0)
                 EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
+            EmitEnemyStatusChanged();
         }
 
         private void EnterEnemyTurn()
@@ -435,6 +446,9 @@ namespace Match3.Combat
                 }
                 _player.ClearAccumulatedUnused();
             }
+            // GoldOnUse 모디파이어 누적분 합산 (승패 무관)
+            if (_executor != null)
+                gold += _executor.ConsumePendingGold();
             EventBus.Emit(new RunEndEvent { IsVictory = victory, GoldEarned = gold, PlayerHpRemaining = _player.CurrentHp });
         }
 
@@ -589,6 +603,7 @@ namespace Match3.Combat
             }
 
             _enemy.AdvanceAction();
+            EmitEnemyStatusChanged();
             EmitEnemyNextAction();
         }
 
@@ -639,16 +654,54 @@ namespace Match3.Combat
                 _player.Heal(healAmt);
                 EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
             }
+
+            if (_enemy.IsAlive)
+            {
+                // Thorns: 방어막 있을 때 피격 시 반사 (관통 공격 제외)
+                if (_executor != null && _executor.ActiveThorns > 0
+                    && prevShield > 0 && !sb.HasFlag(EnemySpecialBehavior.PierceShield))
+                {
+                    _enemy.TakeDamage(_executor.ActiveThorns);
+                    EventBus.Emit(new DamageEvent { Amount = _executor.ActiveThorns, IsToPlayer = false });
+                    EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
+                }
+
+                // CounterAttack: 방어막 흡수 발생 시 반격
+                if (_executor != null && _executor.ActiveCounterAttack > 0 && shieldAbsorbed > 0)
+                {
+                    _enemy.TakeDamage(_executor.ActiveCounterAttack);
+                    EventBus.Emit(new DamageEvent { Amount = _executor.ActiveCounterAttack, IsToPlayer = false });
+                    EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
+                }
+            }
         }
 
         private void EmitEnemyNextAction()
         {
             var action = _enemy.CurrentAction;
-            EventBus.Emit(new EnemyCountdownChangedEvent
+            if (action == null)
             {
-                ActionType  = action?.ActionType ?? EnemyActionType.Attack,
-                ActionValue = action?.Value ?? 0,
-            });
+                EventBus.Emit(new EnemyCountdownChangedEvent { Actions = System.Array.Empty<EnemyActionData>(), DisplayAttackValue = 0 });
+                return;
+            }
+            var actions = action.SubAction != null
+                ? new[] { action, action.SubAction }
+                : new[] { action };
+
+            int displayAtk = 0;
+            if (action.ActionType == EnemyActionType.Attack && action.Value > 0)
+                displayAtk = Mathf.Max(1, Mathf.FloorToInt(
+                    action.Value * _enemyChargeMult * (1f - _enemy.WeaknessPercent / 100f)));
+
+            EventBus.Emit(new EnemyCountdownChangedEvent { Actions = actions, DisplayAttackValue = displayAtk });
+        }
+
+        private void EmitEnemyStatusChanged()
+        {
+            var list     = _enemy.StatusEffects;
+            var snapshot = new StatusEffect[list.Count];
+            for (int i = 0; i < list.Count; i++) snapshot[i] = list[i];
+            EventBus.Emit(new EnemyStatusChangedEvent { ActiveEffects = snapshot });
         }
 
         private void EmitSwapCount()
@@ -672,17 +725,18 @@ namespace Match3.Combat
 
         private void OnGemMatched(GemMatchedEvent evt)
         {
-            // 자원 누적 (연쇄 배율 적용)
-            int amount = Mathf.Max(1, Mathf.RoundToInt(evt.Count * ChainMultiplier(evt.ChainIndex)));
+            // 자원 누적 (연쇄 배율 적용, 보석 1개 = 10 자원)
+            int amount = Mathf.Max(1, Mathf.RoundToInt(evt.Count * 10 * ChainMultiplier(evt.ChainIndex)));
             _player.AddResource(evt.Color, amount);
             EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
 
             // 매치 기본 데미지: 매치 보석 수 × 연쇄 배율
             if (_enemy.IsAlive)
             {
-                int swapDmg = Mathf.Max(1, Mathf.RoundToInt(evt.Count * ChainMultiplier(evt.ChainIndex)));
+                int swapDmg = Mathf.Max(1, Mathf.RoundToInt(evt.Count * 0.5f * ChainMultiplier(evt.ChainIndex)));
                 _enemy.TakeDamage(swapDmg);
                 EventBus.Emit(new DamageEvent { Amount = swapDmg, IsToPlayer = false });
+                EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
             }
 
             // ColorCarryover: 이번 턴 마지막 매칭 색 추적 + 전 턴 carryover 변환 요청
@@ -691,7 +745,8 @@ namespace Match3.Combat
                 EventBus.Emit(new GemConvertRequestEvent { TargetColor = _carryoverColor.Value });
         }
 
-        private void OnBoardChainCompleted(BoardChainCompletedEvent _) { }
+        private void OnBoardChainCompleted(BoardChainCompletedEvent _)
+            => _executor?.SetComboActive(true);
 
         private void OnSwapExecuted(SwapExecutedEvent _)
         {
@@ -721,5 +776,8 @@ namespace Match3.Combat
                 EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Poison, Stacks = 1, IsToPlayer = true });
             }
         }
+
+        // 스킬 사용 후 intent 표시 갱신 (약화 적용 시 공격력 수치 반영)
+        private void OnSkillUsed(SkillUsedEvent _) => EmitEnemyNextAction();
     }
 }

@@ -14,7 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.EnemyData
   EnemyName: Wolf
   EnemySprite: {fileID: 0}
-  BaseHp: 60
+  BaseHp: 100
   GoldDrop: 10
   ActionSequence:
   - {fileID: 11400000, guid: 8143cc9202b341e581ffaa1c7471f234, type: 2}
+  Phases: []
+  SpecialBehavior: 0
+  FleeHpThreshold: 0.5
+  FleeCountdownTurns: 3
+  BonusDmgMultiplier: 1.5
+  ShieldAbsorbPercent: 50
+  ReviveHpPercent: 0.3
+  ReviveExplosionMultiplier: 3
+  SkillGaugeReduceAmount: 2
+  SpawnTileType: 1
+  SpawnTileCount: 2
+  BossShieldPercent: 0.2
+  BossShieldRegenPercent: 0.05
+  BossChargeturns: 5

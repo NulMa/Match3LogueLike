@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2b125c1fb19c9b4480af4013a771455, type: 3}
   m_Name: Enemy_Act3_Ghost
   m_EditorClassIdentifier: Match3.Data::Match3.Data.EnemyData
-  EnemyName: 유령
+  EnemyName: Ghost
   EnemySprite: {fileID: 0}
-  BaseHp: 200
+  BaseHp: 300
   GoldDrop: 20
   ActionSequence:
   - {fileID: 11400000, guid: f13f84ce2bf9b954f8baaa8e7f58d26d, type: 2}

@@ -42,7 +42,7 @@ namespace Match3.Board
             _solver       = new BoardSolver(_matchFinder);
             _comboTracker = new ComboTracker();
             _gemPool      = new ObjectPool<Gem>(
-                () => Instantiate(_gemPrefab).GetComponent<Gem>(),
+                () => Instantiate(_gemPrefab, transform).GetComponent<Gem>(),
                 onGet:     gem => gem.OnSpawn(),
                 onRelease: gem => gem.OnDespawn(),
                 defaultCapacity: COLS * ROWS + 10

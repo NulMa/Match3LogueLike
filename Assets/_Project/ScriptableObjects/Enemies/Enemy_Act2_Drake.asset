@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2b125c1fb19c9b4480af4013a771455, type: 3}
   m_Name: Enemy_Act2_Drake
   m_EditorClassIdentifier: Match3.Data::Match3.Data.EnemyData
-  EnemyName: 드레이크
+  EnemyName: Drake
   EnemySprite: {fileID: 0}
   BaseHp: 200
   GoldDrop: 15

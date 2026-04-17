@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2b125c1fb19c9b4480af4013a771455, type: 3}
   m_Name: Enemy_Act2_FireGolem
   m_EditorClassIdentifier: Match3.Data::Match3.Data.EnemyData
-  EnemyName: 화염 골렇
+  EnemyName: Fire Golem
   EnemySprite: {fileID: 0}
   BaseHp: 300
   GoldDrop: 30

@@ -217,6 +217,13 @@ namespace Match3.Combat
             return dmg;
         }
 
+        // 플레이어 독 스택 N개 제거 (PoisonCleanse 모디파이어용)
+        public void CleansePoisonStack(int amount)
+            => _poisonStacks = Mathf.Max(0, _poisonStacks - amount);
+
+        // 방어막 절반 유지 (ShieldPersist 모디파이어용, ExpireShield 대신 호출)
+        public void HalveShield() => Shield = Shield / 2;
+
         // 스킬 게이지(자원) 전체 감소
         public void ReduceAllResources(int amount)
         {

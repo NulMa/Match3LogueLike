@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyAction_Attack_Weak_Default
   m_EditorClassIdentifier: Match3.Data::Match3.Data.EnemyActionData
   ActionType: 0
-  ActionDescription: "\uACF5\uACA9"
+  ActionDescription: 
   ActionIcon: {fileID: 0}
   Value: 10
   SecondaryValue: 0

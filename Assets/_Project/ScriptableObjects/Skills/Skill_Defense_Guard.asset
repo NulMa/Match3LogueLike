@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_Defense_Guard
   m_EditorClassIdentifier: Match3.Data::Match3.Data.SkillData
   SkillName: Guard
-  Description: 방어막을 얻는다.
+  Description: Gain a shield.
   Icon: {fileID: 0}
   Category: 1
   Costs:

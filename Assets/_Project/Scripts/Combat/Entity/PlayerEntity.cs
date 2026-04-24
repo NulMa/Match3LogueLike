@@ -45,9 +45,12 @@ namespace Match3.Combat
         private int _poisonStacks;
         private int _poisonDmgPerStack;
 
-        public int EnemyWeaknessPercent => (!_weaknessImmunity && _enemyWeaknessDuration > 0) ? _enemyWeaknessPercent : 0;
-        public int SkillCostBonus       => _skillCostBonusDuration > 0 ? _skillCostBonus : 0;
-        public int PoisonStacks         => _poisonStacks;
+        public int EnemyWeaknessPercent    => (!_weaknessImmunity && _enemyWeaknessDuration > 0) ? _enemyWeaknessPercent : 0;
+        public int WeaknessDuration        => _enemyWeaknessDuration;
+        public int SkillCostBonus          => _skillCostBonusDuration > 0 ? _skillCostBonus : 0;
+        public int SkillCostBonusDuration  => _skillCostBonusDuration;
+        public int PoisonStacks            => _poisonStacks;
+        public int PoisonDmgPerStack       => _poisonDmgPerStack;
 
         public IReadOnlyDictionary<GemColor, int> Resources => _resources;
         private readonly Dictionary<GemColor, int> _resources       = new();

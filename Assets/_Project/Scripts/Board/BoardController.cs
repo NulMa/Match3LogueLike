@@ -18,6 +18,11 @@ namespace Match3.Board
         [SerializeField] private float            _cellSize  = 1f;
         [SerializeField] private float            _hintDelay = 3f;
 
+        [Header("타일")]
+        [SerializeField] private int _cursedTileDamage  = 3;
+        [SerializeField] private int _decayTileDamage   = 8;
+        [SerializeField] private int _decayInitialTurns = 3;
+
         private readonly Gem[,] _grid = new Gem[COLS, ROWS];
         private GemSpawner   _spawner;
         private MatchFinder  _matchFinder;
@@ -56,6 +61,7 @@ namespace Match3.Board
             EventBus.Subscribe<GemWeightChangedEvent>(OnGemWeightChanged);
             EventBus.Subscribe<SwapUsedEvent>(OnSwapUsed);
             EventBus.Subscribe<GemConvertRequestEvent>(OnGemConvertRequest);
+            EventBus.Subscribe<SpawnBoardTileEvent>(OnSpawnBoardTile);
         }
 
         private void OnDisable()
@@ -65,13 +71,17 @@ namespace Match3.Board
             EventBus.Unsubscribe<GemWeightChangedEvent>(OnGemWeightChanged);
             EventBus.Unsubscribe<SwapUsedEvent>(OnSwapUsed);
             EventBus.Unsubscribe<GemConvertRequestEvent>(OnGemConvertRequest);
+            EventBus.Unsubscribe<SpawnBoardTileEvent>(OnSpawnBoardTile);
         }
 
         private void OnGemColorSealed(GemColorSealedEvent evt) =>
             _spawner.SealColor(evt.Color, evt.Duration);
 
-        private void OnTurnEnded(TurnEndedEvent _) =>
+        private void OnTurnEnded(TurnEndedEvent _)
+        {
             _spawner.TickSeals();
+            TickDecayTiles();
+        }
 
         private void OnGemWeightChanged(GemWeightChangedEvent evt) =>
             _spawner.AddWeight(evt.Color, evt.Delta);
@@ -96,6 +106,28 @@ namespace Match3.Board
 
         private void OnSwapUsed(SwapUsedEvent evt) =>
             _swapsRemaining = evt.SwapsRemaining;
+
+        private void OnSpawnBoardTile(SpawnBoardTileEvent evt)
+        {
+            var candidates = new List<Vector2Int>();
+            for (int x = 0; x < COLS; x++)
+                for (int y = 0; y < ROWS; y++)
+                {
+                    var gem = _grid[x, y];
+                    if (gem != null && gem.GemType == GemType.Normal && !gem.HasTile)
+                        candidates.Add(new Vector2Int(x, y));
+                }
+
+            int count = Mathf.Min(evt.Count, candidates.Count);
+            for (int i = 0; i < count; i++)
+            {
+                int j = Random.Range(i, candidates.Count);
+                (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
+            }
+            int counter = evt.TileType == BoardTileType.Decay ? _decayInitialTurns : 0;
+            for (int i = 0; i < count; i++)
+                _grid[candidates[i].x, candidates[i].y].SetTile(evt.TileType, counter);
+        }
 
         private void Start()
         {
@@ -216,6 +248,8 @@ namespace Match3.Board
                 _comboTracker.Reset();
                 _comboTracker.OnMatchResolved();
                 var comboPos = GetComboPositions(gemA.GemType, gemB.GemType, a, b, gemA.Color, gemB.Color);
+                ApplyTileEffects(comboPos);
+                CrackAdjacentIce(comboPos);
                 EmitMatchEvents(comboPos);
                 yield return StartCoroutine(RemoveGemsAnimated(comboPos));
 
@@ -249,6 +283,8 @@ namespace Match3.Board
                     var rainbowNewPos = rainbowAt == a ? b : a;
                     toRemove.Add(rainbowNewPos);
 
+                    ApplyTileEffects(toRemove);
+                    CrackAdjacentIce(toRemove);
                     EmitMatchEvents(toRemove);
                     yield return StartCoroutine(RemoveGemsAnimated(toRemove));
 
@@ -292,6 +328,8 @@ namespace Match3.Board
                         toActivate.Add(ep);
                 }
 
+                ApplyTileEffects(toActivate);
+                CrackAdjacentIce(toActivate);
                 EmitMatchEvents(toActivate);
                 yield return StartCoroutine(RemoveGemsAnimated(toActivate));
 
@@ -337,11 +375,22 @@ namespace Match3.Board
 
                 _comboTracker.OnMatchResolved();
 
-                // 1. 기본 매치 위치 수집
-                var toRemove = new HashSet<Vector2Int>();
+                // 1. 기본 매치 위치 수집 (Rock/Ice 면역 처리)
+                var toRemove   = new HashSet<Vector2Int>();
+                var iceToCrack = new HashSet<Vector2Int>();
                 foreach (var g in groups)
+                {
                     foreach (var p in g.Positions)
+                    {
+                        var gem = _grid[p.x, p.y];
+                        if (gem != null && gem.HasTile)
+                        {
+                            if (gem.TileType == BoardTileType.Rock) continue;
+                            if (gem.TileType == BoardTileType.Ice)  { iceToCrack.Add(p); continue; }
+                        }
                         toRemove.Add(p);
+                    }
+                }
 
                 // 2. 특수 젬 활성화 확장
                 // 2a. 매치 집합 내 특수 젬
@@ -380,6 +429,13 @@ namespace Match3.Board
                         toRemove.Add(ep);
                     }
                 }
+
+                // 2c. Ice 균열: 직접 매치된 Ice + toRemove 인접 Ice
+                CrackAdjacentIce(toRemove);
+                foreach (var p in iceToCrack) _grid[p.x, p.y]?.ClearTile();
+
+                // 2d. Cursed 타일 피해 발동
+                ApplyTileEffects(toRemove);
 
                 // 3. 특수 젬 생성 예약 (제거 집합에서 스폰 위치 제외)
                 // 이벤트 발행용 스냅샷 — 스폰 위치 제외 전에 캡처
@@ -659,6 +715,64 @@ namespace Match3.Board
             _grid[_hintPosA.x, _hintPosA.y]?.SetHighlight(false);
             _grid[_hintPosB.x, _hintPosB.y]?.SetHighlight(false);
             _hintActive = false;
+        }
+
+        // ── Tile helpers ──────────────────────────────────────────────────
+
+        private void ApplyTileEffects(HashSet<Vector2Int> positions)
+        {
+            int cursed = 0;
+            foreach (var p in positions)
+            {
+                var gem = _grid[p.x, p.y];
+                if (gem != null && gem.HasTile && gem.TileType == BoardTileType.Cursed)
+                    cursed++;
+            }
+            if (cursed > 0)
+                EventBus.Emit(new DamageEvent { IsToPlayer = true, Amount = cursed * _cursedTileDamage });
+        }
+
+        private void CrackAdjacentIce(HashSet<Vector2Int> positions)
+        {
+            foreach (var p in positions)
+            {
+                foreach (var n in AdjacentPositions(p))
+                {
+                    if (positions.Contains(n)) continue;
+                    var ng = _grid[n.x, n.y];
+                    if (ng != null && ng.HasTile && ng.TileType == BoardTileType.Ice)
+                        ng.ClearTile();
+                }
+            }
+        }
+
+        private System.Collections.Generic.IEnumerable<Vector2Int> AdjacentPositions(Vector2Int p)
+        {
+            if (p.x > 0)        yield return new Vector2Int(p.x - 1, p.y);
+            if (p.x < COLS - 1) yield return new Vector2Int(p.x + 1, p.y);
+            if (p.y > 0)        yield return new Vector2Int(p.x, p.y - 1);
+            if (p.y < ROWS - 1) yield return new Vector2Int(p.x, p.y + 1);
+        }
+
+        private void TickDecayTiles()
+        {
+            bool anyExpired = false;
+            for (int x = 0; x < COLS; x++)
+            {
+                for (int y = 0; y < ROWS; y++)
+                {
+                    var gem = _grid[x, y];
+                    if (gem == null || !gem.HasTile || gem.TileType != BoardTileType.Decay) continue;
+                    if (!gem.TickDecay()) continue;
+                    EventBus.Emit(new DamageEvent { IsToPlayer = true, Amount = _decayTileDamage });
+                    _gemPool.Release(gem);
+                    _grid[x, y] = null;
+                    anyExpired  = true;
+                }
+            }
+            if (!anyExpired) return;
+            ApplyGravity();
+            FillEmpty();
         }
 
         // ── Events ────────────────────────────────────────────────────────

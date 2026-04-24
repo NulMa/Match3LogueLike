@@ -13,14 +13,20 @@ namespace Match3.Board
 
         private SpriteRenderer _spriteRenderer;
         private SpriteRenderer _highlightRenderer;
+        private SpriteRenderer _tileRenderer;
         private Vector3        _originalScale;
         private Sprite         _overrideIcon;
+
+        public BoardTileType TileType    { get; private set; }
+        public bool          HasTile     { get; private set; }
+        public int           TileCounter { get; private set; }
 
         private void Awake()
         {
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _originalScale  = transform.localScale;
             CreateHighlight();
+            CreateTileOverlay();
         }
 
         private void CreateHighlight()
@@ -53,6 +59,51 @@ namespace Match3.Board
             if (icon != null) _overrideIcon = icon;
             RefreshVisual();
         }
+
+        private void CreateTileOverlay()
+        {
+            var go = new GameObject("TileOverlay");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = Vector3.zero;
+            _tileRenderer              = go.AddComponent<SpriteRenderer>();
+            _tileRenderer.sprite       = FallbackSprite;
+            _tileRenderer.sortingOrder = _spriteRenderer.sortingOrder + 1;
+            go.SetActive(false);
+        }
+
+        public void SetTile(BoardTileType type, int counter = 0)
+        {
+            HasTile     = true;
+            TileType    = type;
+            TileCounter = counter;
+            if (_tileRenderer != null)
+            {
+                _tileRenderer.color = TileColor(type);
+                _tileRenderer.gameObject.SetActive(true);
+            }
+        }
+
+        public void ClearTile()
+        {
+            HasTile = false;
+            _tileRenderer?.gameObject.SetActive(false);
+        }
+
+        public bool TickDecay()
+        {
+            if (!HasTile || TileType != BoardTileType.Decay) return false;
+            TileCounter--;
+            return TileCounter <= 0;
+        }
+
+        private static UnityEngine.Color TileColor(BoardTileType type) => type switch
+        {
+            BoardTileType.Rock   => new UnityEngine.Color(0.45f, 0.45f, 0.45f, 0.65f),
+            BoardTileType.Ice    => new UnityEngine.Color(0.55f, 0.88f, 1.00f, 0.55f),
+            BoardTileType.Cursed => new UnityEngine.Color(0.75f, 0.10f, 0.85f, 0.60f),
+            BoardTileType.Decay  => new UnityEngine.Color(0.90f, 0.55f, 0.10f, 0.60f),
+            _                    => UnityEngine.Color.clear,
+        };
 
         // ── Highlight ────────────────────────────────────────────────────
 
@@ -97,6 +148,7 @@ namespace Match3.Board
             GemType       = GemType.Normal;
             _overrideIcon = null;
             SetHighlight(false);
+            ClearTile();
             transform.localScale = _originalScale;
         }
 

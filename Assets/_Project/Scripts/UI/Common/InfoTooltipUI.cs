@@ -25,7 +25,7 @@ namespace Match3.UI
             if (_bodyText  != null) _bodyText.text  = body;
             transform.SetAsLastSibling();
             _cg.alpha          = 1f;
-            _cg.blocksRaycasts = true;
+            _cg.blocksRaycasts = false;
         }
 
         public void Hide()

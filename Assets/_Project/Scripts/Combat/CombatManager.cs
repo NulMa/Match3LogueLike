@@ -208,6 +208,7 @@ namespace Match3.Combat
 
         private void Update()
         {
+            if (_fsm == null || _player == null || _enemy == null) return;
             _fsm.OnLogic();
         }
 
@@ -256,6 +257,7 @@ namespace Match3.Combat
             _player.ResetSwaps();
             _player.ResetTurnAttackBonus();
             _player.TickPlayerDebuffs();
+            EmitPlayerStatusChanged();
 
             // 첫 플레이어 턴은 방어막 유지 (전투 시작 방어막 보호), 이후 소멸
             if (_firstPlayerTurn)
@@ -297,6 +299,7 @@ namespace Match3.Combat
                 EventBus.Emit(new DamageEvent { Amount = playerPoisonDmg, IsToPlayer = true });
                 EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
             }
+            EmitPlayerStatusChanged();
 
             if (!_enemy.IsAlive) return;
 
@@ -482,6 +485,7 @@ namespace Match3.Combat
                     int stacks = action.SecondaryValue > 0 ? action.SecondaryValue : 1;
                     _player.ApplyPoison(stacks, 1);
                     EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Poison, Stacks = stacks, IsToPlayer = true });
+                    EmitPlayerStatusChanged();
                     if (sb.HasFlag(EnemySpecialBehavior.ReduceSkillGaugeOnAttack))
                         _player.ReduceAllResources(_enemy.Data?.SkillGaugeReduceAmount ?? 2);
                     break;
@@ -493,6 +497,7 @@ namespace Match3.Combat
                     int weakPct = action.SecondaryValue > 0 ? action.SecondaryValue : 20;
                     _player.ApplyEnemyWeakness(weakPct, 2);
                     EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Weakness, Stacks = 2, IsToPlayer = true });
+                    EmitPlayerStatusChanged();
                     break;
                 }
 
@@ -502,6 +507,7 @@ namespace Match3.Combat
                     int duration = action.SecondaryValue > 0 ? action.SecondaryValue : 2;
                     _player.ApplyEnemyWeakness(pct, duration);
                     EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Weakness, Stacks = duration, IsToPlayer = true });
+                    EmitPlayerStatusChanged();
                     break;
                 }
 
@@ -510,6 +516,7 @@ namespace Match3.Combat
                     int amount   = action.Value > 0 ? action.Value : 1;
                     int duration = action.SecondaryValue > 0 ? action.SecondaryValue : 2;
                     _player.ApplySkillCostIncrease(amount, duration);
+                    EmitPlayerStatusChanged();
                     break;
                 }
 
@@ -567,6 +574,7 @@ namespace Match3.Combat
                             _enemyChargeMult = 2f;
                             _player.ApplyEnemyWeakness(20, 2);
                             EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Weakness, Stacks = 2, IsToPlayer = true });
+                            EmitPlayerStatusChanged();
                             break;
                         case 2: // 차지 + 저주 타일
                             _enemyChargeMult = 2f;
@@ -704,6 +712,20 @@ namespace Match3.Combat
             EventBus.Emit(new EnemyStatusChangedEvent { ActiveEffects = snapshot });
         }
 
+        private void EmitPlayerStatusChanged()
+        {
+            if (_player == null) return;
+            EventBus.Emit(new PlayerStatusChangedEvent
+            {
+                PoisonStacks       = _player.PoisonStacks,
+                PoisonDmgPerStack  = _player.PoisonDmgPerStack,
+                WeaknessPercent    = _player.EnemyWeaknessPercent,
+                WeaknessDuration   = _player.WeaknessDuration,
+                SkillCostBonus     = _player.SkillCostBonus,
+                SkillCostDuration  = _player.SkillCostBonusDuration,
+            });
+        }
+
         private void EmitSwapCount()
         {
             EventBus.Emit(new SwapUsedEvent
@@ -774,6 +796,7 @@ namespace Match3.Combat
             {
                 _player.ApplyPoison(1, 1);
                 EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Poison, Stacks = 1, IsToPlayer = true });
+                EmitPlayerStatusChanged();
             }
         }
 

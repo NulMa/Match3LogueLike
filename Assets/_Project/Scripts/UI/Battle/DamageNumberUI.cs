@@ -10,7 +10,7 @@ namespace Match3.UI
     {
         [SerializeField] private TMP_Text _damageTextPrefab;
         [SerializeField] private RectTransform _enemyAnchor;
-        [SerializeField] private RectTransform _playerAnchor;
+[SerializeField] private RectTransform _playerAnchor;
         [SerializeField] private float _floatDistance = 60f;
         [SerializeField] private float _duration = 0.8f;
 

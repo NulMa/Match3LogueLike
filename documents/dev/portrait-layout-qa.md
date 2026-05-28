@@ -26,10 +26,19 @@
 - Verification: `dotnet build Match3.UI.csproj --no-restore`, Unity script validation for `RelicRewardUI` and `ModifierRewardUI`, Unity script refresh, and Unity console error check.
 - Regression coverage added: `RewardOverlayTests` PlayMode tests cover scene-owned relic reward canvases, empty modifier reward choices completing the flow, and localized upgrade labels. Verified with `dotnet build Match3.Tests.PlayMode.csproj --no-restore` and PlayMode test run `Match3.Tests.RewardOverlayTests` passing 3/3.
 
+## 2026-05-29 Runtime Safe Area Pass
+
+- Reference checked: Unity `Screen.safeArea` returns the safe area rectangle in screen pixels: https://docs.unity3d.com/ScriptReference/Screen-safeArea.html
+- Runtime risk found: script-generated top bars and modal cards used normalized full-screen anchors, so they could overlap Android display cutouts or rounded/notched screen regions.
+- Fix applied: added `SafeAreaFitter` and routed script-generated interactive UI roots through it while keeping full-screen dim/background layers outside the safe-area crop.
+- Covered surfaces: `MapCanvas`, `OverlayCanvas`, `GameOverCanvas`, `RelicRewardCanvas`, and `FirstCombatGuideCanvas`.
+- Verification: Unity script validation for touched UI scripts, forced Unity refresh, `dotnet build Match3.UI.csproj --no-restore`, PlayMode test run `Match3.Tests.RewardOverlayTests` passing 3/3, and Unity console error check.
+- Visual caveat: MCP game-view capture stayed in a stale play-mode-transition state during this pass, so device/emulator visual safe-area capture is still required before checklist closure.
+
 ## Remaining Before Checklist Closure
 
 - Repeat `MapScreen` at 1080x1920, 720x1600, and a narrow 9:19.5 Android profile.
 - Verify `BattleScreen` through the real map-to-combat transition, not only direct scene play.
 - Capture reward UI and game-over UI in portrait through the real flow. `GameOverUI` and `RelicRewardUI` generated canvases are now scene-scoped, but reward/game-over visual capture is still required before closing the checklist item.
-- Confirm safe-area behavior on a notched Android device or emulator profile.
+- Confirm safe-area behavior visually on a notched Android device or emulator profile.
 - Only mark `portrait layout QA` complete after map, battle, reward, and game-over flows pass without overlap, clipped labels, or console errors.

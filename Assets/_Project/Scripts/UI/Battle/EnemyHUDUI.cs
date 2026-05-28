@@ -259,7 +259,15 @@ namespace Match3.UI
             bg.color = new Color(0f, 0f, 0f, 0.72f);
             bg.raycastTarget = false;
 
-            var tmp = label.AddComponent<TextMeshProUGUI>();
+            var textGo = new GameObject("Text");
+            textGo.transform.SetParent(label.transform, false);
+            var textRt = textGo.AddComponent<RectTransform>();
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = Vector2.zero;
+            textRt.offsetMax = Vector2.zero;
+
+            var tmp = textGo.AddComponent<TextMeshProUGUI>();
             tmp.text          = text;
             tmp.fontSize      = 16;
             tmp.fontStyle     = FontStyles.Bold;

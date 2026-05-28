@@ -1,6 +1,6 @@
 # Portrait Layout QA
 
-## 2026-05-29 Pass
+## 2026-05-29 MapScreen Pass
 
 - Target checked: `MapScreen` in Play mode at 720x1280 portrait.
 - Visual issue found: the New Run button used Korean hardcoded text while the active TMP font did not include Korean glyphs, producing square tofu characters.
@@ -8,9 +8,18 @@
 - Fix applied: New Run label now uses `map.new_run` localization, and the map viewport uses `RectMask2D` with stencil-safe/default UI materials.
 - Verification: `dotnet build Match3.UI.csproj --no-restore`, Unity script validation, Play mode 720x1280 game-view capture, and Unity console error check.
 
+## 2026-05-29 BattleScreen Pass
+
+- Target checked: `BattleScreen` in Play mode at 1080x1920 portrait.
+- Visual issue found: first combat tutorial text initially showed localization keys until resources were force-refreshed in Unity.
+- Runtime issue found: enemy intent badges tried to add `Image` and `TextMeshProUGUI` to the same GameObject, causing a warning and `NullReferenceException`.
+- Fix applied: badge background and badge text are now separate child objects.
+- Verification: `dotnet build Match3.UI.csproj --no-restore`, Unity script validation, Play mode 1080x1920 game-view capture, and Unity console error check.
+
 ## Remaining Before Checklist Closure
 
 - Repeat `MapScreen` at 1080x1920, 720x1600, and a narrow 9:19.5 Android profile.
-- Verify `BattleScreen` with first combat tutorial, enemy HUD, skill bar, reward UI, and game-over UI.
+- Verify `BattleScreen` through the real map-to-combat transition, not only direct scene play.
+- Verify reward UI and game-over UI in portrait.
 - Confirm safe-area behavior on a notched Android device or emulator profile.
-- Only mark `세로 화면 주요 해상도 레이아웃 검수` complete after both map and battle flows pass without overlap, clipped labels, or console errors.
+- Only mark `portrait layout QA` complete after map, battle, reward, and game-over flows pass without overlap, clipped labels, or console errors.

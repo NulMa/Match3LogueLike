@@ -745,6 +745,8 @@ namespace Match3.Board
 
         private void PlaySpecialActivationEffect(Vector2Int pos, GemType type)
         {
+            EventBus.Emit(new SpecialGemActivatedEvent { Type = type });
+
             switch (type)
             {
                 case GemType.CrossH:

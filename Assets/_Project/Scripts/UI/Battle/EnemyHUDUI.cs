@@ -98,13 +98,8 @@ namespace Match3.UI
             foreach (var action in actions)
             {
                 if (action == null) continue;
-                var go  = new GameObject(action.ActionType.ToString());
-                go.transform.SetParent(_intentIconsRoot, false);
-                var rt  = go.AddComponent<RectTransform>();
-                rt.sizeDelta = new Vector2(40f, 40f);
-                var img = go.AddComponent<Image>();
-                img.sprite         = action.ActionIcon != null ? action.ActionIcon : _defaultSprite;
-                img.preserveAspect = true;
+                int value = IntentBadgeValue(action, displayAttackValue);
+                var go = CreateIntentIcon(action.ActionType.ToString(), action.ActionIcon, action.ActionType, value);
 
                 string title = ActionTitle(action.ActionType);
                 string body  = ActionBody(action.ActionType, action.Value, action.SecondaryValue);
@@ -114,6 +109,73 @@ namespace Match3.UI
             if (_intentValueText != null && displayAttackValue > 0)
                 _intentValueText.text = displayAttackValue.ToString();
         }
+
+        private GameObject CreateIntentIcon(string name, Sprite icon, EnemyActionType type, int value)
+        {
+            var go  = new GameObject(name);
+            go.transform.SetParent(_intentIconsRoot, false);
+            var rt  = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(48f, 48f);
+            var le = go.AddComponent<LayoutElement>();
+            le.preferredWidth  = 48f;
+            le.preferredHeight = 48f;
+
+            var bg = go.AddComponent<Image>();
+            bg.sprite = _defaultSprite;
+            bg.color  = IntentColor(type);
+
+            var iconGo = new GameObject("Icon");
+            iconGo.transform.SetParent(go.transform, false);
+            var iconRt = iconGo.AddComponent<RectTransform>();
+            iconRt.anchorMin = Vector2.zero;
+            iconRt.anchorMax = Vector2.one;
+            iconRt.offsetMin = new Vector2(5f, 5f);
+            iconRt.offsetMax = new Vector2(-5f, -5f);
+            var img = iconGo.AddComponent<Image>();
+            img.sprite         = icon != null ? icon : _defaultSprite;
+            img.preserveAspect = true;
+            img.raycastTarget  = false;
+
+            if (value > 0)
+                CreateBadge(go.transform, value.ToString());
+
+            return go;
+        }
+
+        private static int IntentBadgeValue(EnemyActionData action, int displayAttackValue)
+        {
+            if (action.ActionType == EnemyActionType.Attack && displayAttackValue > 0)
+                return displayAttackValue;
+
+            return action.ActionType switch
+            {
+                EnemyActionType.Attack           => action.Value,
+                EnemyActionType.PoisonAttack     => action.Value,
+                EnemyActionType.WeakenAttack     => action.Value,
+                EnemyActionType.ShieldSelf       => action.Value,
+                EnemyActionType.HealSelf         => action.Value,
+                EnemyActionType.SpawnCursedTile  => action.Value,
+                EnemyActionType.SpawnRockTile    => action.Value,
+                EnemyActionType.SpawnDecayTile   => action.Value,
+                EnemyActionType.SpawnIceTile     => action.Value,
+                _                                => 0,
+            };
+        }
+
+        private static Color IntentColor(EnemyActionType type) => type switch
+        {
+            EnemyActionType.Attack          => new Color(0.55f, 0.12f, 0.10f, 0.92f),
+            EnemyActionType.PoisonAttack    => new Color(0.38f, 0.16f, 0.48f, 0.92f),
+            EnemyActionType.WeakenAttack    => new Color(0.48f, 0.20f, 0.42f, 0.92f),
+            EnemyActionType.ShieldSelf      => new Color(0.14f, 0.30f, 0.56f, 0.92f),
+            EnemyActionType.HealSelf        => new Color(0.12f, 0.42f, 0.22f, 0.92f),
+            EnemyActionType.Buff            => new Color(0.46f, 0.34f, 0.10f, 0.92f),
+            EnemyActionType.SpawnCursedTile => new Color(0.34f, 0.12f, 0.42f, 0.92f),
+            EnemyActionType.SpawnRockTile   => new Color(0.28f, 0.28f, 0.28f, 0.92f),
+            EnemyActionType.SpawnDecayTile  => new Color(0.45f, 0.26f, 0.08f, 0.92f),
+            EnemyActionType.SpawnIceTile    => new Color(0.14f, 0.44f, 0.58f, 0.92f),
+            _                               => new Color(0.18f, 0.18f, 0.24f, 0.92f),
+        };
 
         // ── 특성 + 상태이상 통합 아이콘 줄 ─────────────────────────────────
 
@@ -177,21 +239,33 @@ namespace Match3.UI
 
             if (count > 1)
             {
-                var label    = new GameObject("Count");
-                label.transform.SetParent(go.transform, false);
-                var lrt      = label.AddComponent<RectTransform>();
-                lrt.anchorMin = Vector2.zero;
-                lrt.anchorMax = Vector2.one;
-                lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-                var tmp      = label.AddComponent<TextMeshProUGUI>();
-                tmp.text           = count.ToString();
-                tmp.fontSize       = 16;
-                tmp.alignment      = TextAlignmentOptions.BottomRight;
-                tmp.color          = Color.white;
-                tmp.raycastTarget  = false;
+                CreateBadge(go.transform, count.ToString());
             }
 
             RegisterHoverTrigger(go, onEnter);
+        }
+
+        private static void CreateBadge(Transform parent, string text)
+        {
+            var label = new GameObject("Badge");
+            label.transform.SetParent(parent, false);
+            var lrt = label.AddComponent<RectTransform>();
+            lrt.anchorMin = new Vector2(0.48f, 0f);
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = Vector2.zero;
+            lrt.offsetMax = Vector2.zero;
+
+            var bg = label.AddComponent<Image>();
+            bg.color = new Color(0f, 0f, 0f, 0.72f);
+            bg.raycastTarget = false;
+
+            var tmp = label.AddComponent<TextMeshProUGUI>();
+            tmp.text          = text;
+            tmp.fontSize      = 16;
+            tmp.fontStyle     = FontStyles.Bold;
+            tmp.alignment     = TextAlignmentOptions.Center;
+            tmp.color         = Color.white;
+            tmp.raycastTarget = false;
         }
 
         // ── 호버 감지 ────────────────────────────────────────────────────

@@ -112,6 +112,7 @@ namespace Match3.UI
 
         private float _lastMatchTime = -1f;
         private int _lastMatchChain = -1;
+        private float _lastHapticTime = -1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -171,19 +172,27 @@ namespace Match3.UI
             bool cascade = evt.ChainIndex > 0;
             float pitch = 1f + Mathf.Clamp(evt.ChainIndex, 0, 5) * 0.07f + Mathf.Clamp(evt.Count - 3, 0, 4) * 0.025f;
             Play(cascade ? _cascadeClip : _matchClip, _matchVolume, pitch);
+            if (cascade || evt.Count >= 4) PulseHaptic(0.18f);
         }
 
         private void OnSpecialGemActivated(SpecialGemActivatedEvent _)
-            => Play(_specialClip, _combatVolume, 1f);
+        {
+            Play(_specialClip, _combatVolume, 1f);
+            PulseHaptic(0.12f);
+        }
 
         private void OnSkillUsed(SkillUsedEvent _)
-            => Play(_skillClip, _combatVolume, 1f);
+        {
+            Play(_skillClip, _combatVolume, 1f);
+            PulseHaptic(0.18f);
+        }
 
         private void OnDamage(DamageEvent evt)
         {
             if (evt.Amount <= 0) return;
             float pitch = evt.IsCrit ? 0.82f : 1f;
             Play(evt.IsToPlayer ? _playerHitClip : _enemyHitClip, _combatVolume, pitch);
+            if (evt.IsToPlayer || evt.IsCrit) PulseHaptic(0.22f);
         }
 
         private void OnPlayerHealed(PlayerHealedEvent evt)
@@ -193,16 +202,33 @@ namespace Match3.UI
         }
 
         private void OnRewardSelected(ModifierSelectedEvent _)
-            => Play(_rewardClip, _uiVolume, 1f);
+        {
+            Play(_rewardClip, _uiVolume, 1f);
+            PulseHaptic(0.2f);
+        }
 
         private void OnRewardSelected(RelicAcquiredEvent _)
-            => Play(_rewardClip, _uiVolume, 1.08f);
+        {
+            Play(_rewardClip, _uiVolume, 1.08f);
+            PulseHaptic(0.2f);
+        }
 
         private void Play(AudioClip clip, float volume, float pitch)
         {
             if (clip == null || _source == null || _masterVolume <= 0f) return;
             _source.pitch = pitch;
             _source.PlayOneShot(clip, Mathf.Clamp01(volume * _masterVolume));
+        }
+
+        private void PulseHaptic(float cooldown)
+        {
+            if (!GameplaySettings.HapticsEnabled || Time.unscaledTime - _lastHapticTime < cooldown)
+                return;
+
+            _lastHapticTime = Time.unscaledTime;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Handheld.Vibrate();
+#endif
         }
 
         private void BuildClips()

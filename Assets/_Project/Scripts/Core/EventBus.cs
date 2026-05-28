@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Match3.Core
 {
@@ -32,5 +33,26 @@ namespace Match3.Core
         }
 
         public static void Clear() => _handlers.Clear();
+    }
+
+    public static class GameplaySettings
+    {
+        private const string HapticsEnabledKey = "settings.haptics.enabled";
+
+        public static bool HapticsEnabled
+        {
+            get => PlayerPrefs.GetInt(HapticsEnabledKey, 1) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(HapticsEnabledKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        public static bool ToggleHaptics()
+        {
+            HapticsEnabled = !HapticsEnabled;
+            return HapticsEnabled;
+        }
     }
 }

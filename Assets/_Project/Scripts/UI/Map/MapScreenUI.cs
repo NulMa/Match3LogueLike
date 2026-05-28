@@ -28,6 +28,7 @@ namespace Match3.UI
         private readonly List<MapNodeUI> _allNodeUIs   = new List<MapNodeUI>();
         private static bool              _eventSystemCreated;
         private TextMeshProUGUI          _hpText;
+        private TextMeshProUGUI          _hapticsText;
 
         // 행×열 → x 오프셋 (시드 기반 랜덤, 선 그리기에서도 재사용)
         private readonly Dictionary<(int, int), float> _xJitter = new Dictionary<(int, int), float>();
@@ -99,7 +100,7 @@ namespace Match3.UI
             var hpTextGO = MakeRT("HpText", hpBarGO.transform);
             var hpTextRT = hpTextGO.GetComponent<RectTransform>();
             hpTextRT.anchorMin = Vector2.zero;
-            hpTextRT.anchorMax = new Vector2(0.75f, 1f);
+            hpTextRT.anchorMax = new Vector2(0.56f, 1f);
             hpTextRT.offsetMin = new Vector2(20f, 0f);
             hpTextRT.offsetMax = Vector2.zero;
             _hpText = hpTextGO.AddComponent<TextMeshProUGUI>();
@@ -108,10 +109,32 @@ namespace Match3.UI
             _hpText.color     = new Color(1f, 0.35f, 0.35f);
             RefreshHpText();
 
+            var hapticsGO = MakeRT("HapticsToggleBtn", hpBarGO.transform);
+            var hapticsRT = hapticsGO.GetComponent<RectTransform>();
+            hapticsRT.anchorMin = new Vector2(0.57f, 0.1f);
+            hapticsRT.anchorMax = new Vector2(0.74f, 0.9f);
+            hapticsRT.offsetMin = Vector2.zero;
+            hapticsRT.offsetMax = Vector2.zero;
+            SetImg(hapticsGO, new Color(0.16f, 0.28f, 0.45f, 0.92f));
+            var hapticsBtn = hapticsGO.AddComponent<Button>();
+            hapticsBtn.onClick.AddListener(() =>
+            {
+                GameplaySettings.ToggleHaptics();
+                RefreshHapticsText();
+            });
+
+            var hapticsLabel = MakeRT("Label", hapticsGO.transform);
+            FillParent(hapticsLabel);
+            _hapticsText = hapticsLabel.AddComponent<TextMeshProUGUI>();
+            _hapticsText.fontSize  = 24;
+            _hapticsText.alignment = TextAlignmentOptions.Center;
+            _hapticsText.color     = Color.white;
+            RefreshHapticsText();
+
             // ── 새 런 버튼 (우측) ─────────────────────────────────────────
             var newRunGO = MakeRT("NewRunBtn", hpBarGO.transform);
             var newRunRT = newRunGO.GetComponent<RectTransform>();
-            newRunRT.anchorMin = new Vector2(0.75f, 0.1f);
+            newRunRT.anchorMin = new Vector2(0.76f, 0.1f);
             newRunRT.anchorMax = new Vector2(0.98f, 0.9f);
             newRunRT.offsetMin = Vector2.zero;
             newRunRT.offsetMax = Vector2.zero;
@@ -367,6 +390,12 @@ namespace Match3.UI
         {
             if (_hpText == null) return;
             _hpText.text = $"♥  {RunManager.CurrentHp} / {RunManager.MaxHp}";
+        }
+
+        private void RefreshHapticsText()
+        {
+            if (_hapticsText == null) return;
+            _hapticsText.text = GameplaySettings.HapticsEnabled ? "VIB ON" : "VIB OFF";
         }
 
         private void RefreshAllNodes()

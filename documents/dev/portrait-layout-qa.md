@@ -21,6 +21,6 @@
 
 - Repeat `MapScreen` at 1080x1920, 720x1600, and a narrow 9:19.5 Android profile.
 - Verify `BattleScreen` through the real map-to-combat transition, not only direct scene play.
-- Verify reward UI and game-over UI in portrait.
+- Verify reward UI and game-over UI in portrait. `GameOverUI` was hardened so its generated canvas is scene-scoped and the restart button has a fallback path when direct BattleScreen play has no `GameFlowController`.
 - Confirm safe-area behavior on a notched Android device or emulator profile.
 - Only mark `portrait layout QA` complete after map, battle, reward, and game-over flows pass without overlap, clipped labels, or console errors.

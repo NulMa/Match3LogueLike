@@ -18,6 +18,7 @@ namespace Match3.Board
         [SerializeField] private float            _cellSize  = 1f;
         [SerializeField] private float            _hintDelay = 3f;
         [SerializeField] private float            _swapMoveDuration = 0.12f;
+        [SerializeField] private float            _gravityMoveDuration = 0.16f;
 
         [Header("타일")]
         [SerializeField] private int _cursedTileDamage  = 3;
@@ -253,10 +254,7 @@ namespace Match3.Board
                 EmitMatchEvents(comboPos);
                 yield return StartCoroutine(RemoveGemsAnimated(comboPos, comboPos.Count, _comboTracker.ComboCount - 1));
 
-                ApplyGravity();
-                yield return null;
-                FillEmpty();
-                yield return null;
+                yield return StartCoroutine(SettleBoardRoutine());
 
                 yield return StartCoroutine(ResolveChainRoutine());
                 _isProcessing = false;
@@ -287,10 +285,7 @@ namespace Match3.Board
                     EmitMatchEvents(toRemove);
                     yield return StartCoroutine(RemoveGemsAnimated(toRemove, toRemove.Count, _comboTracker.ComboCount - 1));
 
-                    ApplyGravity();
-                    yield return null;
-                    FillEmpty();
-                    yield return null;
+                    yield return StartCoroutine(SettleBoardRoutine());
 
                     yield return StartCoroutine(ResolveChainRoutine());
                 }
@@ -331,10 +326,7 @@ namespace Match3.Board
                 EmitMatchEvents(toActivate);
                 yield return StartCoroutine(RemoveGemsAnimated(toActivate, toActivate.Count, _comboTracker.ComboCount - 1));
 
-                ApplyGravity();
-                yield return null;
-                FillEmpty();
-                yield return null;
+                yield return StartCoroutine(SettleBoardRoutine());
 
                 yield return StartCoroutine(ResolveChainRoutine());
                 _isProcessing = false;
@@ -459,10 +451,7 @@ namespace Match3.Board
                 foreach (var (pos, type, _) in spawns)
                     _grid[pos.x, pos.y]?.SetSpecialType(type, GetSpecialIcon(type));
 
-                ApplyGravity();
-                yield return null;
-                FillEmpty();
-                yield return null;
+                yield return StartCoroutine(SettleBoardRoutine());
             }
 
             _comboTracker.Reset();
@@ -594,6 +583,17 @@ namespace Match3.Board
             _grid[col, row] = gem;
         }
 
+        private Gem SpawnGemAt(int col, int row, Vector3 position)
+        {
+            var color = _spawner.PickColor();
+            var data  = _spawner.GetData(color);
+            var gem   = _gemPool.Get();
+            gem.Initialize(data);
+            gem.transform.position = position;
+            _grid[col, row] = gem;
+            return gem;
+        }
+
         private void RemoveGems(HashSet<Vector2Int> positions)
         {
             foreach (var pos in positions)
@@ -636,6 +636,90 @@ namespace Match3.Board
                     _grid[col, writeRow].transform.position = GridToWorld(col, writeRow);
                     writeRow++;
                 }
+            }
+        }
+
+        private IEnumerator SettleBoardRoutine()
+        {
+            yield return StartCoroutine(ApplyGravityAnimated());
+            yield return StartCoroutine(FillEmptyAnimated());
+        }
+
+        private IEnumerator ApplyGravityAnimated()
+        {
+            var moves = new List<GemMove>();
+
+            for (int col = 0; col < COLS; col++)
+            {
+                int writeRow = 0;
+                for (int row = 0; row < ROWS; row++)
+                {
+                    var gem = _grid[col, row];
+                    if (gem == null) continue;
+
+                    _grid[col, writeRow] = gem;
+                    if (writeRow != row)
+                    {
+                        _grid[col, row] = null;
+                        moves.Add(new GemMove(gem, gem.transform.position, GridToWorld(col, writeRow)));
+                    }
+                    writeRow++;
+                }
+            }
+
+            yield return StartCoroutine(AnimateGemMoves(moves, _gravityMoveDuration));
+        }
+
+        private IEnumerator FillEmptyAnimated()
+        {
+            var moves = new List<GemMove>();
+
+            for (int col = 0; col < COLS; col++)
+            {
+                int spawnIndex = 0;
+                for (int row = 0; row < ROWS; row++)
+                {
+                    if (_grid[col, row] != null) continue;
+
+                    var end   = GridToWorld(col, row);
+                    var start = GridToWorld(col, ROWS + spawnIndex);
+                    var gem   = SpawnGemAt(col, row, start);
+                    moves.Add(new GemMove(gem, start, end));
+                    spawnIndex++;
+                }
+            }
+
+            yield return StartCoroutine(AnimateGemMoves(moves, _gravityMoveDuration));
+        }
+
+        private IEnumerator AnimateGemMoves(List<GemMove> moves, float baseDuration)
+        {
+            if (moves.Count == 0) yield break;
+
+            float duration = Mathf.Max(0.01f, baseDuration);
+            float elapsed  = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float e = EaseOut(t);
+
+                for (int i = 0; i < moves.Count; i++)
+                {
+                    var move = moves[i];
+                    if (move.Gem != null)
+                        move.Gem.transform.position = Vector3.Lerp(move.Start, move.End, e);
+                }
+
+                yield return null;
+            }
+
+            for (int i = 0; i < moves.Count; i++)
+            {
+                var move = moves[i];
+                if (move.Gem != null)
+                    move.Gem.transform.position = move.End;
             }
         }
 
@@ -798,8 +882,14 @@ namespace Match3.Board
                 }
             }
             if (!anyExpired) return;
-            ApplyGravity();
-            FillEmpty();
+            StartCoroutine(DecaySettleRoutine());
+        }
+
+        private IEnumerator DecaySettleRoutine()
+        {
+            _isProcessing = true;
+            yield return StartCoroutine(SettleBoardRoutine());
+            _isProcessing = false;
         }
 
         // ── Events ────────────────────────────────────────────────────────
@@ -857,6 +947,20 @@ namespace Match3.Board
             foreach (var d in _gemSpecialData)
                 if (d.Type == type) return d.Icon;
             return null;
+        }
+
+        private readonly struct GemMove
+        {
+            public readonly Gem     Gem;
+            public readonly Vector3 Start;
+            public readonly Vector3 End;
+
+            public GemMove(Gem gem, Vector3 start, Vector3 end)
+            {
+                Gem   = gem;
+                Start = start;
+                End   = end;
+            }
         }
     }
 }

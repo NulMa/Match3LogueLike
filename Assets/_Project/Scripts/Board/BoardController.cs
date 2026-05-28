@@ -19,6 +19,7 @@ namespace Match3.Board
         [SerializeField] private float            _hintDelay = 3f;
         [SerializeField] private float            _swapMoveDuration = 0.12f;
         [SerializeField] private float            _gravityMoveDuration = 0.16f;
+        [SerializeField] private float            _specialFlashDuration = 0.18f;
 
         [Header("타일")]
         [SerializeField] private int _cursedTileDamage  = 3;
@@ -249,6 +250,8 @@ namespace Match3.Board
                 _comboTracker.Reset();
                 _comboTracker.OnMatchResolved();
                 var comboPos = GetComboPositions(gemA.GemType, gemB.GemType, a, b, gemA.Color, gemB.Color);
+                PlaySpecialActivationEffect(a, gemA.GemType);
+                PlaySpecialActivationEffect(b, gemB.GemType);
                 ApplyTileEffects(comboPos);
                 CrackAdjacentIce(comboPos);
                 EmitMatchEvents(comboPos);
@@ -279,6 +282,7 @@ namespace Match3.Board
                     // 스왑 후 Rainbow는 반대 위치에 있음
                     var rainbowNewPos = rainbowAt == a ? b : a;
                     toRemove.Add(rainbowNewPos);
+                    PlaySpecialActivationEffect(rainbowNewPos, GemType.Rainbow);
 
                     ApplyTileEffects(toRemove);
                     CrackAdjacentIce(toRemove);
@@ -313,12 +317,14 @@ namespace Match3.Board
                     toActivate.Add(b);
                     foreach (var ep in ActivateSpecial(b, gemA.GemType, gemA.Color))
                         toActivate.Add(ep);
+                    PlaySpecialActivationEffect(b, gemA.GemType);
                 }
                 if (bActivatable)
                 {
                     toActivate.Add(a);
                     foreach (var ep in ActivateSpecial(a, gemB.GemType, gemB.Color))
                         toActivate.Add(ep);
+                    PlaySpecialActivationEffect(a, gemB.GemType);
                 }
 
                 ApplyTileEffects(toActivate);
@@ -410,6 +416,7 @@ namespace Match3.Board
 
                 foreach (var (pos, type, color) in activated)
                 {
+                    PlaySpecialActivationEffect(pos, type);
                     foreach (var ep in ActivateSpecial(pos, type, color))
                     {
                         // 무지개는 폭발 범위에 있어도 제거하지 않음
@@ -730,6 +737,50 @@ namespace Match3.Board
             _grid[b.x, b.y].transform.position  = GridToWorld(b.x, b.y);
         }
 
+        private void PlaySpecialActivationEffect(Vector2Int pos, GemType type)
+        {
+            switch (type)
+            {
+                case GemType.CrossH:
+                    SpawnBoardFlash(
+                        new Vector3(transform.position.x, GridToWorld(0, pos.y).y, transform.position.z),
+                        new Vector3(COLS * _cellSize, _cellSize * 0.42f, 1f),
+                        new Color(1f, 0.95f, 0.45f, 0.48f));
+                    break;
+
+                case GemType.CrossV:
+                    SpawnBoardFlash(
+                        new Vector3(GridToWorld(pos.x, 0).x, transform.position.y, transform.position.z),
+                        new Vector3(_cellSize * 0.42f, ROWS * _cellSize, 1f),
+                        new Color(1f, 0.95f, 0.45f, 0.48f));
+                    break;
+
+                case GemType.Rainbow:
+                    SpawnBoardFlash(
+                        transform.position,
+                        new Vector3(COLS * _cellSize, ROWS * _cellSize, 1f),
+                        new Color(0.85f, 0.9f, 1f, 0.32f),
+                        1.12f);
+                    break;
+            }
+        }
+
+        private void SpawnBoardFlash(Vector3 position, Vector3 scale, Color color, float expand = 1.04f)
+        {
+            var go = new GameObject("SpecialGemFlash");
+            go.transform.SetParent(transform, false);
+            go.transform.position   = position;
+            go.transform.localScale = scale;
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite       = FlashSprite;
+            sr.color        = color;
+            sr.sortingOrder = 30;
+
+            var flash = go.AddComponent<BoardFlashEffect>();
+            flash.Initialize(color, _specialFlashDuration, expand);
+        }
+
         private IEnumerator SwapGemsAnimated(Vector2Int a, Vector2Int b)
         {
             var gemA = _grid[a.x, a.y];
@@ -949,6 +1000,23 @@ namespace Match3.Board
             return null;
         }
 
+        private static Sprite _flashSprite;
+
+        private static Sprite FlashSprite
+        {
+            get
+            {
+                if (_flashSprite != null) return _flashSprite;
+                var tex    = new Texture2D(16, 16) { filterMode = FilterMode.Point };
+                var pixels = new Color[16 * 16];
+                System.Array.Fill(pixels, Color.white);
+                tex.SetPixels(pixels);
+                tex.Apply();
+                _flashSprite = Sprite.Create(tex, new Rect(0, 0, 16, 16), Vector2.one * 0.5f, 16f);
+                return _flashSprite;
+            }
+        }
+
         private readonly struct GemMove
         {
             public readonly Gem     Gem;
@@ -960,6 +1028,42 @@ namespace Match3.Board
                 Gem   = gem;
                 Start = start;
                 End   = end;
+            }
+        }
+
+        private sealed class BoardFlashEffect : MonoBehaviour
+        {
+            private SpriteRenderer _renderer;
+            private Color          _startColor;
+            private Vector3        _startScale;
+            private float          _duration;
+            private float          _expand;
+            private float          _elapsed;
+
+            public void Initialize(Color startColor, float duration, float expand)
+            {
+                _renderer   = GetComponent<SpriteRenderer>();
+                _startColor = startColor;
+                _startScale = transform.localScale;
+                _duration   = Mathf.Max(0.01f, duration);
+                _expand     = Mathf.Max(1f, expand);
+            }
+
+            private void Update()
+            {
+                _elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(_elapsed / _duration);
+                transform.localScale = Vector3.Lerp(_startScale, _startScale * _expand, t);
+
+                if (_renderer != null)
+                {
+                    var c = _startColor;
+                    c.a *= 1f - t;
+                    _renderer.color = c;
+                }
+
+                if (t >= 1f)
+                    Destroy(gameObject);
             }
         }
     }

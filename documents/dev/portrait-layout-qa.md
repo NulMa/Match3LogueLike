@@ -17,10 +17,18 @@
 - Fix applied: badge background and badge text are now separate child objects, and iconless skill cards render category-colored fallback labels from the skill name.
 - Verification: `dotnet build Match3.UI.csproj --no-restore`, Unity script validation, Play mode 1080x1920 game-view capture, and Unity console error check.
 
+## 2026-05-29 Reward Overlay Hardening
+
+- Target checked: generated reward overlays used after combat victory.
+- Runtime risk found: `RelicRewardUI` created `RelicRewardCanvas` with `DontDestroyOnLoad`, so a dynamically generated reward overlay could survive after scene transition if the scene owner was destroyed first.
+- Runtime risk found: `ModifierRewardUI` assumed `SkillsReadyEvent` had populated `_skills` before a victory reward event, which could stall reward flow in direct scene tests or unusual event ordering.
+- Fix applied: `RelicRewardCanvas` is now parented under the scene-owned `RelicRewardUI`, reward label graphics no longer raycast over buttons, modifier rewards skip cleanly when no upgrade/unlock choices exist, and upgrade labels now use the existing localization key.
+- Verification: `dotnet build Match3.UI.csproj --no-restore`, Unity script validation for `RelicRewardUI` and `ModifierRewardUI`, Unity script refresh, and Unity console error check.
+
 ## Remaining Before Checklist Closure
 
 - Repeat `MapScreen` at 1080x1920, 720x1600, and a narrow 9:19.5 Android profile.
 - Verify `BattleScreen` through the real map-to-combat transition, not only direct scene play.
-- Verify reward UI and game-over UI in portrait. `GameOverUI` was hardened so its generated canvas is scene-scoped and the restart button has a fallback path when direct BattleScreen play has no `GameFlowController`.
+- Capture reward UI and game-over UI in portrait through the real flow. `GameOverUI` and `RelicRewardUI` generated canvases are now scene-scoped, but reward/game-over visual capture is still required before closing the checklist item.
 - Confirm safe-area behavior on a notched Android device or emulator profile.
 - Only mark `portrait layout QA` complete after map, battle, reward, and game-over flows pass without overlap, clipped labels, or console errors.

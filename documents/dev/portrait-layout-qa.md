@@ -24,6 +24,7 @@
 - Runtime risk found: `ModifierRewardUI` assumed `SkillsReadyEvent` had populated `_skills` before a victory reward event, which could stall reward flow in direct scene tests or unusual event ordering.
 - Fix applied: `RelicRewardCanvas` is now parented under the scene-owned `RelicRewardUI`, reward label graphics no longer raycast over buttons, modifier rewards skip cleanly when no upgrade/unlock choices exist, and upgrade labels now use the existing localization key.
 - Verification: `dotnet build Match3.UI.csproj --no-restore`, Unity script validation for `RelicRewardUI` and `ModifierRewardUI`, Unity script refresh, and Unity console error check.
+- Regression coverage added: `RewardOverlayTests` PlayMode tests cover scene-owned relic reward canvases, empty modifier reward choices completing the flow, and localized upgrade labels. Verified with `dotnet build Match3.Tests.PlayMode.csproj --no-restore` and PlayMode test run `Match3.Tests.RewardOverlayTests` passing 3/3.
 
 ## Remaining Before Checklist Closure
 

@@ -58,12 +58,19 @@ namespace Match3.UI
         private void ShowSkillChoice()
         {
             ClearChildren(_skillRoot);
+            bool hasChoices = false;
 
             // Existing skills → upgrade
-            foreach (var skill in _skills)
+            if (_skills != null)
             {
-                var captured = skill;
-                CreateButton(_skillRoot, $"[Upgrade] {skill.Base.SkillName}", () => OnSkillPicked(captured));
+                foreach (var skill in _skills)
+                {
+                    if (skill?.Base == null) continue;
+
+                    var captured = skill;
+                    hasChoices = true;
+                    CreateButton(_skillRoot, L.Get("modifier_reward.upgrade_skill", skill.Base.SkillName), () => OnSkillPicked(captured));
+                }
             }
 
             // Unlockable skills not yet in deck → unlock
@@ -74,13 +81,24 @@ namespace Match3.UI
                     if (data == null || RunState.IsUnlocked(data)) continue;
                     // also skip if already a starting skill
                     bool alreadyOwned = false;
-                    foreach (var s in _skills)
-                        if (s.Base == data) { alreadyOwned = true; break; }
+                    if (_skills != null)
+                    {
+                        foreach (var s in _skills)
+                            if (s?.Base == data) { alreadyOwned = true; break; }
+                    }
                     if (alreadyOwned) continue;
 
                     var captured = data;
+                    hasChoices = true;
                     CreateButton(_skillRoot, L.Get("modifier_reward.unlock_skill", data.SkillName), () => OnSkillUnlockPicked(captured));
                 }
+            }
+
+            if (!hasChoices)
+            {
+                EventBus.Emit(new ModifierSelectedEvent());
+                Hide();
+                return;
             }
 
             _cardRoot.gameObject.SetActive(false);
@@ -179,6 +197,7 @@ namespace Match3.UI
             txt.color              = Color.white;
             txt.textWrappingMode = TextWrappingModes.Normal;
             txt.overflowMode     = TextOverflowModes.Ellipsis;
+            txt.raycastTarget     = false;
         }
 
         private static void ClearChildren(Transform t)

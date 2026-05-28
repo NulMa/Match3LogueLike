@@ -38,7 +38,7 @@ namespace Match3.UI
         private void BuildCanvas()
         {
             var go = new GameObject("RelicRewardCanvas");
-            DontDestroyOnLoad(go);
+            go.transform.SetParent(transform, false);
 
             _canvas = go.AddComponent<Canvas>();
             _canvas.renderMode   = RenderMode.ScreenSpaceOverlay;
@@ -95,6 +95,7 @@ namespace Match3.UI
             string rarityStr = L.Get("rarity." + relic.Rarity.ToString().ToLower());
 
             var accent = MakeImg("RarityAccent", go.transform, RarityColor(relic));
+            accent.GetComponent<Image>().raycastTarget = false;
             var accentRt = accent.GetComponent<RectTransform>();
             accentRt.anchorMin = new Vector2(0f, 0f);
             accentRt.anchorMax = new Vector2(0.025f, 1f);
@@ -141,6 +142,7 @@ namespace Match3.UI
             tmp.fontSize  = 28;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
+            tmp.raycastTarget = false;
 
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = go.GetComponent<Image>();
@@ -187,6 +189,7 @@ namespace Match3.UI
             tmp.fontSize  = fontSize;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
+            tmp.raycastTarget = false;
         }
 
         private TextMeshProUGUI MakeText(Transform parent, string name, string text, int fontSize, Vector2 anchorMin,
@@ -206,6 +209,7 @@ namespace Match3.UI
             tmp.color              = color;
             tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode     = TextOverflowModes.Ellipsis;
+            tmp.raycastTarget     = false;
             return tmp;
         }
 

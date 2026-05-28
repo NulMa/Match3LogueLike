@@ -149,7 +149,7 @@ namespace Match3.UI
             newRunLabelRT.offsetMin = Vector2.zero;
             newRunLabelRT.offsetMax = Vector2.zero;
             var newRunTmp = newRunLabel.AddComponent<TextMeshProUGUI>();
-            newRunTmp.text      = "새 런";
+            newRunTmp.text      = "NEW";
             newRunTmp.fontSize  = 28;
             newRunTmp.alignment = TextAlignmentOptions.Center;
             newRunTmp.color     = Color.white;
@@ -169,7 +169,8 @@ namespace Match3.UI
             var viewportGO = MakeRT("Viewport", scrollGO.transform);
             FillParent(viewportGO);
             SetImg(viewportGO, Color.clear);
-            viewportGO.AddComponent<Mask>().showMaskGraphic = false;
+            viewportGO.GetComponent<Image>().material = null;
+            viewportGO.AddComponent<RectMask2D>();
             _scrollRect.viewport = viewportGO.GetComponent<RectTransform>();
 
             var contentGO = MakeRT("MapContent", viewportGO.transform);
@@ -342,7 +343,9 @@ namespace Match3.UI
         {
             var img    = go.GetComponent<Image>() ?? go.AddComponent<Image>();
             img.sprite   = WhiteSprite;
-            img.material = _uiMaterial;
+            img.material = _uiMaterial != null && _uiMaterial.HasProperty("_Stencil")
+                ? _uiMaterial
+                : null;
             img.color    = color;
         }
 

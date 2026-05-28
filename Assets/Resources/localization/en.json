@@ -134,5 +134,10 @@
   "status.color_seal.body": "A gem color is sealed on the board.",
   "status.color_flood.title": "Color Flood",
   "status.color_flood.body": "Board is flooded with a single color.",
-  "status.unknown.title": "Status Effect"
+  "status.skill_cost_up.title": "Skill Cost Up",
+  "status.skill_cost_up.body": "Skill costs +{0} for {1} turns",
+  "player.debuff.cost_up.title": "Skill Cost Up",
+  "player.debuff.cost_up.body": "Skill costs +{0} for {1} turns",
+  "status.unknown.title": "Status Effect",
+  "status.unknown.body": "A temporary combat effect is active."
 }

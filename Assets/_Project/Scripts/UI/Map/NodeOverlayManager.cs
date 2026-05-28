@@ -53,13 +53,14 @@ namespace Match3.UI
             scaler.matchWidthOrHeight  = 0.5f;
 
             go.AddComponent<GraphicRaycaster>();
+            var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", go.transform);
 
             // 반투명 딤
             var dim = MakePanel("Dim", go.transform, new Color(0f, 0f, 0f, 0.6f));
             FillParent(dim);
 
             // 콘텐츠 카드
-            var card = MakePanel("Content", go.transform, new Color(0.12f, 0.12f, 0.18f, 1f));
+            var card = MakePanel("Content", safeRoot, new Color(0.12f, 0.12f, 0.18f, 1f));
             var rt   = card.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.05f, 0.2f);
             rt.anchorMax = new Vector2(0.95f, 0.82f);

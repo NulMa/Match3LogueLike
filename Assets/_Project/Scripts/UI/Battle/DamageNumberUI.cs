@@ -684,9 +684,10 @@ namespace Match3.UI
 
             _canvasGroup = canvasGO.AddComponent<CanvasGroup>();
             _canvasGroup.blocksRaycasts = false;
+            var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", canvasGO.transform);
 
             var panel = new GameObject("Panel");
-            panel.transform.SetParent(canvasGO.transform, false);
+            panel.transform.SetParent(safeRoot, false);
             var panelRt = panel.AddComponent<RectTransform>();
             panelRt.anchorMin = new Vector2(0.07f, 0.73f);
             panelRt.anchorMax = new Vector2(0.93f, 0.9f);

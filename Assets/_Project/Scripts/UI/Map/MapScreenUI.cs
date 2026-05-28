@@ -77,6 +77,7 @@ namespace Match3.UI
             scaler.matchWidthOrHeight  = 0.5f;
 
             canvasGO.AddComponent<GraphicRaycaster>();
+            var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", canvasGO.transform);
 
             // EventSystem이 없으면 버튼 클릭이 동작하지 않음 (한 번만 생성)
             if (!_eventSystemCreated)
@@ -89,7 +90,7 @@ namespace Match3.UI
             }
 
             // ── HP 표시 (상단 고정) ───────────────────────────────────────
-            var hpBarGO = MakeRT("HpBar", canvasGO.transform);
+            var hpBarGO = MakeRT("HpBar", safeRoot);
             var hpBarRT = hpBarGO.GetComponent<RectTransform>();
             hpBarRT.anchorMin        = new Vector2(0f, 0.93f);
             hpBarRT.anchorMax        = new Vector2(1f, 1f);
@@ -155,7 +156,7 @@ namespace Match3.UI
             newRunTmp.color     = Color.white;
 
             // ── 맵 스크롤 영역 (HP 바 아래) ──────────────────────────────
-            var scrollGO = MakeRT("MapScroll", canvasGO.transform);
+            var scrollGO = MakeRT("MapScroll", safeRoot);
             var scrollRT = scrollGO.GetComponent<RectTransform>();
             scrollRT.anchorMin = new Vector2(0f, 0f);
             scrollRT.anchorMax = new Vector2(1f, 0.93f);

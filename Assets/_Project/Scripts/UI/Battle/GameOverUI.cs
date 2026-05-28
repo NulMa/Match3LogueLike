@@ -46,12 +46,13 @@ namespace Match3.UI
             scaler.matchWidthOrHeight  = 0.5f;
 
             go.AddComponent<GraphicRaycaster>();
+            var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", go.transform);
 
             // 배경 딤
             MakeImage("Dim", go.transform, new Color(0f, 0f, 0f, 0.85f), Vector2.zero, Vector2.one);
 
             // 카드
-            var card = MakeImage("Card", go.transform,
+            var card = MakeImage("Card", safeRoot,
                 new Color(0.1f, 0.08f, 0.12f, 1f),
                 new Vector2(0.1f, 0.3f), new Vector2(0.9f, 0.75f));
 

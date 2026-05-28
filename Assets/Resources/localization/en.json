@@ -101,6 +101,7 @@
   "node.shop.gold": "Gold: {0}G",
   "node.shop.potion": "HP Potion (+{0}%)",
   "node.shop.coming_soon": "(Coming soon)",
+  "map.new_run": "NEW",
 
   "skill.attack_bonus": "Attack +{0} this turn",
   "skill.dmg_multi": "DMG: {0} x{1} hits",

@@ -149,7 +149,7 @@ namespace Match3.UI
             newRunLabelRT.offsetMin = Vector2.zero;
             newRunLabelRT.offsetMax = Vector2.zero;
             var newRunTmp = newRunLabel.AddComponent<TextMeshProUGUI>();
-            newRunTmp.text      = "NEW";
+            newRunTmp.text      = LocalizationManager.Get("map.new_run");
             newRunTmp.fontSize  = 28;
             newRunTmp.alignment = TextAlignmentOptions.Center;
             newRunTmp.color     = Color.white;

@@ -13,7 +13,8 @@
 - Target checked: `BattleScreen` in Play mode at 1080x1920 portrait.
 - Visual issue found: first combat tutorial text initially showed localization keys until resources were force-refreshed in Unity.
 - Runtime issue found: enemy intent badges tried to add `Image` and `TextMeshProUGUI` to the same GameObject, causing a warning and `NullReferenceException`.
-- Fix applied: badge background and badge text are now separate child objects.
+- Visual issue found: starting skill cards displayed as plain gray blocks when `SkillData.Icon` was not assigned.
+- Fix applied: badge background and badge text are now separate child objects, and iconless skill cards render category-colored fallback labels from the skill name.
 - Verification: `dotnet build Match3.UI.csproj --no-restore`, Unity script validation, Play mode 1080x1920 game-view capture, and Unity console error check.
 
 ## Remaining Before Checklist Closure

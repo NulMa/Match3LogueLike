@@ -48,7 +48,7 @@
 ### Audio/Haptics
 - [x] 매치, 캐스케이드, 특수 보석, 스킬, 피격, 보상 선택 SFX
 - [x] Android 진동 피드백 옵션
-- [ ] Act/전투/맵 BGM
+- [x] Act/전투/맵 BGM
 
 ### Production
 - [ ] Android 실기기 60fps 검수

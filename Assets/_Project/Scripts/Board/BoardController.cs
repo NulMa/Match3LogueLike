@@ -17,6 +17,7 @@ namespace Match3.Board
         [SerializeField] private GameObject       _gemPrefab;
         [SerializeField] private float            _cellSize  = 1f;
         [SerializeField] private float            _hintDelay = 3f;
+        [SerializeField] private float            _swapMoveDuration = 0.12f;
 
         [Header("타일")]
         [SerializeField] private int _cursedTileDamage  = 3;
@@ -242,8 +243,7 @@ namespace Match3.Board
             if (aSpecial && bSpecial)
             {
                 EventBus.Emit(new SwapExecutedEvent());
-                SwapGems(a, b);
-                yield return null;
+                yield return StartCoroutine(SwapGemsAnimated(a, b));
 
                 _comboTracker.Reset();
                 _comboTracker.OnMatchResolved();
@@ -272,8 +272,7 @@ namespace Match3.Board
                 if (normal != null)
                 {
                     EventBus.Emit(new SwapExecutedEvent());
-                    SwapGems(a, b);
-                    yield return null;
+                    yield return StartCoroutine(SwapGemsAnimated(a, b));
 
                     _comboTracker.Reset();
                     _comboTracker.OnMatchResolved();
@@ -307,8 +306,7 @@ namespace Match3.Board
             if (aActivatable || bActivatable)
             {
                 EventBus.Emit(new SwapExecutedEvent());
-                SwapGems(a, b);
-                yield return null;
+                yield return StartCoroutine(SwapGemsAnimated(a, b));
 
                 _comboTracker.Reset();
                 _comboTracker.OnMatchResolved();
@@ -344,12 +342,11 @@ namespace Match3.Board
             }
 
             // ── 일반 스왑 ─────────────────────────────────────────────────
-            SwapGems(a, b);
-            yield return null;
+            yield return StartCoroutine(SwapGemsAnimated(a, b));
 
             if (_matchFinder.FindAllMatches(_grid, COLS, ROWS).Count == 0)
             {
-                SwapGems(a, b); // 매치 없음 → 되돌리기 (스왑 횟수 소비 없음)
+                yield return StartCoroutine(SwapGemsAnimated(a, b)); // 매치 없음 → 되돌리기 (스왑 횟수 소비 없음)
             }
             else
             {
@@ -649,6 +646,36 @@ namespace Match3.Board
             _grid[b.x, b.y].transform.position  = GridToWorld(b.x, b.y);
         }
 
+        private IEnumerator SwapGemsAnimated(Vector2Int a, Vector2Int b)
+        {
+            var gemA = _grid[a.x, a.y];
+            var gemB = _grid[b.x, b.y];
+            if (gemA == null || gemB == null)
+                yield break;
+
+            (_grid[a.x, a.y], _grid[b.x, b.y]) = (gemB, gemA);
+
+            var startA = gemA.transform.position;
+            var startB = gemB.transform.position;
+            var endA   = GridToWorld(b.x, b.y);
+            var endB   = GridToWorld(a.x, a.y);
+            float duration = Mathf.Max(0.01f, _swapMoveDuration);
+            float elapsed  = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float e = EaseOut(t);
+                gemA.transform.position = Vector3.Lerp(startA, endA, e);
+                gemB.transform.position = Vector3.Lerp(startB, endB, e);
+                yield return null;
+            }
+
+            gemA.transform.position = endA;
+            gemB.transform.position = endB;
+        }
+
         // ── Deadlock ──────────────────────────────────────────────────────
 
 
@@ -807,6 +834,8 @@ namespace Match3.Board
             float offsetY = (ROWS - 1) * _cellSize * 0.5f;
             return transform.position + new Vector3(col * _cellSize - offsetX, row * _cellSize - offsetY, 0f);
         }
+
+        private static float EaseOut(float t) => 1f - (1f - t) * (1f - t);
 
         private bool WorldToGrid(Vector3 world, out Vector2Int result)
         {

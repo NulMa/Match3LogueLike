@@ -20,6 +20,8 @@ namespace Match3.Board
         [SerializeField] private float            _swapMoveDuration = 0.12f;
         [SerializeField] private float            _gravityMoveDuration = 0.16f;
         [SerializeField] private float            _specialFlashDuration = 0.18f;
+        [SerializeField] private float            _cascadeFlashDuration = 0.16f;
+        [SerializeField] private float            _cascadeStepDelay = 0.04f;
 
         [Header("타일")]
         [SerializeField] private int _cursedTileDamage  = 3;
@@ -369,6 +371,8 @@ namespace Match3.Board
                 if (groups.Count == 0) break;
 
                 _comboTracker.OnMatchResolved();
+                int chainIndex = _comboTracker.ComboCount - 1;
+                PlayCascadeEffect(chainIndex);
 
                 // 1. 기본 매치 위치 수집 (Rock/Ice 면역 처리)
                 var toRemove   = new HashSet<Vector2Int>();
@@ -452,7 +456,9 @@ namespace Match3.Board
 
                 // 4. 제거 + 이벤트 (스폰 위치 포함 카운트)
                 EmitMatchEvents(matchedForEvent);
-                yield return StartCoroutine(RemoveGemsAnimated(toRemove, matchedForEvent.Count, _comboTracker.ComboCount - 1));
+                yield return StartCoroutine(RemoveGemsAnimated(toRemove, matchedForEvent.Count, chainIndex));
+                if (chainIndex > 0)
+                    yield return WaitForCascadeTempo(chainIndex);
 
                 // 5. 특수 젬 변환 (제거 후 살아남은 위치)
                 foreach (var (pos, type, _) in spawns)
@@ -760,12 +766,33 @@ namespace Match3.Board
                         transform.position,
                         new Vector3(COLS * _cellSize, ROWS * _cellSize, 1f),
                         new Color(0.85f, 0.9f, 1f, 0.32f),
-                        1.12f);
+                        1.12f,
+                        _specialFlashDuration);
                     break;
             }
         }
 
-        private void SpawnBoardFlash(Vector3 position, Vector3 scale, Color color, float expand = 1.04f)
+        private void PlayCascadeEffect(int chainIndex)
+        {
+            if (chainIndex <= 0) return;
+
+            float alpha  = Mathf.Clamp(0.16f + chainIndex * 0.07f, 0.16f, 0.42f);
+            float expand = Mathf.Clamp(1.02f + chainIndex * 0.02f, 1.02f, 1.10f);
+            SpawnBoardFlash(
+                transform.position,
+                new Vector3(COLS * _cellSize, ROWS * _cellSize, 1f),
+                new Color(1f, 0.72f, 0.22f, alpha),
+                expand,
+                _cascadeFlashDuration);
+        }
+
+        private YieldInstruction WaitForCascadeTempo(int chainIndex)
+        {
+            float delay = Mathf.Clamp(_cascadeStepDelay * chainIndex, 0f, 0.12f);
+            return delay > 0f ? new WaitForSeconds(delay) : null;
+        }
+
+        private void SpawnBoardFlash(Vector3 position, Vector3 scale, Color color, float expand = 1.04f, float duration = -1f)
         {
             var go = new GameObject("SpecialGemFlash");
             go.transform.SetParent(transform, false);
@@ -778,7 +805,7 @@ namespace Match3.Board
             sr.sortingOrder = 30;
 
             var flash = go.AddComponent<BoardFlashEffect>();
-            flash.Initialize(color, _specialFlashDuration, expand);
+            flash.Initialize(color, duration > 0f ? duration : _specialFlashDuration, expand);
         }
 
         private IEnumerator SwapGemsAnimated(Vector2Int a, Vector2Int b)

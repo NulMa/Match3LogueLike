@@ -18,10 +18,13 @@ namespace Match3.Board
         private Vector3        _originalScale;
         private Sprite         _overrideIcon;
         private bool           _isDestroying;
+        private bool           _highlightActive;
         private float          _shinePhase;
+        private float          _highlightPhase;
 
         private const float SHINE_PERIOD   = 2.8f;
         private const float SHINE_DURATION = 0.55f;
+        private const float HIGHLIGHT_PULSE_SPEED = 5.5f;
 
         public BoardTileType TileType    { get; private set; }
         public bool          HasTile     { get; private set; }
@@ -40,6 +43,7 @@ namespace Match3.Board
         private void Update()
         {
             UpdateShine();
+            UpdateHighlight();
         }
 
         private void CreateHighlight()
@@ -137,6 +141,8 @@ namespace Match3.Board
 
         public void SetHighlight(bool active)
         {
+            _highlightActive = active;
+            _highlightPhase  = 0f;
             if (_highlightRenderer != null)
                 _highlightRenderer.gameObject.SetActive(active);
         }
@@ -223,6 +229,16 @@ namespace Match3.Board
             _shineRenderer.color = new UnityEngine.Color(1f, 1f, 1f, alpha);
             if (!_shineRenderer.gameObject.activeSelf)
                 _shineRenderer.gameObject.SetActive(true);
+        }
+
+        private void UpdateHighlight()
+        {
+            if (!_highlightActive || _highlightRenderer == null) return;
+
+            _highlightPhase += Time.deltaTime * HIGHLIGHT_PULSE_SPEED;
+            float pulse = (Mathf.Sin(_highlightPhase) + 1f) * 0.5f;
+            _highlightRenderer.transform.localScale = Vector3.one * Mathf.Lerp(1.15f, 1.34f, pulse);
+            _highlightRenderer.color = new UnityEngine.Color(1f, 0.92f, 0.18f, Mathf.Lerp(0.35f, 0.78f, pulse));
         }
 
         private void SetShineVisible(bool visible)

@@ -118,6 +118,12 @@
   "gameover.restart": "Restart",
   "gameover.quit": "Main Menu",
 
+  "tutorial.first.title": "First Combat",
+  "tutorial.first.match": "Match 3 or more gems to gain color resources.",
+  "tutorial.first.skill": "Lit skill cards can spend those resources without using a swap.",
+  "tutorial.first.intent": "Watch the enemy intent, then end the turn when your plan is done.",
+  "tutorial.first.reward": "After victory, pick rewards that support your build.",
+
   "rarity.common": "Common",
   "rarity.rare": "Rare",
   "rarity.cursed": "Cursed",

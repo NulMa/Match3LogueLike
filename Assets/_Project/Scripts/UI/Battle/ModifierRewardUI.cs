@@ -137,28 +137,48 @@ namespace Match3.UI
 
         private void CreateButton(Transform parent, string label, System.Action onClick)
         {
-            var go  = new GameObject(label);
+            var go  = new GameObject("RewardChoiceButton");
             go.transform.SetParent(parent, false);
             var rt  = go.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(0, 100);
+            rt.sizeDelta = new Vector2(0, 128);
+
+            var layout = go.AddComponent<LayoutElement>();
+            layout.minHeight       = 112f;
+            layout.preferredHeight = 128f;
+            layout.flexibleWidth   = 1f;
+
             var img = go.AddComponent<Image>();
-            img.color = new Color(0.15f, 0.15f, 0.25f, 1f);
+            img.color = new Color(0.13f, 0.14f, 0.22f, 1f);
+
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor    = new Color(0.55f, 0.62f, 0.9f, 0.85f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = img;
+            var colors = btn.colors;
+            colors.normalColor      = new Color(0.13f, 0.14f, 0.22f, 1f);
+            colors.highlightedColor = new Color(0.2f, 0.24f, 0.36f, 1f);
+            colors.selectedColor    = colors.highlightedColor;
+            colors.pressedColor     = new Color(0.32f, 0.34f, 0.44f, 1f);
+            colors.colorMultiplier  = 1f;
+            btn.colors = colors;
             btn.onClick.AddListener(() => onClick());
 
             var txtGo = new GameObject("Label");
             txtGo.transform.SetParent(go.transform, false);
             var txtRt = txtGo.AddComponent<RectTransform>();
-            txtRt.anchorMin        = Vector2.zero;
-            txtRt.anchorMax        = Vector2.one;
-            txtRt.sizeDelta        = new Vector2(-20, 0);
+            txtRt.anchorMin        = new Vector2(0.06f, 0.12f);
+            txtRt.anchorMax        = new Vector2(0.94f, 0.88f);
+            txtRt.sizeDelta        = Vector2.zero;
             txtRt.anchoredPosition = Vector2.zero;
             var txt = txtGo.AddComponent<TextMeshProUGUI>();
-            txt.text      = label;
-            txt.alignment = TextAlignmentOptions.Center;
-            txt.fontSize  = 30;
-            txt.color     = Color.white;
+            txt.text               = label;
+            txt.alignment          = TextAlignmentOptions.Left;
+            txt.fontSize           = 26;
+            txt.color              = Color.white;
+            txt.textWrappingMode = TextWrappingModes.Normal;
+            txt.overflowMode     = TextOverflowModes.Ellipsis;
         }
 
         private static void ClearChildren(Transform t)

@@ -105,7 +105,7 @@ namespace Match3.UI
             if (evt.IsVictory)
             {
                 // 스킬강화(ModifierRewardUI) 완료 후 유물 보상 표시 → OnModifierSelected에서 처리
-                _pendingRelicChoices = PickRelics(1, RunManager.CurrentNode?.NodeSeed ?? 0);
+                _pendingRelicChoices = PickRelics(3, RunManager.CurrentNode?.NodeSeed ?? 0);
                 _pendingGoldEarned   = evt.GoldEarned;
                 _pendingPlayerHp     = evt.PlayerHpRemaining;
             }

@@ -74,76 +74,48 @@ namespace Match3.UI
             MakeLabel(L.Get("relic_reward.title"), 46, 0.92f);
             MakeLabel(L.Get("relic_reward.gold", evt.GoldEarned), 30, 0.84f);
 
-            var relic = evt.Choices != null && evt.Choices.Length > 0 ? evt.Choices[0] : null;
-
-            if (relic != null)
+            var choices = evt.Choices ?? System.Array.Empty<RelicData>();
+            for (int i = 0; i < choices.Length; i++)
             {
-                MakeRelicCard(relic, 0.58f);
-                MakeTakeBtn(relic, evt.GoldEarned);
+                if (choices[i] == null) continue;
+                MakeRelicCard(choices[i], 0.72f - i * 0.18f, evt.GoldEarned);
             }
 
-            MakeContinueBtn(L.Get("relic_reward.no_reward"), 0.18f, evt.GoldEarned, null);
+            MakeContinueBtn(L.Get("relic_reward.no_reward"), 0.16f, evt.GoldEarned, null);
         }
 
-        private void MakeRelicCard(RelicData relic, float centerY)
+        private void MakeRelicCard(RelicData relic, float centerY, int goldEarned)
         {
-            var go = MakeImg($"Relic_{relic.RelicName}", _contentRoot.transform,
-                             RARITY_COLORS[(int)relic.Rarity]);
+            var go = MakeImg($"Relic_{relic.RelicName}", _contentRoot.transform, new Color(0.14f, 0.15f, 0.22f, 1f));
             var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.05f, centerY - 0.18f);
-            rt.anchorMax = new Vector2(0.95f, centerY + 0.18f);
+            rt.anchorMin = new Vector2(0.06f, centerY - 0.075f);
+            rt.anchorMax = new Vector2(0.94f, centerY + 0.075f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
 
-            var nameGO = new GameObject("Name");
-            nameGO.transform.SetParent(go.transform, false);
-            nameGO.layer = 5;
-            var nRT = nameGO.AddComponent<RectTransform>();
-            nRT.anchorMin = new Vector2(0.05f, 0.55f);
-            nRT.anchorMax = new Vector2(0.95f, 0.95f);
-            nRT.offsetMin = nRT.offsetMax = Vector2.zero;
-            var nTMP = nameGO.AddComponent<TextMeshProUGUI>();
             string rarityStr = L.Get("rarity." + relic.Rarity.ToString().ToLower());
-            nTMP.text      = L.Get("relic_reward.rarity_label", rarityStr, relic.RelicName);
-            nTMP.fontSize  = 28;
-            nTMP.alignment = TextAlignmentOptions.Left;
-            nTMP.color     = Color.white;
 
-            var descGO = new GameObject("Desc");
-            descGO.transform.SetParent(go.transform, false);
-            descGO.layer = 5;
-            var dRT = descGO.AddComponent<RectTransform>();
-            dRT.anchorMin = new Vector2(0.05f, 0.05f);
-            dRT.anchorMax = new Vector2(0.95f, 0.5f);
-            dRT.offsetMin = dRT.offsetMax = Vector2.zero;
-            var dTMP = descGO.AddComponent<TextMeshProUGUI>();
-            dTMP.text               = relic.Description;
-            dTMP.fontSize           = 22;
-            dTMP.alignment          = TextAlignmentOptions.Left;
-            dTMP.color              = new Color(0.9f, 0.9f, 0.9f);
-            dTMP.enableWordWrapping = true;
-        }
+            var accent = MakeImg("RarityAccent", go.transform, RarityColor(relic));
+            var accentRt = accent.GetComponent<RectTransform>();
+            accentRt.anchorMin = new Vector2(0f, 0f);
+            accentRt.anchorMax = new Vector2(0.025f, 1f);
+            accentRt.offsetMin = accentRt.offsetMax = Vector2.zero;
 
-        private void MakeTakeBtn(RelicData relic, int goldEarned)
-        {
-            var go = MakeImg("TakeBtn", _contentRoot.transform, new Color(0.2f, 0.6f, 0.3f));
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.1f, 0.30f);
-            rt.anchorMax = new Vector2(0.9f, 0.42f);
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            MakeText(go.transform, "Name", L.Get("relic_reward.rarity_label", rarityStr, relic.RelicName),
+                     26, new Vector2(0.07f, 0.56f), new Vector2(0.94f, 0.9f), Color.white, TextAlignmentOptions.Left);
+            MakeText(go.transform, "Desc", relic.Description,
+                     20, new Vector2(0.07f, 0.12f), new Vector2(0.94f, 0.52f), new Color(0.88f, 0.9f, 0.94f),
+                     TextAlignmentOptions.Left);
 
-            var txtGO = new GameObject("Text");
-            txtGO.transform.SetParent(go.transform, false);
-            txtGO.layer = 5;
-            var tRT = txtGO.AddComponent<RectTransform>();
-            tRT.anchorMin = Vector2.zero; tRT.anchorMax = Vector2.one;
-            tRT.offsetMin = tRT.offsetMax = Vector2.zero;
-            var tmp = txtGO.AddComponent<TextMeshProUGUI>();
-            tmp.text      = L.Get("relic_reward.take");
-            tmp.fontSize  = 28;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color     = Color.white;
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = RarityColor(relic);
+            outline.effectDistance = new Vector2(2f, -2f);
 
-            go.AddComponent<Button>().onClick.AddListener(() =>
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = go.GetComponent<Image>();
+            ApplyButtonColors(btn, new Color(0.14f, 0.15f, 0.22f, 1f),
+                              new Color(0.2f, 0.23f, 0.34f, 1f),
+                              new Color(0.32f, 0.34f, 0.44f, 1f));
+            btn.onClick.AddListener(() =>
             {
                 EventBus.Emit(new RelicAcquiredEvent { Relic = relic, GoldEarned = goldEarned });
                 _canvas.gameObject.SetActive(false);
@@ -170,7 +142,10 @@ namespace Match3.UI
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
 
-            go.AddComponent<Button>().onClick.AddListener(() =>
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = go.GetComponent<Image>();
+            ApplyButtonColors(btn, new Color(0.2f, 0.4f, 0.7f), new Color(0.28f, 0.5f, 0.85f), new Color(0.15f, 0.3f, 0.55f));
+            btn.onClick.AddListener(() =>
             {
                 EventBus.Emit(new RelicAcquiredEvent { Relic = relic, GoldEarned = goldEarned });
                 _canvas.gameObject.SetActive(false);
@@ -212,6 +187,44 @@ namespace Match3.UI
             tmp.fontSize  = fontSize;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
+        }
+
+        private TextMeshProUGUI MakeText(Transform parent, string name, string text, int fontSize, Vector2 anchorMin,
+                                         Vector2 anchorMax, Color color, TextAlignmentOptions alignment)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.layer = 5;
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.text               = text;
+            tmp.fontSize           = fontSize;
+            tmp.alignment          = alignment;
+            tmp.color              = color;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.overflowMode     = TextOverflowModes.Ellipsis;
+            return tmp;
+        }
+
+        private static Color RarityColor(RelicData relic)
+        {
+            int index = Mathf.Clamp((int)relic.Rarity, 0, RARITY_COLORS.Length - 1);
+            return RARITY_COLORS[index];
+        }
+
+        private static void ApplyButtonColors(Button button, Color normal, Color highlighted, Color pressed)
+        {
+            var colors = button.colors;
+            colors.normalColor      = normal;
+            colors.highlightedColor = highlighted;
+            colors.selectedColor    = highlighted;
+            colors.pressedColor     = pressed;
+            colors.disabledColor    = new Color(normal.r, normal.g, normal.b, 0.45f);
+            colors.colorMultiplier  = 1f;
+            button.colors = colors;
         }
     }
 }

@@ -34,7 +34,7 @@ namespace Match3.UI
         private void BuildCanvas()
         {
             var go = new GameObject("GameOverCanvas");
-            DontDestroyOnLoad(go);
+            go.transform.SetParent(transform, false);
 
             _canvas = go.AddComponent<Canvas>();
             _canvas.renderMode   = RenderMode.ScreenSpaceOverlay;
@@ -83,7 +83,16 @@ namespace Match3.UI
         private void OnRestart()
         {
             _canvas.gameObject.SetActive(false);
-            GameFlowController.Instance.RestartRun();
+            if (GameFlowController.Instance != null)
+            {
+                GameFlowController.Instance.RestartRun();
+                return;
+            }
+
+            SaveManager.DeleteSave();
+            RelicManager.Clear();
+            RunState.Clear();
+            SceneLoader.Load(SceneLoader.MAP_SCREEN);
         }
 
         private void OnQuit()

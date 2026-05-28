@@ -251,7 +251,7 @@ namespace Match3.Board
                 ApplyTileEffects(comboPos);
                 CrackAdjacentIce(comboPos);
                 EmitMatchEvents(comboPos);
-                yield return StartCoroutine(RemoveGemsAnimated(comboPos));
+                yield return StartCoroutine(RemoveGemsAnimated(comboPos, comboPos.Count, _comboTracker.ComboCount - 1));
 
                 ApplyGravity();
                 yield return null;
@@ -286,7 +286,7 @@ namespace Match3.Board
                     ApplyTileEffects(toRemove);
                     CrackAdjacentIce(toRemove);
                     EmitMatchEvents(toRemove);
-                    yield return StartCoroutine(RemoveGemsAnimated(toRemove));
+                    yield return StartCoroutine(RemoveGemsAnimated(toRemove, toRemove.Count, _comboTracker.ComboCount - 1));
 
                     ApplyGravity();
                     yield return null;
@@ -331,7 +331,7 @@ namespace Match3.Board
                 ApplyTileEffects(toActivate);
                 CrackAdjacentIce(toActivate);
                 EmitMatchEvents(toActivate);
-                yield return StartCoroutine(RemoveGemsAnimated(toActivate));
+                yield return StartCoroutine(RemoveGemsAnimated(toActivate, toActivate.Count, _comboTracker.ComboCount - 1));
 
                 ApplyGravity();
                 yield return null;
@@ -456,7 +456,7 @@ namespace Match3.Board
 
                 // 4. 제거 + 이벤트 (스폰 위치 포함 카운트)
                 EmitMatchEvents(matchedForEvent);
-                yield return StartCoroutine(RemoveGemsAnimated(toRemove));
+                yield return StartCoroutine(RemoveGemsAnimated(toRemove, matchedForEvent.Count, _comboTracker.ComboCount - 1));
 
                 // 5. 특수 젬 변환 (제거 후 살아남은 위치)
                 foreach (var (pos, type, _) in spawns)
@@ -607,7 +607,7 @@ namespace Match3.Board
             }
         }
 
-        private IEnumerator RemoveGemsAnimated(HashSet<Vector2Int> positions)
+        private IEnumerator RemoveGemsAnimated(HashSet<Vector2Int> positions, int matchSize, int chainIndex)
         {
             int remaining = 0;
             foreach (var pos in positions)
@@ -620,7 +620,7 @@ namespace Match3.Board
                 {
                     _gemPool.Release(gem);
                     remaining--;
-                });
+                }, matchSize, Mathf.Max(0, chainIndex));
             }
             while (remaining > 0)
                 yield return null;

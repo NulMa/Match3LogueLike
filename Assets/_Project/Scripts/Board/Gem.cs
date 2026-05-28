@@ -13,9 +13,15 @@ namespace Match3.Board
 
         private SpriteRenderer _spriteRenderer;
         private SpriteRenderer _highlightRenderer;
+        private SpriteRenderer _shineRenderer;
         private SpriteRenderer _tileRenderer;
         private Vector3        _originalScale;
         private Sprite         _overrideIcon;
+        private bool           _isDestroying;
+        private float          _shinePhase;
+
+        private const float SHINE_PERIOD   = 2.8f;
+        private const float SHINE_DURATION = 0.55f;
 
         public BoardTileType TileType    { get; private set; }
         public bool          HasTile     { get; private set; }
@@ -26,7 +32,14 @@ namespace Match3.Board
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _originalScale  = transform.localScale;
             CreateHighlight();
+            CreateShine();
             CreateTileOverlay();
+            _shinePhase = Random.Range(0f, SHINE_PERIOD);
+        }
+
+        private void Update()
+        {
+            UpdateShine();
         }
 
         private void CreateHighlight()
@@ -40,6 +53,21 @@ namespace Match3.Board
             _highlightRenderer.sprite       = FallbackSprite;
             _highlightRenderer.color        = new UnityEngine.Color(1f, 0.9f, 0f, 0.7f);
             _highlightRenderer.sortingOrder = _spriteRenderer.sortingOrder - 1;
+            go.SetActive(false);
+        }
+
+        private void CreateShine()
+        {
+            var go = new GameObject("Shine");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition    = Vector3.zero;
+            go.transform.localRotation    = Quaternion.Euler(0f, 0f, -32f);
+            go.transform.localScale       = new Vector3(0.16f, 1.15f, 1f);
+
+            _shineRenderer              = go.AddComponent<SpriteRenderer>();
+            _shineRenderer.sprite       = FallbackSprite;
+            _shineRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0f);
+            _shineRenderer.sortingOrder = _spriteRenderer.sortingOrder + 2;
             go.SetActive(false);
         }
 
@@ -115,21 +143,34 @@ namespace Match3.Board
 
         // ── Destroy animation ────────────────────────────────────────────
 
-        public void PlayDestroyAnimation(System.Action onComplete)
+        public void PlayDestroyAnimation(System.Action onComplete, int matchSize = 3, int chainIndex = 0)
         {
-            StartCoroutine(DestroyRoutine(onComplete));
+            if (_isDestroying)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+            StartCoroutine(DestroyRoutine(onComplete, matchSize, chainIndex));
         }
 
-        private IEnumerator DestroyRoutine(System.Action onComplete)
+        private IEnumerator DestroyRoutine(System.Action onComplete, int matchSize, int chainIndex)
         {
-            const float DURATION = 0.12f;
+            _isDestroying = true;
+            SetShineVisible(false);
+            SpawnMatchBurst(matchSize, chainIndex);
+
+            const float DURATION = 0.14f;
             float elapsed = 0f;
             var start = transform.localScale;
+            var peak  = start * (GemType == GemType.Normal ? 1.15f : 1.28f);
 
             while (elapsed < DURATION)
             {
                 elapsed += Time.deltaTime;
-                transform.localScale = Vector3.Lerp(start, Vector3.zero, elapsed / DURATION);
+                float t = Mathf.Clamp01(elapsed / DURATION);
+                transform.localScale = t < 0.35f
+                    ? Vector3.Lerp(start, peak, t / 0.35f)
+                    : Vector3.Lerp(peak, Vector3.zero, (t - 0.35f) / 0.65f);
                 yield return null;
             }
             onComplete?.Invoke();
@@ -139,7 +180,10 @@ namespace Match3.Board
 
         public void OnSpawn()
         {
+            _isDestroying        = false;
             transform.localScale = _originalScale;
+            _shinePhase          = Random.Range(0f, SHINE_PERIOD);
+            SetShineVisible(false);
         }
 
         public void OnDespawn()
@@ -148,11 +192,89 @@ namespace Match3.Board
             GemType       = GemType.Normal;
             _overrideIcon = null;
             SetHighlight(false);
+            SetShineVisible(false);
             ClearTile();
             transform.localScale = _originalScale;
         }
 
         // ── Visual ───────────────────────────────────────────────────────
+
+        private void UpdateShine()
+        {
+            if (_shineRenderer == null || _isDestroying || Data == null)
+            {
+                SetShineVisible(false);
+                return;
+            }
+
+            _shinePhase += Time.deltaTime;
+            if (_shinePhase >= SHINE_PERIOD)
+                _shinePhase -= SHINE_PERIOD;
+
+            if (_shinePhase > SHINE_DURATION)
+            {
+                SetShineVisible(false);
+                return;
+            }
+
+            float t     = _shinePhase / SHINE_DURATION;
+            float alpha = Mathf.Sin(t * Mathf.PI) * 0.38f;
+            _shineRenderer.transform.localPosition = new Vector3(Mathf.Lerp(-0.34f, 0.34f, t), 0f, 0f);
+            _shineRenderer.color = new UnityEngine.Color(1f, 1f, 1f, alpha);
+            if (!_shineRenderer.gameObject.activeSelf)
+                _shineRenderer.gameObject.SetActive(true);
+        }
+
+        private void SetShineVisible(bool visible)
+        {
+            if (_shineRenderer != null)
+                _shineRenderer.gameObject.SetActive(visible);
+        }
+
+        private void SpawnMatchBurst(int matchSize, int chainIndex)
+        {
+            int extra       = GemType == GemType.Normal ? 0 : 5;
+            int count       = Mathf.Clamp(5 + matchSize + chainIndex * 2 + extra, 7, 22);
+            float distance  = GemType == GemType.Normal ? 0.34f : 0.48f;
+            float duration  = GemType == GemType.Normal ? 0.24f : 0.32f;
+            float size      = GemType == GemType.Normal ? 0.08f : 0.11f;
+            var burstColor  = _spriteRenderer.color;
+            burstColor.a    = 0.92f;
+
+            SpawnFlash(burstColor, duration);
+
+            for (int i = 0; i < count; i++)
+            {
+                float angle = (Mathf.PI * 2f * i / count) + Random.Range(-0.18f, 0.18f);
+                var dir = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+                var go  = new GameObject("GemBurstParticle");
+                go.transform.position = transform.position + dir * Random.Range(0.02f, 0.07f);
+                go.transform.localScale = Vector3.one * size * Random.Range(0.75f, 1.25f);
+
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite       = FallbackSprite;
+                sr.color        = burstColor;
+                sr.sortingOrder = _spriteRenderer.sortingOrder + 6;
+
+                var particle = go.AddComponent<GemBurstParticle>();
+                particle.Initialize(dir * distance * Random.Range(0.7f, 1.25f), duration, burstColor);
+            }
+        }
+
+        private void SpawnFlash(UnityEngine.Color color, float duration)
+        {
+            var go = new GameObject("GemBurstFlash");
+            go.transform.position   = transform.position;
+            go.transform.localScale = Vector3.one * (GemType == GemType.Normal ? 0.55f : 0.78f);
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite       = FallbackSprite;
+            sr.color        = new UnityEngine.Color(color.r, color.g, color.b, 0.36f);
+            sr.sortingOrder = _spriteRenderer.sortingOrder + 5;
+
+            var particle = go.AddComponent<GemBurstParticle>();
+            particle.Initialize(Vector3.zero, duration * 0.65f, sr.color, expand: 1.8f);
+        }
 
         private void RefreshVisual()
         {
@@ -209,5 +331,47 @@ namespace Match3.Board
             GemColor.White  => new UnityEngine.Color(0.85f, 0.85f, 0.85f),
             _               => UnityEngine.Color.white,
         };
+    }
+
+    internal sealed class GemBurstParticle : MonoBehaviour
+    {
+        private SpriteRenderer _renderer;
+        private Vector3        _start;
+        private Vector3        _velocity;
+        private UnityEngine.Color _color;
+        private float          _duration;
+        private float          _elapsed;
+        private float          _expand;
+
+        public void Initialize(Vector3 velocity, float duration, UnityEngine.Color color, float expand = 1f)
+        {
+            _renderer = GetComponent<SpriteRenderer>();
+            _start    = transform.position;
+            _velocity = velocity;
+            _duration = Mathf.Max(0.01f, duration);
+            _color    = color;
+            _expand   = Mathf.Max(1f, expand);
+        }
+
+        private void Update()
+        {
+            _elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(_elapsed / _duration);
+            transform.position = _start + _velocity * EaseOut(t);
+            if (_expand > 1f)
+                transform.localScale *= 1f + ((_expand - 1f) * Time.deltaTime / _duration);
+
+            if (_renderer != null)
+            {
+                var c = _color;
+                c.a *= 1f - t;
+                _renderer.color = c;
+            }
+
+            if (t >= 1f)
+                Destroy(gameObject);
+        }
+
+        private static float EaseOut(float t) => 1f - (1f - t) * (1f - t);
     }
 }

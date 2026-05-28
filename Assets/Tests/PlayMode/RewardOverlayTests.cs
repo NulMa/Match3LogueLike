@@ -1,0 +1,182 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using Match3.Combat;
+using Match3.Core;
+using Match3.Data;
+using Match3.UI;
+using NUnit.Framework;
+using TMPro;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Match3.Tests
+{
+    public class RewardOverlayTests
+    {
+        [TearDown]
+        public void TearDown()
+        {
+            EventBus.Clear();
+            DestroyIfFound("RelicRewardUITestHost");
+            DestroyIfFound("RelicRewardCanvas");
+            DestroyIfFound("ModifierRewardUITestHost");
+            DestroyIfFound("RewardOverlayTestAudioListener");
+        }
+
+        [UnityTest]
+        public IEnumerator RelicRewardCanvasStaysUnderSceneOwner()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+
+            var host = new GameObject("RelicRewardUITestHost");
+            host.AddComponent<RelicRewardUI>();
+
+            yield return null;
+
+            EventBus.Emit(new ShowRelicRewardEvent
+            {
+                Choices = new[] { CreateRelic("Test Relic") },
+                GoldEarned = 12,
+            });
+
+            yield return null;
+
+            GameObject canvas = null;
+            foreach (var candidate in host.GetComponentsInChildren<Canvas>(true))
+            {
+                if (candidate.gameObject.name != "RelicRewardCanvas") continue;
+                canvas = candidate.gameObject;
+                break;
+            }
+
+            Assert.NotNull(canvas);
+            Assert.IsTrue(canvas.transform.IsChildOf(host.transform));
+            Assert.IsTrue(canvas.activeInHierarchy);
+        }
+
+        [UnityTest]
+        public IEnumerator ModifierRewardCompletesWhenNoSkillChoicesExist()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+
+            var ui = CreateModifierRewardUi(out var canvasGroup, out _, out _);
+            SetPrivateField(ui, "_unlockableSkills", System.Array.Empty<SkillData>());
+
+            int selectedCount = 0;
+            System.Action<ModifierSelectedEvent> onSelected = _ => selectedCount++;
+            EventBus.Subscribe(onSelected);
+
+            EventBus.Emit(new RunEndEvent { IsVictory = true, GoldEarned = 4, PlayerHpRemaining = 30 });
+
+            yield return null;
+            EventBus.Unsubscribe(onSelected);
+
+            Assert.AreEqual(1, selectedCount);
+            Assert.AreEqual(0f, canvasGroup.alpha);
+            Assert.IsFalse(canvasGroup.interactable);
+            Assert.IsFalse(canvasGroup.blocksRaycasts);
+        }
+
+        [UnityTest]
+        public IEnumerator ModifierRewardUsesLocalizedUpgradeLabel()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+
+            var ui = CreateModifierRewardUi(out _, out _, out var skillRoot);
+            SetPrivateField(ui, "_unlockableSkills", System.Array.Empty<SkillData>());
+
+            var skill = ScriptableObject.CreateInstance<SkillData>();
+            skill.SkillName = "Strike";
+
+            EventBus.Emit(new SkillsReadyEvent
+            {
+                Skills = new List<SkillInstance> { new SkillInstance(skill) },
+            });
+            EventBus.Emit(new RunEndEvent { IsVictory = true, GoldEarned = 4, PlayerHpRemaining = 30 });
+
+            yield return null;
+
+            var labels = skillRoot.GetComponentsInChildren<TextMeshProUGUI>(true);
+            Assert.That(labels, Has.Some.Matches<TextMeshProUGUI>(label => label.text == "Upgrade: Strike"));
+
+            Object.Destroy(skill);
+        }
+
+        private static RelicData CreateRelic(string name)
+        {
+            var relic = ScriptableObject.CreateInstance<RelicData>();
+            relic.RelicName = name;
+            relic.Description = "Test relic description.";
+            relic.Rarity = RelicRarity.Common;
+            return relic;
+        }
+
+        private static ModifierRewardUI CreateModifierRewardUi(
+            out CanvasGroup canvasGroup,
+            out Transform cardRoot,
+            out Transform skillRoot)
+        {
+            var host = new GameObject("ModifierRewardUITestHost");
+            canvasGroup = host.AddComponent<CanvasGroup>();
+            var ui = host.AddComponent<ModifierRewardUI>();
+
+            var titleGo = CreateChild(host.transform, "Title");
+            var title = titleGo.AddComponent<TextMeshProUGUI>();
+
+            cardRoot = CreateChild(host.transform, "CardRoot").transform;
+            skillRoot = CreateChild(host.transform, "SkillRoot").transform;
+
+            SetPrivateField(ui, "_titleText", title);
+            SetPrivateField(ui, "_cardRoot", cardRoot);
+            SetPrivateField(ui, "_skillRoot", skillRoot);
+
+            return ui;
+        }
+
+        private static GameObject CreateChild(Transform parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<RectTransform>();
+            return go;
+        }
+
+        private static void SetPrivateField<T>(object target, string name, T value)
+        {
+            var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(field, $"Missing private field {name}");
+            field.SetValue(target, value);
+        }
+
+        private static void DestroyIfFound(string name)
+        {
+            var targets = new List<GameObject>();
+            foreach (var transform in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (transform.name == name)
+                    targets.Add(transform.gameObject);
+            }
+
+            foreach (var target in targets)
+            {
+                if (target != null)
+                    Object.DestroyImmediate(target);
+            }
+        }
+
+        private static void EnsureAudioListener()
+        {
+            if (Object.FindAnyObjectByType<AudioListener>() != null) return;
+
+            var go = new GameObject("RewardOverlayTestAudioListener");
+            go.AddComponent<AudioListener>();
+        }
+    }
+}

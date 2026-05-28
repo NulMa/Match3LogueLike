@@ -10,7 +10,8 @@
         "Match3.Roguelike",
         "Match3.Meta",
         "Match3.UI",
-        "Match3.Ads"
+        "Match3.Ads",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

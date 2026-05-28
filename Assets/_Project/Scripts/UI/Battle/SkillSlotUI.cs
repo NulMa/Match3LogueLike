@@ -33,6 +33,7 @@ namespace Match3.UI
         private Color                        _baseIconColor = Color.white;
         private Color                        _baseCostColor = Color.white;
         private Image                        _buttonImage;
+        private TextMeshProUGUI              _fallbackLabel;
         private Color                        _baseButtonColor = Color.white;
 
         public void Initialize(SkillInstance skill, System.Action<SkillInstance> onClicked, SkillInfoPopupUI infoPopup, System.Func<int> getRelicCostDelta = null)
@@ -43,12 +44,12 @@ namespace Match3.UI
             _getRelicCostDelta = getRelicCostDelta;
             _baseScale         = transform.localScale;
             _buttonImage       = _button != null ? _button.GetComponent<Image>() : null;
+            if (_icon == null && _buttonImage != null) _icon = _buttonImage;
             if (_icon != null) _baseIconColor = _icon.color;
             if (_costText != null) _baseCostColor = _costText.color;
             if (_buttonImage != null) _baseButtonColor = _buttonImage.color;
 
-            if (_icon != null && skill.Base.Icon != null)
-                _icon.sprite = skill.Base.Icon;
+            ApplyIconVisual(skill.Base);
 
             _button.onClick.RemoveAllListeners();
             _button.onClick.AddListener(OnButtonClick);
@@ -161,6 +162,89 @@ namespace Match3.UI
                     ? Color.Lerp(_baseButtonColor, Color.white, 0.08f)
                     : Color.Lerp(_baseButtonColor, Color.black, 0.28f);
         }
+
+        private void ApplyIconVisual(SkillData data)
+        {
+            if (_icon == null || data == null) return;
+
+            EnsureFallbackLabel();
+            bool hasIcon = data.Icon != null;
+            _icon.sprite = hasIcon ? data.Icon : null;
+            _icon.color  = hasIcon ? _baseIconColor : CategoryColor(data.Category);
+
+            if (_fallbackLabel != null)
+            {
+                _fallbackLabel.gameObject.SetActive(!hasIcon);
+                _fallbackLabel.text = ShortSkillLabel(data);
+                _fallbackLabel.transform.SetAsLastSibling();
+            }
+
+            _baseIconColor = _icon.color;
+        }
+
+        private void EnsureFallbackLabel()
+        {
+            if (_fallbackLabel != null || _icon == null) return;
+
+            var go = new GameObject("FallbackLabel");
+            go.transform.SetParent(transform, false);
+            var rt = go.AddComponent<RectTransform>();
+            var sourceRt = _button != null
+                ? _button.GetComponent<RectTransform>()
+                : _icon.GetComponent<RectTransform>();
+            if (sourceRt != null)
+            {
+                rt.anchorMin = sourceRt.anchorMin;
+                rt.anchorMax = sourceRt.anchorMax;
+                rt.offsetMin = sourceRt.offsetMin + new Vector2(8f, 8f);
+                rt.offsetMax = sourceRt.offsetMax - new Vector2(8f, 8f);
+            }
+            else
+            {
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = new Vector2(8f, 8f);
+                rt.offsetMax = new Vector2(-8f, -8f);
+            }
+
+            _fallbackLabel = go.AddComponent<TextMeshProUGUI>();
+            _fallbackLabel.alignment = TextAlignmentOptions.Center;
+            _fallbackLabel.fontSize = 28f;
+            _fallbackLabel.fontStyle = FontStyles.Bold;
+            _fallbackLabel.color = Color.white;
+            _fallbackLabel.raycastTarget = false;
+        }
+
+        private static string ShortSkillLabel(SkillData data)
+        {
+            string source = string.IsNullOrWhiteSpace(data.SkillName)
+                ? data.Category.ToString()
+                : data.SkillName;
+
+            var chars = new char[2];
+            int count = 0;
+            for (int i = 0; i < source.Length && count < 2; i++)
+            {
+                if (char.IsWhiteSpace(source[i])) continue;
+                chars[count++] = char.ToUpperInvariant(source[i]);
+            }
+
+            if (count > 0)
+                return new string(chars, 0, count);
+
+            string category = data.Category.ToString();
+            return category.Length > 0 ? category[0].ToString().ToUpperInvariant() : string.Empty;
+        }
+
+        private static Color CategoryColor(SkillCategory category) => category switch
+        {
+            SkillCategory.Attack  => new Color(0.62f, 0.16f, 0.14f, 1f),
+            SkillCategory.Defense => new Color(0.16f, 0.34f, 0.62f, 1f),
+            SkillCategory.Heal    => new Color(0.14f, 0.48f, 0.28f, 1f),
+            SkillCategory.Debuff  => new Color(0.42f, 0.18f, 0.52f, 1f),
+            SkillCategory.Buff    => new Color(0.55f, 0.38f, 0.10f, 1f),
+            _                     => new Color(0.28f, 0.28f, 0.34f, 1f),
+        };
 
         private void PlayReadyPulse()
         {

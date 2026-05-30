@@ -81,3 +81,28 @@ else {
         Write-Output "- $($_.LastWriteTime.ToString('yyyy-MM-dd HH:mm')) $($_.FullName)"
     }
 }
+
+Write-Output ""
+Write-Output "## Evidence"
+$evidenceFiles = New-Object System.Collections.Generic.List[object]
+
+Get-ChildItem ".agents/evidence" -Filter "*.md" -ErrorAction SilentlyContinue | ForEach-Object {
+    $evidenceFiles.Add($_)
+}
+
+if (Test-Path -LiteralPath $AgentsRoot) {
+    Get-ChildItem -LiteralPath $AgentsRoot -Directory | ForEach-Object {
+        Get-ChildItem -LiteralPath (Join-Path $_.FullName ".agents/evidence") -Filter "*.md" -ErrorAction SilentlyContinue | ForEach-Object {
+            $evidenceFiles.Add($_)
+        }
+    }
+}
+
+if ($evidenceFiles.Count -eq 0) {
+    Write-Output "- No evidence."
+}
+else {
+    $evidenceFiles | Sort-Object LastWriteTime -Descending | Select-Object -First 20 | ForEach-Object {
+        Write-Output "- $($_.LastWriteTime.ToString('yyyy-MM-dd HH:mm')) $($_.FullName)"
+    }
+}

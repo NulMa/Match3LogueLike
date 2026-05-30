@@ -11,13 +11,13 @@ function Get-AgentLanePolicy {
 
     $commonBlocked = @(
         "Assets/**/*.unity",
+        "Assets/**/*.unity.meta",
         "Assets/_Project/Prefabs/**",
         "Assets/_Project/Scenes/**",
         "Assets/_Project/ScriptableObjects/**/*.asset",
         "Assets/Resources/**/*.asset",
         "Packages/**",
-        "ProjectSettings/**",
-        "**/*.meta"
+        "ProjectSettings/**"
     )
 
     $allowedByLane = @{

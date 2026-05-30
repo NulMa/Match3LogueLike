@@ -13,6 +13,7 @@ Set-Location $repoRoot
 
 $taskDir = Join-Path $repoRoot ".agents/tasks"
 $handoffDir = Join-Path $repoRoot ".agents/handoffs"
+$evidenceDir = Join-Path $repoRoot ".agents/evidence"
 
 $tasks = @()
 if (Test-Path -LiteralPath $taskDir) {
@@ -65,6 +66,11 @@ function Get-WorktreeForBranch {
     return $null
 }
 
+function Convert-ToComparablePath {
+    param([string]$Path)
+    return [System.IO.Path]::GetFullPath($Path).TrimEnd('\', '/').ToLowerInvariant()
+}
+
 function Get-WorktreeState {
     param($Worktree)
     if (-not $Worktree) { return "planned" }
@@ -89,12 +95,38 @@ function Get-WorktreeState {
 
 function Get-HandoffState {
     param([string]$Lane, [string]$Task)
-    if (-not (Test-Path -LiteralPath $handoffDir)) { return "none" }
-
     $pattern = "*-$Lane-$Task.md"
-    $match = Get-ChildItem -LiteralPath $handoffDir -Filter $pattern -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1
+    $matches = New-Object System.Collections.Generic.List[object]
+    if (Test-Path -LiteralPath $handoffDir) {
+        Get-ChildItem -LiteralPath $handoffDir -Filter $pattern -ErrorAction SilentlyContinue | ForEach-Object { $matches.Add($_) }
+    }
+    foreach ($wt in $worktrees) {
+        if ((Convert-ToComparablePath $wt.worktree) -eq $script:repoRootComparable) { continue }
+        $dir = Join-Path $wt.worktree ".agents/handoffs"
+        if (Test-Path -LiteralPath $dir) {
+            Get-ChildItem -LiteralPath $dir -Filter $pattern -ErrorAction SilentlyContinue | ForEach-Object { $matches.Add($_) }
+        }
+    }
+    $match = $matches | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($match) { return $match.Name }
+    return "none"
+}
+
+function Get-EvidenceState {
+    param([string]$TaskId)
+    $pattern = "*-$TaskId.md"
+    $matches = New-Object System.Collections.Generic.List[object]
+    if (Test-Path -LiteralPath $evidenceDir) {
+        Get-ChildItem -LiteralPath $evidenceDir -Filter $pattern -ErrorAction SilentlyContinue | ForEach-Object { $matches.Add($_) }
+    }
+    foreach ($wt in $worktrees) {
+        if ((Convert-ToComparablePath $wt.worktree) -eq $script:repoRootComparable) { continue }
+        $dir = Join-Path $wt.worktree ".agents/evidence"
+        if (Test-Path -LiteralPath $dir) {
+            Get-ChildItem -LiteralPath $dir -Filter $pattern -ErrorAction SilentlyContinue | ForEach-Object { $matches.Add($_) }
+        }
+    }
+    $match = $matches | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($match) { return $match.Name }
     return "none"
 }
@@ -109,6 +141,7 @@ $mainBranch = git branch --show-current
 $mainCommit = git rev-parse --short HEAD
 $mainStatus = git status --short
 $mainState = if ($mainStatus) { "dirty" } else { "clean" }
+$script:repoRootComparable = Convert-ToComparablePath $repoRoot
 
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add("# Match3LogueLike Live Agent Board")
@@ -129,7 +162,8 @@ foreach ($task in $tasks) {
     $wt = Get-WorktreeForBranch -Branch $branch
     $state = Get-WorktreeState -Worktree $wt
     $handoff = Get-HandoffState -Lane $task.Lane -Task $task.Task
-    $label = Escape-Mermaid "$($task.Id)<br/>$($task.Lane)<br/>$state<br/>handoff: $handoff"
+    $evidence = Get-EvidenceState -TaskId $task.Id
+    $label = Escape-Mermaid "$($task.Id)<br/>$($task.Lane)<br/>$state<br/>handoff: $handoff<br/>evidence: $evidence"
     $lines.Add(('    {0}["{1}"]' -f $nodeId, $label))
     $lines.Add(('    main --> {0}' -f $nodeId))
 }
@@ -138,16 +172,17 @@ $lines.Add('```')
 $lines.Add("")
 $lines.Add("## Tasks")
 $lines.Add("")
-$lines.Add("| Task | Lane | State | Branch | Worktree | Handoff |")
-$lines.Add("| --- | --- | --- | --- | --- | --- |")
+$lines.Add("| Task | Lane | State | Branch | Worktree | Handoff | Evidence |")
+$lines.Add("| --- | --- | --- | --- | --- | --- | --- |")
 
 foreach ($task in $tasks) {
     $branch = Get-BranchForTask -Lane $task.Lane -Task $task.Task
     $wt = Get-WorktreeForBranch -Branch $branch
     $state = Get-WorktreeState -Worktree $wt
     $handoff = Get-HandoffState -Lane $task.Lane -Task $task.Task
+    $evidence = Get-EvidenceState -TaskId $task.Id
     $path = if ($wt) { $wt.worktree } else { "" }
-    $lines.Add(("| ``{0}`` | {1} | {2} | ``{3}`` | ``{4}`` | ``{5}`` |" -f $task.Id, $task.Lane, $state, $branch, $path, $handoff))
+    $lines.Add(("| ``{0}`` | {1} | {2} | ``{3}`` | ``{4}`` | ``{5}`` | ``{6}`` |" -f $task.Id, $task.Lane, $state, $branch, $path, $handoff, $evidence))
 }
 
 $lines.Add("")
@@ -163,6 +198,30 @@ foreach ($wt in $worktrees) {
     $status = git -C $path status --short
     $state = if ($status) { "dirty" } else { "clean" }
     $lines.Add(("| ``{0}`` | ``{1}`` | {2} | ``{3}`` |" -f $branch, $commit, $state, $path))
+}
+
+$allEvidence = New-Object System.Collections.Generic.List[object]
+if (Test-Path -LiteralPath $evidenceDir) {
+    Get-ChildItem -LiteralPath $evidenceDir -Filter "*.md" -ErrorAction SilentlyContinue | ForEach-Object { $allEvidence.Add($_) }
+}
+foreach ($wt in $worktrees) {
+    if ((Convert-ToComparablePath $wt.worktree) -eq $script:repoRootComparable) { continue }
+    $dir = Join-Path $wt.worktree ".agents/evidence"
+    if (Test-Path -LiteralPath $dir) {
+        Get-ChildItem -LiteralPath $dir -Filter "*.md" -ErrorAction SilentlyContinue | ForEach-Object { $allEvidence.Add($_) }
+    }
+}
+
+$lines.Add("")
+$lines.Add("## Evidence")
+$lines.Add("")
+if ($allEvidence.Count -eq 0) {
+    $lines.Add("- none")
+}
+else {
+    $allEvidence | Sort-Object LastWriteTime -Descending | Select-Object -First 20 | ForEach-Object {
+        $lines.Add(("- ``{0}`` ({1})" -f $_.Name, $_.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")))
+    }
 }
 
 $outputFullPath = if ([System.IO.Path]::IsPathRooted($OutputPath)) {

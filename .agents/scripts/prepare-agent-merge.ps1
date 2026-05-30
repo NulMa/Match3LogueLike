@@ -4,6 +4,7 @@ param(
 
     [string]$Branch = "",
     [string]$AgentsRoot = "C:\Unity\agents",
+    [switch]$AllowMissingHandoff,
     [switch]$Merge
 )
 
@@ -35,7 +36,9 @@ if (-not (Test-Path -LiteralPath $worktreePath)) {
 Write-Output "== Worker validation =="
 Push-Location $worktreePath
 try {
-    & (Join-Path $PSScriptRoot "validate-agent-branch.ps1") -Task $Task
+    $validateArgs = @("-Task", $Task, "-WriteEvidence")
+    if ($AllowMissingHandoff) { $validateArgs += "-AllowMissingHandoff" }
+    & (Join-Path $PSScriptRoot "validate-agent-branch.ps1") @validateArgs
 }
 finally {
     Pop-Location

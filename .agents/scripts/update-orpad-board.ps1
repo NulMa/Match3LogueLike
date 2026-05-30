@@ -136,6 +136,29 @@ function Escape-Mermaid {
     return ($Text -replace '"', "'") -replace "`r?`n", " "
 }
 
+function Select-PreferredFileByName {
+    param(
+        [object[]]$Files,
+        [string]$PreferredDir
+    )
+
+    $preferredComparable = Convert-ToComparablePath $PreferredDir
+    $selected = New-Object System.Collections.Generic.List[object]
+    $Files | Group-Object Name | ForEach-Object {
+        $preferred = $_.Group |
+            Where-Object { (Convert-ToComparablePath $_.DirectoryName) -eq $preferredComparable } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+        if ($preferred) {
+            [void]$selected.Add($preferred)
+        }
+        else {
+            [void]$selected.Add(($_.Group | Sort-Object LastWriteTime -Descending | Select-Object -First 1))
+        }
+    }
+    return $selected.ToArray()
+}
+
 $now = Get-Date -Format "yyyy-MM-dd HH:mm:ss K"
 $mainBranch = git branch --show-current
 $mainCommit = git rev-parse --short HEAD
@@ -219,7 +242,10 @@ if ($allEvidence.Count -eq 0) {
     $lines.Add("- none")
 }
 else {
-    $allEvidence | Sort-Object LastWriteTime -Descending | Select-Object -First 20 | ForEach-Object {
+    Select-PreferredFileByName -Files @($allEvidence | ForEach-Object { $_ }) -PreferredDir $evidenceDir |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 20 |
+        ForEach-Object {
         $lines.Add(("- ``{0}`` ({1})" -f $_.Name, $_.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")))
     }
 }

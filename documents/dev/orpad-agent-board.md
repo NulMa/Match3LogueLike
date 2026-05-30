@@ -14,9 +14,9 @@ flowchart LR
 
     board["Coordinator Board<br/>show-agent-board.ps1"]
     docs["docs-refresh-dev-todo<br/>Docs lane<br/>Status: committed"]
-    reward["tests-reward-ui-coverage<br/>Tests lane<br/>Status: worktree ready"]
-    drop["tests-modifier-drop-coverage<br/>Tests lane<br/>Status: worktree ready"]
-    combat["combat-skill-executor-phase2-audit<br/>Combat lane<br/>Status: worktree ready"]
+    reward["tests-reward-ui-coverage<br/>Tests lane<br/>Status: running"]
+    drop["tests-modifier-drop-coverage<br/>Tests lane<br/>Status: running"]
+    combat["combat-skill-executor-phase2-audit<br/>Combat lane<br/>Status: local audit"]
 
     q1["Question<br/>Phase 2 full tests vs smoke tests"]
     q2["Question<br/>Tag bonus deterministic API?"]

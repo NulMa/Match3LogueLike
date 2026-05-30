@@ -182,3 +182,20 @@ Updated: 2026-05-30
 단일 소유 파일:
 - Scene/prefab/SO asset 변경 없음.
 - 시각 배치가 필요하면 `match3-scene-agent` 후속 task로 넘긴다.
+
+## POC Decision Notes
+
+### Player Status UI Event Contract
+
+질문: `IncreaseSkillCost`도 `StatusEffectEvent(IsToPlayer=true)`를 발행해야 하는가, 아니면 `PlayerStatusChangedEvent`가 플레이어 상태 UI의 기준 계약인가?
+
+결정: Recommended - 플레이어 상태 UI의 기준 계약은 `PlayerStatusChangedEvent`다. `StatusEffectEvent`는 적용 순간의 one-shot 표시 보조 신호로만 사용한다.
+
+근거:
+- `IncreaseSkillCost`는 이미 `CombatManager.EmitPlayerStatusChanged()`를 통해 `SkillCostBonus`와 `SkillCostDuration` snapshot을 발행한다.
+- 독/약화 제거, 지속시간 감소, 전투 시작 초기화처럼 “상태가 사라지는” 흐름은 `StatusEffectEvent`만으로 표현할 수 없다.
+- UI는 `PlayerStatusChangedEvent`를 authoritative snapshot으로 보고, `StatusEffectEvent`는 snapshot이 오기 전의 임시 projection 또는 enemy-targeted popup 용도로 제한하는 쪽이 안정적이다.
+
+후속:
+- 새 플레이어 상태 효과를 추가할 때는 적용/감소/제거 경로가 모두 `PlayerStatusChangedEvent`를 발행하는지 먼저 확인한다.
+- `StatusEffectEvent(IsToPlayer=true)` 추가는 시각적 피드백이 필요한 one-shot 효과에만 선택적으로 사용한다.

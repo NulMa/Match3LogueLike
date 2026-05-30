@@ -103,6 +103,7 @@ git branch --show-current
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task small-combat-poc -DryRun
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task small-combat-poc
 powershell -ExecutionPolicy Bypass -File .agents/scripts/show-team-status.ps1
+powershell -ExecutionPolicy Bypass -File .agents/scripts/new-handoff.ps1 -Lane combat -Task small-combat-poc
 ```
 
 이 스크립트는 보조 도구다. worktree를 만들기 전에 현재 변경분이 커밋되어 있는지 확인하고, dirty 상태면 중단한다.

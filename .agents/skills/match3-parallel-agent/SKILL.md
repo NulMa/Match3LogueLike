@@ -32,7 +32,13 @@ uvx --from mcpforunityserver mcp-for-unity --transport stdio
 
 ## Handoff
 
-End with:
+Create a handoff note when the task is ready to return:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/new-handoff.ps1 -Lane docs -Task docs-poc
+```
+
+Fill this shape:
 
 ```text
 Lane:

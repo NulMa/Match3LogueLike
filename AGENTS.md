@@ -88,3 +88,4 @@ Helper scripts live under `.agents/scripts`.
 
 - `new-worker-worktree.ps1`: create one worker branch/worktree after the main tree is clean.
 - `show-team-status.ps1`: summarize main workspace and agent worktree status.
+- `new-handoff.ps1`: create a worker handoff note from the standard template.

@@ -72,6 +72,12 @@ function Get-WorktreeState {
     $status = git -C $Worktree.worktree status --short
     if ($status) { return "dirty" }
 
+    $branch = if ($Worktree.branch) { $Worktree.branch -replace "^refs/heads/", "" } else { "" }
+    if ($branch -and $branch -ne "main") {
+        git -C $Worktree.worktree merge-base --is-ancestor HEAD main 2>$null
+        if ($LASTEXITCODE -eq 0) { return "merged" }
+    }
+
     $commit = git -C $Worktree.worktree rev-parse --short HEAD
     $base = git -C $Worktree.worktree merge-base main HEAD 2>$null
     if ($base) {

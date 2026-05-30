@@ -20,7 +20,9 @@ Write-Output ""
 Write-Output "== Handoff files =="
 $handoffs = Get-ChildItem ".agents/handoffs" -Filter "*.md" -ErrorAction SilentlyContinue
 if ($handoffs) {
-    $handoffs | Select-Object FullName, Length, LastWriteTime
+    $handoffs | ForEach-Object {
+        Write-Output "  $($_.FullName) ($($_.Length) bytes, $($_.LastWriteTime))"
+    }
 }
 else {
     Write-Output "No handoff files found."

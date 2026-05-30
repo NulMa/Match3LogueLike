@@ -33,13 +33,15 @@ namespace Match3.Board
         // 턴 종료 시 호출 — 봉인 턴 감소
         public void TickSeals()
         {
-            var expired = new List<GemColor>();
+            var expired  = new List<GemColor>();
+            var toUpdate = new List<(GemColor key, int val)>();
             foreach (var kvp in _sealedTurns)
             {
                 int next = kvp.Value - 1;
                 if (next <= 0) expired.Add(kvp.Key);
-                else _sealedTurns[kvp.Key] = next;
+                else toUpdate.Add((kvp.Key, next));
             }
+            foreach (var (key, val) in toUpdate) _sealedTurns[key] = val;
             foreach (var c in expired) _sealedTurns.Remove(c);
         }
 

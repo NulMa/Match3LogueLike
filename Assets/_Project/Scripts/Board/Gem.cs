@@ -1,4 +1,5 @@
 using System.Collections;
+using Match3.Core;
 using Match3.Data;
 using UnityEngine;
 
@@ -263,33 +264,28 @@ namespace Match3.Board
             {
                 float angle = (Mathf.PI * 2f * i / count) + Random.Range(-0.18f, 0.18f);
                 var dir = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
-                var go  = new GameObject("GemBurstParticle");
-                go.transform.position = transform.position + dir * Random.Range(0.02f, 0.07f);
-                go.transform.localScale = Vector3.one * size * Random.Range(0.75f, 1.25f);
-
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite       = FallbackSprite;
-                sr.color        = burstColor;
-                sr.sortingOrder = _spriteRenderer.sortingOrder + 6;
-
-                var particle = go.AddComponent<GemBurstParticle>();
-                particle.Initialize(dir * distance * Random.Range(0.7f, 1.25f), duration, burstColor);
+                var particle = BurstPool.Get();
+                particle.Initialize(
+                    transform.position + dir * Random.Range(0.02f, 0.07f),
+                    Vector3.one * size * Random.Range(0.75f, 1.25f),
+                    _spriteRenderer.sortingOrder + 6,
+                    dir * distance * Random.Range(0.7f, 1.25f),
+                    duration,
+                    burstColor);
             }
         }
 
         private void SpawnFlash(UnityEngine.Color color, float duration)
         {
-            var go = new GameObject("GemBurstFlash");
-            go.transform.position   = transform.position;
-            go.transform.localScale = Vector3.one * (GemType == GemType.Normal ? 0.55f : 0.78f);
-
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite       = FallbackSprite;
-            sr.color        = new UnityEngine.Color(color.r, color.g, color.b, 0.36f);
-            sr.sortingOrder = _spriteRenderer.sortingOrder + 5;
-
-            var particle = go.AddComponent<GemBurstParticle>();
-            particle.Initialize(Vector3.zero, duration * 0.65f, sr.color, expand: 1.8f);
+            var particle = BurstPool.Get();
+            particle.Initialize(
+                transform.position,
+                Vector3.one * (GemType == GemType.Normal ? 0.55f : 0.78f),
+                _spriteRenderer.sortingOrder + 5,
+                Vector3.zero,
+                duration * 0.65f,
+                new UnityEngine.Color(color.r, color.g, color.b, 0.36f),
+                expand: 1.8f);
         }
 
         private void RefreshVisual()
@@ -321,6 +317,8 @@ namespace Match3.Board
         // ── Fallback sprite ───────────────────────────────────────────────
 
         private static Sprite _fallbackSprite;
+        private static ObjectPool<GemBurstParticle> _burstPool;
+        private static GameObject _burstPoolRoot;
 
         private static Sprite FallbackSprite
         {
@@ -335,6 +333,41 @@ namespace Match3.Board
                 _fallbackSprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), Vector2.one * 0.5f, 32f);
                 return _fallbackSprite;
             }
+        }
+
+        private static ObjectPool<GemBurstParticle> BurstPool
+        {
+            get
+            {
+                if (_burstPool != null && _burstPoolRoot != null) return _burstPool;
+
+                _burstPoolRoot = new GameObject("GemBurstParticlePool");
+                _burstPool = new ObjectPool<GemBurstParticle>(
+                    CreateBurstParticle,
+                    onGet: particle => particle.OnSpawn(),
+                    onRelease: particle => particle.OnDespawn(_burstPoolRoot != null ? _burstPoolRoot.transform : null),
+                    defaultCapacity: 96,
+                    maxSize: 240
+                );
+                return _burstPool;
+            }
+        }
+
+        private static GemBurstParticle CreateBurstParticle()
+        {
+            var go = new GameObject("GemBurstParticle");
+            if (_burstPoolRoot != null)
+                go.transform.SetParent(_burstPoolRoot.transform, false);
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = FallbackSprite;
+            return go.AddComponent<GemBurstParticle>();
+        }
+
+        internal static void ReleaseBurstParticle(GemBurstParticle particle)
+        {
+            if (particle == null || _burstPool == null) return;
+            _burstPool.Release(particle);
         }
 
         private static UnityEngine.Color GetDebugColor(GemColor color) => color switch
@@ -358,19 +391,52 @@ namespace Match3.Board
         private float          _duration;
         private float          _elapsed;
         private float          _expand;
+        private bool           _released;
 
-        public void Initialize(Vector3 velocity, float duration, UnityEngine.Color color, float expand = 1f)
+        private void Awake() => _renderer = GetComponent<SpriteRenderer>();
+
+        public void Initialize(Vector3 position, Vector3 scale, int sortingOrder, Vector3 velocity,
+                               float duration, UnityEngine.Color color, float expand = 1f)
         {
-            _renderer = GetComponent<SpriteRenderer>();
-            _start    = transform.position;
+            if (_renderer == null)
+                _renderer = GetComponent<SpriteRenderer>();
+
+            transform.position   = position;
+            transform.localScale = scale;
+            _start    = position;
             _velocity = velocity;
             _duration = Mathf.Max(0.01f, duration);
             _color    = color;
             _expand   = Mathf.Max(1f, expand);
+            _elapsed  = 0f;
+            _released = false;
+
+            if (_renderer != null)
+            {
+                _renderer.color        = color;
+                _renderer.sortingOrder = sortingOrder;
+            }
+        }
+
+        public void OnSpawn()
+        {
+            _elapsed  = 0f;
+            _released = false;
+        }
+
+        public void OnDespawn(Transform poolRoot)
+        {
+            if (poolRoot != null)
+                transform.SetParent(poolRoot, false);
+
+            _velocity = Vector3.zero;
+            _elapsed  = 0f;
         }
 
         private void Update()
         {
+            if (_released) return;
+
             _elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(_elapsed / _duration);
             transform.position = _start + _velocity * EaseOut(t);
@@ -385,7 +451,10 @@ namespace Match3.Board
             }
 
             if (t >= 1f)
-                Destroy(gameObject);
+            {
+                _released = true;
+                Gem.ReleaseBurstParticle(this);
+            }
         }
 
         private static float EaseOut(float t) => 1f - (1f - t) * (1f - t);

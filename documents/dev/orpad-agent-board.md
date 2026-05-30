@@ -14,9 +14,9 @@ flowchart LR
 
     board["Coordinator Board<br/>show-agent-board.ps1"]
     docs["docs-refresh-dev-todo<br/>Docs lane<br/>Status: committed"]
-    reward["tests-reward-ui-coverage<br/>Tests lane<br/>Status: ready"]
-    drop["tests-modifier-drop-coverage<br/>Tests lane<br/>Status: ready"]
-    combat["combat-skill-executor-phase2-audit<br/>Combat lane<br/>Status: ready"]
+    reward["tests-reward-ui-coverage<br/>Tests lane<br/>Status: worktree ready"]
+    drop["tests-modifier-drop-coverage<br/>Tests lane<br/>Status: worktree ready"]
+    combat["combat-skill-executor-phase2-audit<br/>Combat lane<br/>Status: worktree ready"]
 
     q1["Question<br/>Phase 2 full tests vs smoke tests"]
     q2["Question<br/>Tag bonus deterministic API?"]
@@ -41,9 +41,32 @@ flowchart LR
 | Task | Lane | Owner Scope | Next Action |
 | --- | --- | --- | --- |
 | `docs-refresh-dev-todo` | docs | `documents/**`, `.agents/**` | Done locally in `c834102` |
-| `tests-reward-ui-coverage` | tests | `Assets/Tests/**` | Add PlayMode tests for upgrade/unlock/no-modifier flows |
-| `tests-modifier-drop-coverage` | tests | `Assets/Tests/**` | Add deterministic ItemDropSystem tests |
-| `combat-skill-executor-phase2-audit` | combat | `Assets/_Project/Scripts/Combat/**`, `Assets/Tests/**` | Audit stale TODOs and propose focused Phase 2 coverage |
+| `tests-reward-ui-coverage` | tests | `Assets/Tests/**` | Worktree: `C:\Unity\agents\Match3LogueLike-tests-reward-ui-coverage` |
+| `tests-modifier-drop-coverage` | tests | `Assets/Tests/**` | Worktree: `C:\Unity\agents\Match3LogueLike-tests-modifier-drop-coverage` |
+| `combat-skill-executor-phase2-audit` | combat | `Assets/_Project/Scripts/Combat/**`, `Assets/Tests/**` | Worktree: `C:\Unity\agents\Match3LogueLike-combat-skill-executor-phase2-audit` |
+
+## Worker Prompts
+
+### tests-reward-ui-coverage
+
+Add PlayMode tests for:
+- defeat `RunEndEvent` is ignored
+- unlock choice calls `RunState.UnlockSkill`, emits `ModifierSelectedEvent`, and hides
+- upgrade choice shows modifier cards and applies picked modifier to both `SkillInstance` and `RunState`
+
+### tests-modifier-drop-coverage
+
+Add deterministic tests for:
+- `ApplicableTo` category filtering
+- no duplicates when `count` exceeds unique pool size
+- `PickModifiersSeeded` returns stable results for the same seed
+
+### combat-skill-executor-phase2-audit
+
+Audit:
+- `BuffDurationBonus` write path vs consume path
+- stale `SkillExecutor` TODO around thorns/counter/shield persist
+- Phase 2 fields that should be smoke-tested first
 
 ## Merge Order
 

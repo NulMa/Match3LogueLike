@@ -1,0 +1,31 @@
+﻿{
+    "id":  "combat-skill-executor-phase2-audit",
+    "lane":  "combat",
+    "task":  "skill-executor-phase2-audit",
+    "goal":  "Audit SkillExecutor Phase 2 execution paths against ComputedSkill fields, remove stale TODOs, and propose focused tests for uncovered high-risk effects.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/_Project/Scripts/Combat/**",
+                          "Assets/_Project/Scripts/Core/Events/**",
+                          "Assets/Tests/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**",
+                          "**/*.meta"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task combat-skill-executor-phase2-audit",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-combat-skill-executor-phase2-audit.md",
+    "open_questions":  [
+
+                       ]
+}

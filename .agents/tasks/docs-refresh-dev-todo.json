@@ -1,0 +1,31 @@
+﻿{
+    "id":  "docs-refresh-dev-todo",
+    "lane":  "docs",
+    "task":  "refresh-dev-todo",
+    "goal":  "Refresh development TODO docs to match current implementation state and keep unresolved product/architecture points as explicit questions.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "documents/**",
+                          "AGENTS.md",
+                          ".agents/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**",
+                          "**/*.meta"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task docs-refresh-dev-todo",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-docs-refresh-dev-todo.md",
+    "open_questions":  [
+
+                       ]
+}

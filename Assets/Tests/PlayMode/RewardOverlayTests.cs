@@ -9,6 +9,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Match3.Tests
 {
@@ -18,6 +19,7 @@ namespace Match3.Tests
         public void TearDown()
         {
             EventBus.Clear();
+            RunState.Clear();
             DestroyIfFound("RelicRewardUITestHost");
             DestroyIfFound("RelicRewardCanvas");
             DestroyIfFound("ModifierRewardUITestHost");
@@ -106,6 +108,104 @@ namespace Match3.Tests
             var labels = skillRoot.GetComponentsInChildren<TextMeshProUGUI>(true);
             Assert.That(labels, Has.Some.Matches<TextMeshProUGUI>(label => label.text == "Upgrade: Strike"));
 
+            Object.Destroy(skill);
+        }
+
+        [UnityTest]
+        public IEnumerator ModifierRewardUnlockChoiceUnlocksSkillAndHidesOverlay()
+        {
+            EventBus.Clear();
+            RunState.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+
+            var ui = CreateModifierRewardUi(out var canvasGroup, out _, out var skillRoot);
+            var unlockSkill = ScriptableObject.CreateInstance<SkillData>();
+            unlockSkill.SkillName = "Spark";
+            SetPrivateField(ui, "_unlockableSkills", new[] { unlockSkill });
+
+            int selectedCount = 0;
+            System.Action<ModifierSelectedEvent> onSelected = _ => selectedCount++;
+            EventBus.Subscribe(onSelected);
+
+            EventBus.Emit(new RunEndEvent { IsVictory = true, GoldEarned = 4, PlayerHpRemaining = 30 });
+
+            yield return null;
+
+            var choice = skillRoot.GetComponentInChildren<Button>(true);
+            Assert.NotNull(choice);
+            choice.onClick.Invoke();
+
+            yield return null;
+            EventBus.Unsubscribe(onSelected);
+
+            Assert.IsTrue(RunState.IsUnlocked(unlockSkill));
+            Assert.AreEqual(1, selectedCount);
+            Assert.AreEqual(0f, canvasGroup.alpha);
+            Assert.IsFalse(canvasGroup.interactable);
+            Assert.IsFalse(canvasGroup.blocksRaycasts);
+
+            Object.Destroy(unlockSkill);
+        }
+
+        [UnityTest]
+        public IEnumerator ModifierRewardUpgradeChoiceAddsModifierToSkillAndRunState()
+        {
+            EventBus.Clear();
+            RunState.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+
+            var ui = CreateModifierRewardUi(out var canvasGroup, out var cardRoot, out var skillRoot);
+            SetPrivateField(ui, "_unlockableSkills", System.Array.Empty<SkillData>());
+
+            var skill = ScriptableObject.CreateInstance<SkillData>();
+            skill.SkillName = "Strike";
+            skill.Category = SkillCategory.Attack;
+            var skillInstance = new SkillInstance(skill);
+
+            var modifier = ScriptableObject.CreateInstance<Mod_DamageFlat>();
+            modifier.Description = "Damage +2";
+            modifier.Rarity = ModifierRarity.Common;
+            modifier.ApplicableTo = SkillCategoryFlags.Attack;
+            modifier.Amount = 2;
+
+            var library = ScriptableObject.CreateInstance<ModifierLibrary>();
+            SetPrivateField(library, "_manualModifiers", new SkillModifierData[] { modifier });
+            SetPrivateField(library, "_cache", new SkillModifierData[] { modifier });
+            SetPrivateField(ui, "_library", library);
+
+            EventBus.Emit(new SkillsReadyEvent
+            {
+                Skills = new List<SkillInstance> { skillInstance },
+            });
+            EventBus.Emit(new RunEndEvent { IsVictory = true, GoldEarned = 4, PlayerHpRemaining = 30 });
+
+            yield return null;
+
+            var skillChoice = skillRoot.GetComponentInChildren<Button>(true);
+            Assert.NotNull(skillChoice);
+            skillChoice.onClick.Invoke();
+
+            yield return null;
+
+            Assert.IsFalse(skillRoot.gameObject.activeSelf);
+            Assert.IsTrue(cardRoot.gameObject.activeSelf);
+
+            var modifierChoice = cardRoot.GetComponentInChildren<Button>(true);
+            Assert.NotNull(modifierChoice);
+            modifierChoice.onClick.Invoke();
+
+            yield return null;
+
+            Assert.That(skillInstance.Modifiers, Has.Some.SameAs(modifier));
+            Assert.That(RunState.GetModifiers(skill), Has.Some.SameAs(modifier));
+            Assert.AreEqual(0f, canvasGroup.alpha);
+            Assert.IsFalse(canvasGroup.interactable);
+            Assert.IsFalse(canvasGroup.blocksRaycasts);
+
+            Object.Destroy(library);
+            Object.Destroy(modifier);
             Object.Destroy(skill);
         }
 

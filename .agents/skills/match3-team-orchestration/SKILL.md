@@ -64,6 +64,7 @@ Run the real creation only after the main workspace is clean.
    - Domain logic second.
    - UI/tests last.
 8. Run final Unity console/test check from one clean merge workspace.
+9. Use `show-agent-board.ps1` as the lightweight board until OrPAD is introduced.
 
 ## Decision Policy
 

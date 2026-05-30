@@ -104,6 +104,7 @@ powershell -ExecutionPolicy Bypass -File .agents/scripts/new-agent-task.ps1 -Lan
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task small-combat-poc -DryRun
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task small-combat-poc
 powershell -ExecutionPolicy Bypass -File .agents/scripts/show-team-status.ps1
+powershell -ExecutionPolicy Bypass -File .agents/scripts/show-agent-board.ps1
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-handoff.ps1 -Lane combat -Task small-combat-poc
 powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task docs-docs-poc
 powershell -ExecutionPolicy Bypass -File .agents/scripts/validate-agent-branch.ps1 -Task docs-docs-poc
@@ -149,6 +150,7 @@ uvx --from mcpforunityserver mcp-for-unity --transport stdio
 11. `prepare-agent-merge.ps1`로 worker branch 검증과 merge preview를 실행한다.
 12. 병합 순서는 Data/Event -> Domain -> UI -> Tests/Docs 순서로 잡는다.
 13. 최종 merge workspace에서 Unity console/test를 확인한다.
+14. POC 동안에는 `show-agent-board.ps1` 출력으로 task/worker/handoff 상태를 추적하고, 필요성이 확인되면 OrPAD에 evidence board로 옮긴다.
 
 ## Handoff 형식
 

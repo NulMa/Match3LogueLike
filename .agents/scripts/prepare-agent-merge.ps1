@@ -36,8 +36,11 @@ if (-not (Test-Path -LiteralPath $worktreePath)) {
 Write-Output "== Worker validation =="
 Push-Location $worktreePath
 try {
-    $validateArgs = @("-Task", $Task, "-WriteEvidence")
-    if ($AllowMissingHandoff) { $validateArgs += "-AllowMissingHandoff" }
+    $validateArgs = @{
+        Task = $Task
+        WriteEvidence = $true
+    }
+    if ($AllowMissingHandoff) { $validateArgs.AllowMissingHandoff = $true }
     & (Join-Path $PSScriptRoot "validate-agent-branch.ps1") @validateArgs
 }
 finally {

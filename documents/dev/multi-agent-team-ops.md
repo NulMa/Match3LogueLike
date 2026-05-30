@@ -107,6 +107,7 @@ powershell -ExecutionPolicy Bypass -File .agents/scripts/show-team-status.ps1
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-handoff.ps1 -Lane combat -Task small-combat-poc
 powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task docs-docs-poc
 powershell -ExecutionPolicy Bypass -File .agents/scripts/validate-agent-branch.ps1 -Task docs-docs-poc
+powershell -ExecutionPolicy Bypass -File .agents/scripts/prepare-agent-merge.ps1 -Task docs-docs-poc
 ```
 
 이 스크립트는 보조 도구다. worktree를 만들기 전에 현재 변경분이 커밋되어 있는지 확인하고, dirty 상태면 중단한다.
@@ -145,8 +146,9 @@ uvx --from mcpforunityserver mcp-for-unity --transport stdio
 8. Worker는 `match3-parallel-agent` 스킬을 따른다.
 9. Worker는 handoff block을 남긴다.
 10. `validate-agent-branch.ps1`로 path guard와 architecture scan을 실행한다.
-11. 병합 순서는 Data/Event -> Domain -> UI -> Tests/Docs 순서로 잡는다.
-12. 최종 merge workspace에서 Unity console/test를 확인한다.
+11. `prepare-agent-merge.ps1`로 worker branch 검증과 merge preview를 실행한다.
+12. 병합 순서는 Data/Event -> Domain -> UI -> Tests/Docs 순서로 잡는다.
+13. 최종 merge workspace에서 Unity console/test를 확인한다.
 
 ## Handoff 형식
 

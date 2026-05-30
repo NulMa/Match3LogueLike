@@ -93,3 +93,4 @@ Helper scripts live under `.agents/scripts`.
 - `test-agent-paths.ps1`: check branch changes against a task manifest.
 - `start-codex-worker.ps1`: print or run the Codex command for a worker worktree.
 - `validate-agent-branch.ps1`: run status, path guard, architecture scan, and handoff checks.
+- `prepare-agent-merge.ps1`: validate a worker branch and preview or run the local merge.

@@ -58,11 +58,12 @@ Run the real creation only after the main workspace is clean.
 3. Write explicit tasks with allowed paths, blocked paths, and verification.
 4. Have workers return handoff blocks.
 5. Run `validate-agent-branch.ps1` on each branch/worktree.
-6. Merge in dependency order:
+6. Run `prepare-agent-merge.ps1` before merging a worker branch.
+7. Merge in dependency order:
    - Data/events first.
    - Domain logic second.
    - UI/tests last.
-7. Run final Unity console/test check from one clean merge workspace.
+8. Run final Unity console/test check from one clean merge workspace.
 
 ## Decision Policy
 

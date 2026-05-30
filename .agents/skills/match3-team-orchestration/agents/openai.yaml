@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Team Orchestration"
+  short_description: "Coordinate Codex workers in Unity worktrees."
+  default_prompt: "Use this skill to split and coordinate multi-agent Match3LogueLike work."

@@ -323,7 +323,12 @@ namespace Match3.Combat
 
             // PoisonCleanse: 힐 시 플레이어 독 1스택 제거
             if (c.PoisonCleanse)
+            {
+                int previousPoisonStacks = _player.PoisonStacks;
                 _player.CleansePoisonStack(1);
+                if (_player.PoisonStacks != previousPoisonStacks)
+                    EmitPlayerStatusChanged();
+            }
         }
 
         private void ApplyStatusEffects(ComputedSkill c)
@@ -367,6 +372,19 @@ namespace Match3.Combat
                 for (int i = 0; i < list.Count; i++) snapshot[i] = list[i];
                 EventBus.Emit(new EnemyStatusChangedEvent { ActiveEffects = snapshot });
             }
+        }
+
+        private void EmitPlayerStatusChanged()
+        {
+            EventBus.Emit(new PlayerStatusChangedEvent
+            {
+                PoisonStacks       = _player.PoisonStacks,
+                PoisonDmgPerStack  = _player.PoisonDmgPerStack,
+                WeaknessPercent    = _player.EnemyWeaknessPercent,
+                WeaknessDuration   = _player.WeaknessDuration,
+                SkillCostBonus     = _player.SkillCostBonus,
+                SkillCostDuration  = _player.SkillCostBonusDuration,
+            });
         }
 
         private void ExecuteBuff(ComputedSkill c)

@@ -28,9 +28,7 @@ namespace Match3.Combat
         private int _pendingGold;
         public int ConsumePendingGold() { int g = _pendingGold; _pendingGold = 0; return g; }
 
-        // ── 반응형 방어 효과 (CombatManager 피격 처리에서 사용) ────────────
-        // TODO: CombatManager에서 DoEnemyAttack 시 ActiveThorns/ActiveCounterAttack 적용,
-        //       EnterPlayerInput에서 HasShieldPersist 확인 후 HalveShield() 호출 필요.
+        // ── 반응형 방어 효과 (CombatManager 피격/턴 전환 처리에서 사용) ─────
         public int  ActiveThorns        { get; private set; }
         public int  ActiveCounterAttack { get; private set; }
         public bool HasShieldPersist    { get; private set; }

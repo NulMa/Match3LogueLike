@@ -43,8 +43,10 @@ uvx --from mcpforunityserver mcp-for-unity --transport stdio
 Create initial worktrees with:
 
 ```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/new-agent-task.ps1 -Lane combat -Task small-combat-poc -Goal "Describe the task goal"
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task small-combat-poc -DryRun
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task small-combat-poc
+powershell -ExecutionPolicy Bypass -File .agents/scripts/start-codex-worker.ps1 -Task combat-small-combat-poc -PrintOnly
 ```
 
 Run the real creation only after the main workspace is clean.
@@ -55,7 +57,7 @@ Run the real creation only after the main workspace is clean.
 2. Split lanes and identify high-conflict files.
 3. Write explicit tasks with allowed paths, blocked paths, and verification.
 4. Have workers return handoff blocks.
-5. Run `match3-arch-review` on each branch/worktree.
+5. Run `validate-agent-branch.ps1` on each branch/worktree.
 6. Merge in dependency order:
    - Data/events first.
    - Domain logic second.

@@ -100,10 +100,13 @@ git branch --show-current
 초기 POC용 스크립트:
 
 ```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/new-agent-task.ps1 -Lane docs -Task docs-poc -Goal "Validate docs worker handoff flow"
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task small-combat-poc -DryRun
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task small-combat-poc
 powershell -ExecutionPolicy Bypass -File .agents/scripts/show-team-status.ps1
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-handoff.ps1 -Lane combat -Task small-combat-poc
+powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task docs-docs-poc
+powershell -ExecutionPolicy Bypass -File .agents/scripts/validate-agent-branch.ps1 -Task docs-docs-poc
 ```
 
 이 스크립트는 보조 도구다. worktree를 만들기 전에 현재 변경분이 커밋되어 있는지 확인하고, dirty 상태면 중단한다.
@@ -127,20 +130,23 @@ uvx --from mcpforunityserver mcp-for-unity --transport stdio
 ## Team Workflow
 
 1. Coordinator가 목표와 성공 기준을 쓴다.
-2. 작업을 lane 단위로 쪼갠다.
-3. 고충돌 파일을 먼저 식별하고 단일 소유자로 배정한다.
-4. 각 worker에게 다음 정보를 준다.
+2. `new-agent-task.ps1`로 task manifest를 만든다.
+3. 작업을 lane 단위로 쪼갠다.
+4. 고충돌 파일을 먼저 식별하고 단일 소유자로 배정한다.
+5. `new-worker-worktree.ps1`로 worker worktree를 만든다.
+6. 각 worker에게 다음 정보를 준다.
    - 목표
    - 허용 경로
    - 금지 경로
    - 참조 문서
    - 검증 명령
    - 미결 질문을 남길 형식
-5. Worker는 `match3-parallel-agent` 스킬을 따른다.
-6. Worker는 handoff block을 남긴다.
-7. Review worker 또는 Coordinator가 `match3-arch-review`를 실행한다.
-8. 병합 순서는 Data/Event -> Domain -> UI -> Tests/Docs 순서로 잡는다.
-9. 최종 merge workspace에서 Unity console/test를 확인한다.
+7. 필요하면 `start-codex-worker.ps1`로 Codex worker를 실행한다.
+8. Worker는 `match3-parallel-agent` 스킬을 따른다.
+9. Worker는 handoff block을 남긴다.
+10. `validate-agent-branch.ps1`로 path guard와 architecture scan을 실행한다.
+11. 병합 순서는 Data/Event -> Domain -> UI -> Tests/Docs 순서로 잡는다.
+12. 최종 merge workspace에서 Unity console/test를 확인한다.
 
 ## Handoff 형식
 
@@ -221,6 +227,7 @@ POC 성공 기준:
 
 - worker별 변경 파일이 lane 밖으로 새지 않는다.
 - handoff block만 보고 병합 순서를 정할 수 있다.
+- task manifest의 allowed/blocked path 검사에 통과한다.
 - Unity MCP stdio로 console 확인이 가능하다.
 - 고충돌 파일이 동시에 수정되지 않는다.
 

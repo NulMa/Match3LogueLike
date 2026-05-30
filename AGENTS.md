@@ -89,3 +89,7 @@ Helper scripts live under `.agents/scripts`.
 - `new-worker-worktree.ps1`: create one worker branch/worktree after the main tree is clean.
 - `show-team-status.ps1`: summarize main workspace and agent worktree status.
 - `new-handoff.ps1`: create a worker handoff note from the standard template.
+- `new-agent-task.ps1`: create a task manifest with lane allowed/blocked paths.
+- `test-agent-paths.ps1`: check branch changes against a task manifest.
+- `start-codex-worker.ps1`: print or run the Codex command for a worker worktree.
+- `validate-agent-branch.ps1`: run status, path guard, architecture scan, and handoff checks.

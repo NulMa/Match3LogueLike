@@ -10,12 +10,13 @@ Act as one isolated worker. Keep the lane narrow and leave clear handoff notes.
 ## Before Work
 
 1. Confirm the worktree path and branch.
-2. Run `git status --short`.
-3. Identify the owned lane:
+2. Read the assigned task manifest in `.agents/tasks`.
+3. Run `git status --short`.
+4. Identify the owned lane:
    - Safe: Board, Combat, Roguelike, UI, Data, Tests, Docs.
    - High-conflict: scenes, prefabs, SO assets, `.meta`, `Packages`, `ProjectSettings`.
-4. If the task needs a high-conflict lane, state that it should be single-owner.
-5. If the task needs SO asset, prefab, scene, package, project setting, or localization table edits, stop and leave it as an open question unless this worker was explicitly assigned that single-owner lane.
+5. If the task needs a high-conflict lane, state that it should be single-owner.
+6. If the task needs SO asset, prefab, scene, package, project setting, or localization table edits, stop and leave it as an open question unless this worker was explicitly assigned that single-owner lane.
 
 ## During Work
 
@@ -36,6 +37,7 @@ Create a handoff note when the task is ready to return:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .agents/scripts/new-handoff.ps1 -Lane docs -Task docs-poc
+powershell -ExecutionPolicy Bypass -File .agents/scripts/validate-agent-branch.ps1 -Task docs-docs-poc
 ```
 
 Fill this shape:
@@ -52,4 +54,4 @@ Open questions:
 Suggested next owner:
 ```
 
-For merge readiness, run `match3-arch-review` and relevant Unity tests.
+For merge readiness, run `validate-agent-branch.ps1` and relevant Unity tests.

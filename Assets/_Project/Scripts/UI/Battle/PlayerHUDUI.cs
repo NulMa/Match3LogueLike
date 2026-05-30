@@ -21,7 +21,9 @@ namespace Match3.UI
         [SerializeField] private InfoTooltipUI      _tooltip;
         [SerializeField] private HUDDisplayRegistry _registry;
 
+        private const int StatusEffectCount = (int)StatusEffectType.SkillCostUp + 1;
         private PlayerStatusChangedEvent _lastStatus;
+        private readonly StatusEffectProjection[] _eventStatusProjections = new StatusEffectProjection[StatusEffectCount];
         private static Sprite _defaultSprite;
         private const float StatusIconSize = 48f;
 
@@ -39,6 +41,7 @@ namespace Match3.UI
             EventBus.Subscribe<CombatStartedEvent>(OnCombatStarted);
             EventBus.Subscribe<PlayerHpChangedEvent>(OnHpChanged);
             EventBus.Subscribe<PlayerStatusChangedEvent>(OnStatusChanged);
+            EventBus.Subscribe<StatusEffectEvent>(OnStatusEffect);
         }
 
         private void OnDisable()
@@ -46,12 +49,16 @@ namespace Match3.UI
             EventBus.Unsubscribe<CombatStartedEvent>(OnCombatStarted);
             EventBus.Unsubscribe<PlayerHpChangedEvent>(OnHpChanged);
             EventBus.Unsubscribe<PlayerStatusChangedEvent>(OnStatusChanged);
+            EventBus.Unsubscribe<StatusEffectEvent>(OnStatusEffect);
         }
 
         private void OnCombatStarted(CombatStartedEvent evt)
         {
             _hpBar.maxValue = evt.PlayerMaxHp;
+            _lastStatus = default;
+            ClearEventStatusProjections();
             Refresh(evt.PlayerCurrentHp, evt.PlayerMaxHp, evt.PlayerShield);
+            RebuildStatusIcons();
         }
 
         private void OnHpChanged(PlayerHpChangedEvent evt)
@@ -60,6 +67,28 @@ namespace Match3.UI
         private void OnStatusChanged(PlayerStatusChangedEvent evt)
         {
             _lastStatus = evt;
+            ClearAuthoritativeEventStatusProjections();
+            RebuildStatusIcons();
+        }
+
+        private void OnStatusEffect(StatusEffectEvent evt)
+        {
+            if (!evt.IsToPlayer || evt.Stacks <= 0) return;
+
+            int index = (int)evt.Type;
+            if (index < 0 || index >= _eventStatusProjections.Length) return;
+
+            int count = _eventStatusProjections[index].Active
+                ? Mathf.Max(_eventStatusProjections[index].Count, evt.Stacks)
+                : evt.Stacks;
+
+            _eventStatusProjections[index] = new StatusEffectProjection
+            {
+                Active = true,
+                Type   = evt.Type,
+                Count  = count,
+            };
+
             RebuildStatusIcons();
         }
 
@@ -94,6 +123,8 @@ namespace Match3.UI
             if (s.SkillCostBonus > 0 && s.SkillCostDuration > 0)
                 ShowDebuff(StatusEffectType.SkillCostUp, s.SkillCostDuration,
                     bodyKey => L.Get(bodyKey, s.SkillCostBonus, s.SkillCostDuration));
+
+            ShowEventStatusProjections(s);
         }
 
         private void ShowDebuff(StatusEffectType type, int count, Func<string, string> bodyFormatter)
@@ -109,6 +140,55 @@ namespace Match3.UI
                     if (_tooltip != null)
                         _tooltip.Show(L.Get(titleKey), bodyFormatter(bodyKey));
                 });
+        }
+
+        private void ShowEventStatusProjections(PlayerStatusChangedEvent status)
+        {
+            for (int i = 0; i < _eventStatusProjections.Length; i++)
+            {
+                var projection = _eventStatusProjections[i];
+                if (!projection.Active) continue;
+                if (IsRepresentedByAuthoritativeStatus(projection.Type, status)) continue;
+
+                ShowDebuff(projection.Type, projection.Count,
+                    bodyKey => FormatProjectedStatusBody(projection.Type, bodyKey, projection.Count));
+            }
+        }
+
+        private static bool IsRepresentedByAuthoritativeStatus(StatusEffectType type, PlayerStatusChangedEvent status) => type switch
+        {
+            StatusEffectType.Poison      => status.PoisonStacks > 0,
+            StatusEffectType.Weakness    => status.WeaknessDuration > 0,
+            StatusEffectType.SkillCostUp => status.SkillCostDuration > 0,
+            _                            => false,
+        };
+
+        private static string FormatProjectedStatusBody(StatusEffectType type, string bodyKey, int count) => type switch
+        {
+            StatusEffectType.Burn       => L.Get(bodyKey, count),
+            StatusEffectType.ColorSeal  => L.Get(bodyKey),
+            StatusEffectType.ColorFlood => L.Get(bodyKey),
+            _                           => L.Get("status.unknown.body"),
+        };
+
+        private void ClearAuthoritativeEventStatusProjections()
+        {
+            ClearEventStatusProjection(StatusEffectType.Poison);
+            ClearEventStatusProjection(StatusEffectType.Weakness);
+            ClearEventStatusProjection(StatusEffectType.SkillCostUp);
+        }
+
+        private void ClearEventStatusProjections()
+        {
+            for (int i = 0; i < _eventStatusProjections.Length; i++)
+                _eventStatusProjections[i] = default;
+        }
+
+        private void ClearEventStatusProjection(StatusEffectType type)
+        {
+            int index = (int)type;
+            if (index < 0 || index >= _eventStatusProjections.Length) return;
+            _eventStatusProjections[index] = default;
         }
 
         private void CreateDebuffIcon(string name, StatusEffectType type, Sprite icon, int count, Action onEnter)
@@ -191,7 +271,11 @@ namespace Match3.UI
         private static string DefaultTitleKey(StatusEffectType type) => type switch
         {
             StatusEffectType.Poison      => "status.poison.title",
+            StatusEffectType.Bleed       => "status.bleed.title",
+            StatusEffectType.Burn        => "status.burn.title",
             StatusEffectType.Weakness    => "status.weakness.title",
+            StatusEffectType.ColorSeal   => "status.color_seal.title",
+            StatusEffectType.ColorFlood  => "status.color_flood.title",
             StatusEffectType.SkillCostUp => "status.skill_cost_up.title",
             _                            => "status.unknown.title",
         };
@@ -199,7 +283,11 @@ namespace Match3.UI
         private static string DefaultBodyKey(StatusEffectType type) => type switch
         {
             StatusEffectType.Poison      => "status.poison.body",
+            StatusEffectType.Bleed       => "status.bleed.body",
+            StatusEffectType.Burn        => "status.burn.body",
             StatusEffectType.Weakness    => "status.weakness.body",
+            StatusEffectType.ColorSeal   => "status.color_seal.body",
+            StatusEffectType.ColorFlood  => "status.color_flood.body",
             StatusEffectType.SkillCostUp => "status.skill_cost_up.body",
             _                            => "status.unknown.body",
         };
@@ -207,7 +295,11 @@ namespace Match3.UI
         private static string ShortLabel(StatusEffectType type) => type switch
         {
             StatusEffectType.Poison      => "P",
+            StatusEffectType.Bleed       => "B",
+            StatusEffectType.Burn        => "F",
             StatusEffectType.Weakness    => "W",
+            StatusEffectType.ColorSeal   => "S",
+            StatusEffectType.ColorFlood  => "F",
             StatusEffectType.SkillCostUp => "C",
             _                            => "?",
         };
@@ -215,9 +307,20 @@ namespace Match3.UI
         private static Color StatusColor(StatusEffectType type) => type switch
         {
             StatusEffectType.Poison      => new Color(0.45f, 0.2f, 0.72f, 1f),
+            StatusEffectType.Bleed       => new Color(0.62f, 0.08f, 0.12f, 1f),
+            StatusEffectType.Burn        => new Color(0.78f, 0.26f, 0.08f, 1f),
             StatusEffectType.Weakness    => new Color(0.75f, 0.34f, 0.16f, 1f),
+            StatusEffectType.ColorSeal   => new Color(0.24f, 0.34f, 0.46f, 1f),
+            StatusEffectType.ColorFlood  => new Color(0.12f, 0.48f, 0.52f, 1f),
             StatusEffectType.SkillCostUp => new Color(0.18f, 0.42f, 0.72f, 1f),
             _                            => new Color(0.22f, 0.24f, 0.3f, 1f),
         };
+
+        private struct StatusEffectProjection
+        {
+            public bool             Active;
+            public StatusEffectType Type;
+            public int              Count;
+        }
     }
 }

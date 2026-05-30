@@ -1,0 +1,170 @@
+param(
+    [string]$OutputPath = ".agents/runtime/orpad-agent-board-live.md"
+)
+
+$ErrorActionPreference = "Stop"
+
+$repoRoot = git rev-parse --show-toplevel 2>$null
+if (-not $repoRoot) {
+    Write-Error "Run this script inside a git repository."
+    exit 1
+}
+Set-Location $repoRoot
+
+$taskDir = Join-Path $repoRoot ".agents/tasks"
+$handoffDir = Join-Path $repoRoot ".agents/handoffs"
+
+$tasks = @()
+if (Test-Path -LiteralPath $taskDir) {
+    $tasks = Get-ChildItem -LiteralPath $taskDir -Filter "*.json" |
+        Sort-Object Name |
+        ForEach-Object {
+            $json = Get-Content -Raw -LiteralPath $_.FullName | ConvertFrom-Json
+            [pscustomobject]@{
+                Id = [string]$json.id
+                Lane = [string]$json.lane
+                Task = [string]$json.task
+                Goal = [string]$json.goal
+                ManifestPath = $_.FullName
+            }
+        }
+}
+
+$worktrees = @()
+$rawWorktrees = git worktree list --porcelain
+$current = @{}
+foreach ($line in $rawWorktrees) {
+    if ([string]::IsNullOrWhiteSpace($line)) {
+        if ($current.worktree) {
+            $worktrees += [pscustomobject]$current
+        }
+        $current = @{}
+        continue
+    }
+    $parts = $line -split " ", 2
+    if ($parts.Count -eq 2) {
+        $current[$parts[0]] = $parts[1]
+    }
+}
+if ($current.worktree) {
+    $worktrees += [pscustomobject]$current
+}
+
+function Get-BranchForTask {
+    param([string]$Lane, [string]$Task)
+    return "agent/$Lane/$Task"
+}
+
+function Get-WorktreeForBranch {
+    param([string]$Branch)
+    foreach ($wt in $worktrees) {
+        if ($wt.branch -eq "refs/heads/$Branch") {
+            return $wt
+        }
+    }
+    return $null
+}
+
+function Get-WorktreeState {
+    param($Worktree)
+    if (-not $Worktree) { return "planned" }
+
+    $status = git -C $Worktree.worktree status --short
+    if ($status) { return "dirty" }
+
+    $commit = git -C $Worktree.worktree rev-parse --short HEAD
+    $base = git -C $Worktree.worktree merge-base main HEAD 2>$null
+    if ($base) {
+        $head = git -C $Worktree.worktree rev-parse HEAD
+        if ($head -ne $base) { return "committed" }
+    }
+    return "ready"
+}
+
+function Get-HandoffState {
+    param([string]$Lane, [string]$Task)
+    if (-not (Test-Path -LiteralPath $handoffDir)) { return "none" }
+
+    $pattern = "*-$Lane-$Task.md"
+    $match = Get-ChildItem -LiteralPath $handoffDir -Filter $pattern -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
+    if ($match) { return $match.Name }
+    return "none"
+}
+
+function Escape-Mermaid {
+    param([string]$Text)
+    return ($Text -replace '"', "'") -replace "`r?`n", " "
+}
+
+$now = Get-Date -Format "yyyy-MM-dd HH:mm:ss K"
+$mainBranch = git branch --show-current
+$mainCommit = git rev-parse --short HEAD
+$mainStatus = git status --short
+$mainState = if ($mainStatus) { "dirty" } else { "clean" }
+
+$lines = New-Object System.Collections.Generic.List[string]
+$lines.Add("# Match3LogueLike Live Agent Board")
+$lines.Add("")
+$lines.Add("Updated: $now")
+$lines.Add("")
+$lines.Add(("Main: ``{0}`` @ ``{1}`` ({2})" -f $mainBranch, $mainCommit, $mainState))
+$lines.Add("")
+$lines.Add("## Flow")
+$lines.Add("")
+$lines.Add('```mermaid')
+$lines.Add("flowchart LR")
+$lines.Add(('    main["main<br/>{0}<br/>{1}"]' -f $mainCommit, $mainState))
+
+foreach ($task in $tasks) {
+    $nodeId = ($task.Id -replace "[^A-Za-z0-9_]", "_")
+    $branch = Get-BranchForTask -Lane $task.Lane -Task $task.Task
+    $wt = Get-WorktreeForBranch -Branch $branch
+    $state = Get-WorktreeState -Worktree $wt
+    $handoff = Get-HandoffState -Lane $task.Lane -Task $task.Task
+    $label = Escape-Mermaid "$($task.Id)<br/>$($task.Lane)<br/>$state<br/>handoff: $handoff"
+    $lines.Add(('    {0}["{1}"]' -f $nodeId, $label))
+    $lines.Add(('    main --> {0}' -f $nodeId))
+}
+
+$lines.Add('```')
+$lines.Add("")
+$lines.Add("## Tasks")
+$lines.Add("")
+$lines.Add("| Task | Lane | State | Branch | Worktree | Handoff |")
+$lines.Add("| --- | --- | --- | --- | --- | --- |")
+
+foreach ($task in $tasks) {
+    $branch = Get-BranchForTask -Lane $task.Lane -Task $task.Task
+    $wt = Get-WorktreeForBranch -Branch $branch
+    $state = Get-WorktreeState -Worktree $wt
+    $handoff = Get-HandoffState -Lane $task.Lane -Task $task.Task
+    $path = if ($wt) { $wt.worktree } else { "" }
+    $lines.Add(("| ``{0}`` | {1} | {2} | ``{3}`` | ``{4}`` | ``{5}`` |" -f $task.Id, $task.Lane, $state, $branch, $path, $handoff))
+}
+
+$lines.Add("")
+$lines.Add("## Worktrees")
+$lines.Add("")
+$lines.Add("| Branch | Commit | State | Path |")
+$lines.Add("| --- | --- | --- | --- |")
+
+foreach ($wt in $worktrees) {
+    $path = $wt.worktree
+    $branch = if ($wt.branch) { $wt.branch -replace "^refs/heads/", "" } else { "(detached)" }
+    $commit = git -C $path rev-parse --short HEAD
+    $status = git -C $path status --short
+    $state = if ($status) { "dirty" } else { "clean" }
+    $lines.Add(("| ``{0}`` | ``{1}`` | {2} | ``{3}`` |" -f $branch, $commit, $state, $path))
+}
+
+$outputFullPath = if ([System.IO.Path]::IsPathRooted($OutputPath)) {
+    $OutputPath
+} else {
+    Join-Path $repoRoot $OutputPath
+}
+
+New-Item -ItemType Directory -Force -Path (Split-Path $outputFullPath -Parent) | Out-Null
+Set-Content -LiteralPath $outputFullPath -Value $lines -Encoding UTF8
+Write-Output "Updated OrPAD live board: $outputFullPath"

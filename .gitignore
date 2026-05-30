@@ -40,6 +40,9 @@ desktop.ini
 # Local MCP connector settings
 .mcp.json
 
+# Local agent runtime state
+.agents/runtime/
+
 # 빌드 산출물
 *.apk
 *.aab

@@ -21,12 +21,12 @@ function Get-AgentLanePolicy {
     )
 
     $allowedByLane = @{
-        board     = @("Assets/_Project/Scripts/Board/**", "Assets/Tests/**")
-        combat    = @("Assets/_Project/Scripts/Combat/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**")
-        roguelike = @("Assets/_Project/Scripts/Roguelike/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**")
-        ui        = @("Assets/_Project/Scripts/UI/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**")
-        scene     = @("Assets/_Project/Scenes/**", "Assets/_Project/Prefabs/**", "Assets/_Project/ScriptableObjects/**", "Assets/**/*.unity", "Assets/**/*.unity.meta")
-        data      = @("Assets/_Project/Scripts/Data/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**")
+        board     = @("Assets/_Project/Scripts/Board/**", "Assets/Tests/**", ".agents/handoffs/**", ".agents/evidence/**")
+        combat    = @("Assets/_Project/Scripts/Combat/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**", ".agents/handoffs/**", ".agents/evidence/**")
+        roguelike = @("Assets/_Project/Scripts/Roguelike/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**", ".agents/handoffs/**", ".agents/evidence/**")
+        ui        = @("Assets/_Project/Scripts/UI/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**", ".agents/handoffs/**", ".agents/evidence/**")
+        scene     = @("Assets/_Project/Scenes/**", "Assets/_Project/Prefabs/**", "Assets/_Project/ScriptableObjects/**", "Assets/**/*.unity", "Assets/**/*.unity.meta", ".agents/handoffs/**", ".agents/evidence/**")
+        data      = @("Assets/_Project/Scripts/Data/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**", ".agents/handoffs/**", ".agents/evidence/**")
         tests     = @("Assets/Tests/**", "documents/**", ".agents/**")
         docs      = @("documents/**", "AGENTS.md", ".agents/**")
         review    = @("documents/**", "AGENTS.md", ".agents/**")

@@ -7,7 +7,9 @@
     "allowed_paths":  [
                           "Assets/_Project/Scripts/UI/**",
                           "Assets/_Project/Scripts/Core/Events/**",
-                          "Assets/Tests/**"
+                          "Assets/Tests/**",
+                          ".agents/handoffs/**",
+                          ".agents/evidence/**"
                       ],
     "blocked_paths":  [
                           "Assets/**/*.unity",

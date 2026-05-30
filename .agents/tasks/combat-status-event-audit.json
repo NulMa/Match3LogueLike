@@ -1,0 +1,37 @@
+﻿{
+    "id":  "combat-status-event-audit",
+    "lane":  "combat",
+    "task":  "status-event-audit",
+    "goal":  "Audit and minimally reinforce player-targeted status effect event emission needed by the player status panel.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/_Project/Scripts/Combat/**",
+                          "Assets/_Project/Scripts/Core/Events/**",
+                          "Assets/Tests/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task combat-status-event-audit",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-combat-status-event-audit.md",
+    "references":  [
+                       "AGENTS.md",
+                       "documents/dev/rules.md",
+                       "documents/planning/enemies.md",
+                       "documents/dev/open-questions-decisions.md"
+                   ],
+    "open_questions":  [
+                           "If current combat code does not emit player-targeted StatusEffectEvent, propose the smallest EventBus contract change and stop before broad status refactors."
+                       ]
+}

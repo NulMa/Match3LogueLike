@@ -5,11 +5,11 @@ if (Get-Variable -Name PSNativeCommandUseErrorActionPreference -ErrorAction Sile
 function Get-AgentLanePolicy {
     param(
         [Parameter(Mandatory = $true)]
-        [ValidateSet("board", "combat", "roguelike", "ui", "data", "tests", "docs", "review")]
+        [ValidateSet("board", "combat", "roguelike", "ui", "scene", "data", "tests", "docs", "review", "verify")]
         [string]$Lane
     )
 
-    $commonBlocked = @(
+    $highConflictBlocked = @(
         "Assets/**/*.unity",
         "Assets/**/*.unity.meta",
         "Assets/_Project/Prefabs/**",
@@ -25,16 +25,23 @@ function Get-AgentLanePolicy {
         combat    = @("Assets/_Project/Scripts/Combat/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**")
         roguelike = @("Assets/_Project/Scripts/Roguelike/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**")
         ui        = @("Assets/_Project/Scripts/UI/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**")
+        scene     = @("Assets/_Project/Scenes/**", "Assets/_Project/Prefabs/**", "Assets/_Project/ScriptableObjects/**", "Assets/**/*.unity", "Assets/**/*.unity.meta")
         data      = @("Assets/_Project/Scripts/Data/**", "Assets/_Project/Scripts/Core/Events/**", "Assets/Tests/**")
         tests     = @("Assets/Tests/**", "documents/**", ".agents/**")
         docs      = @("documents/**", "AGENTS.md", ".agents/**")
         review    = @("documents/**", "AGENTS.md", ".agents/**")
+        verify    = @("documents/**", "AGENTS.md", ".agents/**")
+    }
+
+    $blockedByLane = @{
+        scene  = @("Packages/**", "ProjectSettings/**")
+        verify = $highConflictBlocked
     }
 
     [pscustomobject]@{
         Lane    = $Lane
         Allowed = $allowedByLane[$Lane]
-        Blocked = $commonBlocked
+        Blocked = if ($blockedByLane.ContainsKey($Lane)) { $blockedByLane[$Lane] } else { $highConflictBlocked }
     }
 }
 

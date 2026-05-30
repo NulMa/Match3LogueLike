@@ -1,0 +1,40 @@
+﻿{
+    "id":  "verify-player-status-panel-poc",
+    "lane":  "verify",
+    "task":  "player-status-panel-poc",
+    "goal":  "Verify the player status panel POC with Unity MCP console, relevant tests, evidence, and OrPAD board update.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "documents/**",
+                          "AGENTS.md",
+                          ".agents/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task verify-player-status-panel-poc",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/run-unity-playmode-tests.ps1 -TestFilter <relevant-status-panel-fixture>",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/update-orpad-board.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-verify-player-status-panel-poc.md",
+    "references":  [
+                       "AGENTS.md",
+                       "documents/dev/multi-agent-team-ops.md",
+                       "documents/dev/open-questions-decisions.md",
+                       ".agents/skills/match3-verify-agent/SKILL.md"
+                   ],
+    "open_questions":  [
+                           "If Game View verification is needed, use the clean merge workspace Editor unless the coordinator explicitly assigns a worktree-specific Editor."
+                       ]
+}

@@ -8,3 +8,4 @@
 | [script-structure.md](script-structure.md) | 스크립트·데이터·SO 스키마 |
 | [ai-collab-plan.md](ai-collab-plan.md) | AI 에이전트·스킬 구조 설계 |
 | [multi-agent-team-ops.md](multi-agent-team-ops.md) | 다중 Codex worktree 팀 작업 운영안 |
+| [open-questions-decisions.md](open-questions-decisions.md) | 미결 설계 질문, 트레이드오프, 추천 기본값 |

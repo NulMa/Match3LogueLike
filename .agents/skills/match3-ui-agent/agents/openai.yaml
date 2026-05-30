@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 UI Agent"
+  short_description: "Operate the Match3 UI lane."
+  default_prompt: "Use this skill for Match3LogueLike UI lane work."

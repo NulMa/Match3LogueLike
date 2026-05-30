@@ -20,7 +20,7 @@ Start with a compact project snapshot before editing.
    - Current branch/worktree path.
    - Recent edits relevant to the task.
 4. Identify the lane:
-   - Board, Combat, Roguelike, UI, Data, Tests, Docs, or high-conflict Unity asset lane.
+   - Board, Combat, Roguelike, UI, Scene, Data, Tests, Docs, Review, Verify, or high-conflict Unity asset lane.
 5. State the expected verification:
    - `rg` scans for rules.
    - Unity MCP `read_console`.

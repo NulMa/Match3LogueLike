@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("board", "combat", "roguelike", "ui", "data", "tests", "docs", "review")]
+    [ValidateSet("board", "combat", "roguelike", "ui", "scene", "data", "tests", "docs", "review", "verify")]
     [string]$Lane,
 
     [Parameter(Mandatory = $true)]

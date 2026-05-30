@@ -155,3 +155,13 @@ model: claude-opus-4-7
 | `save-load-agent` | 에이전트 | 세이브 포맷 변경 위험 높음, 전담 필요 |
 | `add-skill` | 스킬 | 스킬 15종 확장 작업 반복될 예정 |
 | `perf-check` | 스킬 | Update 핫패스 할당 감지 자동화 |
+
+## 현재 프로젝트 로컬 스킬 운영
+
+| 스킬 | 역할 | 기본 Editor 정책 |
+|------|------|------------------|
+| `match3-ui-agent` | UI 코드, HUD, 오버레이, 보상 화면, localization projection | 기본적으로 Editor 없음. 시각 검증은 verify lane으로 넘김 |
+| `match3-scene-agent` | scene, prefab, ScriptableObject asset, 관련 `.meta` 단일 소유 | 필요 시 이 lane만 Editor/MCP 사용 |
+| `match3-verify-agent` | Unity MCP, batchmode, Game View 확인, evidence, OrPAD 보드 | clean merge workspace에서 Editor 1개 우선 |
+
+처음부터 역할은 분리하되, Editor 인스턴스는 병목이 확인될 때까지 `verify` 단일 소유로 유지한다. UI/Scene worker가 직접 Editor를 열어야 하는 경우에는 task manifest에 `scene` 또는 `verify` lane을 명시하고, 같은 scene/prefab/SO asset을 다른 worker가 동시에 만지지 않게 한다.

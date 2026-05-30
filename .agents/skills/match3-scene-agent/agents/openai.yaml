@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Scene Agent"
+  short_description: "Operate the single-owner Unity scene lane."
+  default_prompt: "Use this skill for Match3LogueLike scene, prefab, and asset lane work."

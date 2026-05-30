@@ -55,6 +55,8 @@ High-conflict lanes:
 
 - Scenes, prefabs, ScriptableObject assets, generated `.meta` files, package files, and project settings.
 - Only one worker should touch a high-conflict lane at a time.
+- Use `match3-scene-agent` for explicitly assigned scene/prefab/SO asset ownership.
+- Use `match3-verify-agent` for Unity Editor/Game View verification and evidence capture.
 
 Use Unity MCP through stdio unless the user explicitly switches transport:
 
@@ -83,6 +85,9 @@ Project-local skills live under `.agents/skills`.
 - `match3-arch-review`: review changes and run architecture scans.
 - `match3-parallel-agent`: operate one worker in a git worktree.
 - `match3-team-orchestration`: coordinate multiple workers and preserve open questions.
+- `match3-ui-agent`: operate the UI lane without taking scene/prefab/asset ownership.
+- `match3-scene-agent`: operate single-owner scene, prefab, and ScriptableObject asset work.
+- `match3-verify-agent`: run Unity MCP, batchmode, visual checks, and evidence capture.
 
 Helper scripts live under `.agents/scripts`.
 

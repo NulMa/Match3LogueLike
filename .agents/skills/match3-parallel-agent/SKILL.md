@@ -13,9 +13,10 @@ Act as one isolated worker. Keep the lane narrow and leave clear handoff notes.
 2. Read the assigned task manifest in `.agents/tasks`.
 3. Run `git status --short`.
 4. Identify the owned lane:
-   - Safe: Board, Combat, Roguelike, UI, Data, Tests, Docs.
+   - Safe: Board, Combat, Roguelike, UI, Data, Tests, Docs, Review.
+   - Single-owner: Scene and Verify.
    - High-conflict: scenes, prefabs, SO assets, `.meta`, `Packages`, `ProjectSettings`.
-5. If the task needs a high-conflict lane, state that it should be single-owner.
+5. If the task needs a high-conflict lane, use `match3-scene-agent` or leave it as a follow-up.
 6. If the task needs SO asset, prefab, scene, package, project setting, or localization table edits, stop and leave it as an open question unless this worker was explicitly assigned that single-owner lane.
 
 ## During Work

@@ -14,6 +14,8 @@ Use this workflow for gameplay/content/UI changes.
 - Roguelike: run state, map, rewards, relics, shop, rest, events.
 - Data: SO schemas, enums, interfaces, config data.
 - UI: HUD, overlays, popups, skill bar, status icons, localization display.
+- Scene: explicitly assigned scene, prefab, and serialized asset work.
+- Verify: Unity MCP, batchmode, Game View, and evidence capture.
 
 If the task crosses lanes, design the EventBus contract first.
 

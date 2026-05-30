@@ -24,6 +24,10 @@ Worker Codex A/B/C...
   - Unity MCP stdio 사용
   - handoff block 작성
 
+Verify Codex
+  - clean merge workspace에서 Unity MCP와 batchmode 검증
+  - 시각 검증, evidence, OrPAD 보드 갱신 담당
+
 Human
   - 미결 질문 결정
   - 고충돌 파일 승인
@@ -38,6 +42,7 @@ Human
 | 작업 격리 | Codex worker별 git worktree | 변경 범위와 merge 충돌을 분리하기 쉬움 |
 | MCP transport | worker별 `stdio` | 확인 완료, 포트/HTTP/WebSocket 상태 의존 없음 |
 | Unity Editor | 코드/문서는 Editor 없이, 검증은 단일 merge workspace 우선 | 다중 Editor import 비용과 asset 상태 충돌을 피함 |
+| UI/Scene 전담 | 스킬과 lane은 즉시 분리, Editor는 병목 확인 후 확대 | 역할 분리 이점은 바로 얻고 다중 Editor 비용은 늦춤 |
 | ScriptableObject `.asset` | 초기에는 Human-only 또는 Data worker 단일 소유 | serialized asset 충돌과 의도치 않은 밸런스 변경 방지 |
 | Localization table | UI worker는 key만 추가, table 수정은 후속 단일 owner | UI 병렬화와 localization 충돌 방지의 절충 |
 | 결과 관리 | POC는 로컬 브랜치 merge, 안정화 후 중요한 작업은 PR | 초반 속도와 이후 리뷰 기록 사이의 절충 |
@@ -53,9 +58,11 @@ Human
 | Combat | `Assets/_Project/Scripts/Combat` | 턴, HP, 스킬, 상태이상, 적 행동 |
 | Roguelike | `Assets/_Project/Scripts/Roguelike` | 런, 맵, 보상, 유물, 상점 |
 | UI | `Assets/_Project/Scripts/UI` | HUD, 팝업, 오버레이, 표시 로직 |
+| Scene | `Assets/_Project/Scenes`, `Assets/_Project/Prefabs`, `Assets/_Project/ScriptableObjects` | 단일 소유 scene/prefab/SO asset 변경 |
 | Data | `Assets/_Project/Scripts/Data` | enum, SO 스키마, config 모델 |
 | Tests | `Assets/Tests` | EditMode/PlayMode 테스트 |
 | Docs | `documents`, `AGENTS.md`, `.agents` | 문서, 스킬, 운영 규칙 |
+| Verify | `.agents/evidence`, `.agents/runtime`, `documents/dev` | Unity 검증, evidence, OrPAD 보드 |
 
 단일 소유 lane:
 
@@ -67,6 +74,16 @@ Human
 | `Packages`, `ProjectSettings` | 전체 프로젝트 상태에 영향 |
 | Localization table asset | 키 충돌과 serialized asset 충돌 가능 |
 
+## 전담 스킬 구성
+
+| 스킬 | 사용 시점 | 소유 범위 | 검증/출력 |
+|------|----------|----------|-----------|
+| `match3-ui-agent` | UI 코드, HUD, overlay, reward UI, localization projection | `Assets/_Project/Scripts/UI/**`, UI tests, 필요한 EventBus events | PlayMode 테스트, console 확인 요청, 시각 검증 follow-up |
+| `match3-scene-agent` | scene, prefab, SO asset, serialized layout 변경 | 지정된 scene/prefab/SO asset과 관련 `.meta` | Unity Editor/MCP console, diff stat, visual note |
+| `match3-verify-agent` | merge 검증, batchmode, Game View, OrPAD/evidence | `.agents/evidence/**`, runtime board, 검증 문서 | evidence file, test XML/log path, residual risk |
+
+운영 기본값은 `다수 코드 worker + 단일 verify Editor`다. UI와 Scene worker는 스킬상 분리하지만, 자기 Editor를 여는 것은 병목이 확인된 뒤 task 단위로 허용한다.
+
 ## Worktree 운영
 
 권장 경로:
@@ -76,6 +93,8 @@ C:\Unity\Match3LogueLike
 C:\Unity\agents\match3-board
 C:\Unity\agents\match3-combat
 C:\Unity\agents\match3-ui
+C:\Unity\agents\match3-scene
+C:\Unity\agents\match3-verify
 C:\Unity\agents\match3-tests
 ```
 
@@ -85,6 +104,8 @@ C:\Unity\agents\match3-tests
 agent/board/<short-task>
 agent/combat/<short-task>
 agent/ui/<short-task>
+agent/scene/<short-task>
+agent/verify/<short-task>
 agent/tests/<short-task>
 ```
 
@@ -129,6 +150,13 @@ uvx --from mcpforunityserver mcp-for-unity --transport stdio
 
 병렬 작업에서는 worker마다 별도 stdio MCP 프로세스를 둔다. 하나의 Unity Editor를 여러 worker가 동시에 조작하는 구조는 기본 금지다.
 
+### Batchmode와 Editor 검증 구분
+
+- Batchmode: 반복 가능한 PlayMode/EditMode 테스트와 CI식 증거에 사용한다.
+- Editor MCP/Game View: 시각 배치, scene 상태, 입력 흐름, hierarchy 확인에 사용한다.
+- 기본은 `match3-verify-agent`가 clean merge workspace에서 Editor 1개를 소유한다.
+- `match3-ui-agent` 또는 `match3-scene-agent`가 전용 Editor를 쓰려면 task manifest에 그 사실과 단일 소유 파일을 명시한다.
+
 ## Team Workflow
 
 1. Coordinator가 목표와 성공 기준을 쓴다.
@@ -151,6 +179,16 @@ uvx --from mcpforunityserver mcp-for-unity --transport stdio
 12. 병합 순서는 Data/Event -> Domain -> UI -> Tests/Docs 순서로 잡는다.
 13. 최종 merge workspace에서 Unity console/test를 확인한다.
 14. POC 동안에는 `show-agent-board.ps1` 출력으로 task/worker/handoff 상태를 추적하고, 필요성이 확인되면 OrPAD에 evidence board로 옮긴다.
+
+## Editor 확장 기준
+
+다음 중 하나가 반복되면 UI 또는 Scene 전용 Editor/MCP를 연다.
+
+- Verify lane 대기 때문에 UI/Scene 작업이 하루 2회 이상 막힌다.
+- Game View 확인 없이는 같은 유형의 결함이 반복된다.
+- scene/prefab/SO asset 변경이 코드 변경과 독립적으로 2개 이상 병렬 진행된다.
+
+전용 Editor를 열 때도 같은 scene, prefab, SO asset은 단일 owner만 수정한다.
 
 ## Handoff 형식
 

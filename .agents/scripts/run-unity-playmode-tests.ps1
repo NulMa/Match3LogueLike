@@ -47,7 +47,6 @@ New-Item -ItemType Directory -Force -Path (Split-Path $logFullPath -Parent) | Ou
 
 $args = @(
     "-batchmode",
-    "-quit",
     "-projectPath", $ProjectPath,
     "-runTests",
     "-testPlatform", "PlayMode",
@@ -68,8 +67,12 @@ $args | ForEach-Object { Write-Output "  $_" }
 $process = Start-Process -FilePath $unityExe -ArgumentList $args -Wait -PassThru -NoNewWindow
 Write-Output "Unity exit code: $($process.ExitCode)"
 
+$missingResults = -not (Test-Path -LiteralPath $resultsFullPath)
 if (Test-Path -LiteralPath $resultsFullPath) {
     Write-Output "Test results written: $resultsFullPath"
+}
+else {
+    Write-Output "Test results missing: $resultsFullPath"
 }
 if (Test-Path -LiteralPath $logFullPath) {
     Write-Output "Log written: $logFullPath"
@@ -80,10 +83,11 @@ if (Test-Path -LiteralPath $logFullPath) {
     }
 }
 
-if ($process.ExitCode -ne 0) {
+if ($process.ExitCode -ne 0 -or $missingResults) {
     New-Item -ItemType Directory -Force -Path $EvidenceDir | Out-Null
     $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
     $evidencePath = Join-Path $EvidenceDir "$timestamp-unity-playmode.md"
+    $effectiveExitCode = if ($process.ExitCode -ne 0) { $process.ExitCode } else { 3 }
     $evidence = @(
         "# Unity PlayMode Evidence",
         "",
@@ -91,7 +95,9 @@ if ($process.ExitCode -ne 0) {
         "Unity: $unityExe",
         "Project: $ProjectPath",
         "TestFilter: $TestFilter",
-        "ExitCode: $($process.ExitCode)",
+        "ExitCode: $effectiveExitCode",
+        "UnityProcessExitCode: $($process.ExitCode)",
+        "ResultsMissing: $missingResults",
         "Results: $resultsFullPath",
         "Log: $logFullPath",
         "",
@@ -108,7 +114,7 @@ if ($process.ExitCode -ne 0) {
     }
     Set-Content -LiteralPath $evidencePath -Value $evidence -Encoding UTF8
     Write-Output "Evidence written: $evidencePath"
-    exit $process.ExitCode
+    exit $effectiveExitCode
 }
 
 New-Item -ItemType Directory -Force -Path $EvidenceDir | Out-Null

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Verify Agent"
+  short_description: "Run Unity MCP, batchmode, and merge verification."
+  default_prompt: "Use this skill for Match3LogueLike final verification and evidence capture."

@@ -15,7 +15,9 @@ Split by ownership lane, not by arbitrary file count:
 - Combat worker: turn flow, enemies, skills, statuses, damage, resources.
 - Roguelike worker: run state, map, rewards, relics, shops, rest/events.
 - UI worker: HUD, overlays, popups, localization projections.
+- Scene worker: single-owner scenes, prefabs, SO assets, and visual composition.
 - Data worker: SO schema, enums, config models.
+- Verify worker: Unity MCP, batchmode tests, visual checks, evidence, OrPAD board.
 - Test/docs worker: tests, scans, docs, handoff cleanup.
 
 Keep scenes, prefabs, SO assets, `.meta`, `Packages`, and `ProjectSettings` single-owner unless the user explicitly accepts the conflict risk.
@@ -31,6 +33,8 @@ C:\Unity\Match3LogueLike                 main human/merge workspace
 C:\Unity\agents\match3-board             Board worker
 C:\Unity\agents\match3-combat            Combat worker
 C:\Unity\agents\match3-ui                UI worker
+C:\Unity\agents\match3-scene             Scene worker
+C:\Unity\agents\match3-verify            Verify worker
 C:\Unity\agents\match3-tests             review/tests worker
 ```
 
@@ -63,7 +67,7 @@ Run the real creation only after the main workspace is clean.
    - Data/events first.
    - Domain logic second.
    - UI/tests last.
-8. Run final Unity console/test check from one clean merge workspace.
+8. Run final Unity console/test check from one clean merge workspace with `match3-verify-agent`.
 9. Use `show-agent-board.ps1` as the lightweight board until OrPAD is introduced.
 
 ## Decision Policy
@@ -79,6 +83,7 @@ Defaults for this project:
 
 - SO `.asset` edits are Human-only or Data-worker single-owner during POC.
 - UI workers may add localization keys in code, but table edits are a follow-up single-owner task.
+- UI and Scene skills may be created now, but per-worker Editor instances are enabled only after verification becomes a measured bottleneck.
 - POC results merge locally. Important gameplay or release-impact changes move to PR after the workflow stabilizes.
 - Unity verification uses one clean merge workspace unless a worktree-specific Editor is explicitly assigned.
 

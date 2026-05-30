@@ -26,8 +26,19 @@ if (-not (Test-Path -LiteralPath $worktreePath)) {
     exit 1
 }
 
+$laneSkills = @{
+    ui     = "match3-ui-agent"
+    scene  = "match3-scene-agent"
+    verify = "match3-verify-agent"
+}
+$skills = @("match3-parallel-agent")
+if ($laneSkills.ContainsKey($manifest.lane)) {
+    $skills += $laneSkills[$manifest.lane]
+}
+$skillText = $skills -join " and "
+
 $prompt = @"
-Use the project-local skill match3-parallel-agent.
+Use the project-local skill(s): $skillText.
 
 Task manifest: $taskPath
 Lane: $($manifest.lane)

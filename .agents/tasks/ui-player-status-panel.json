@@ -1,0 +1,39 @@
+﻿{
+    "id":  "ui-player-status-panel",
+    "lane":  "ui",
+    "task":  "player-status-panel",
+    "goal":  "Implement the player status effect panel projection for StatusEffectEvent(IsToPlayer=true) without scene or prefab edits.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/_Project/Scripts/UI/**",
+                          "Assets/_Project/Scripts/Core/Events/**",
+                          "Assets/Tests/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task ui-player-status-panel",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+                         "Request verify-player-status-panel-poc for Unity console/Game View evidence if layout cannot be proven by tests."
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-ui-player-status-panel.md",
+    "references":  [
+                       "AGENTS.md",
+                       "documents/dev/dev-plan.md",
+                       "documents/dev/portrait-layout-qa.md",
+                       "documents/dev/open-questions-decisions.md",
+                       ".agents/skills/match3-ui-agent/SKILL.md"
+                   ],
+    "open_questions":  [
+                           "If a scene or prefab layout change is required, leave it as a match3-scene-agent follow-up rather than editing serialized assets."
+                       ]
+}

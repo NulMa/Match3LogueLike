@@ -1,0 +1,192 @@
+using Match3.Combat;
+using Match3.Core;
+using Match3.Data;
+using Match3.Roguelike;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Match3.Tests
+{
+    public class SaveManagerPhase1SmokeTests
+    {
+        private const string SaveKey = "RunSave_v1";
+
+        private SkillData _runtimeSkill;
+        private SkillModifierData _runtimeModifier;
+        private RelicData _runtimeRelic;
+
+        [SetUp]
+        public void SetUp()
+        {
+            EventBus.Clear();
+            SaveManager.DeleteSave();
+            RunState.Clear();
+            RelicManager.Clear();
+            PlayerPrefs.Save();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            EventBus.Clear();
+            SaveManager.DeleteSave();
+            RunState.Clear();
+            RelicManager.Clear();
+            PlayerPrefs.Save();
+
+            Destroy(_runtimeSkill);
+            Destroy(_runtimeModifier);
+            Destroy(_runtimeRelic);
+        }
+
+        [Test]
+        public void SaveSerializesRuntimePhase1RunState()
+        {
+            _runtimeSkill = CreateSkill("Smoke_Runtime_Strike");
+            _runtimeModifier = CreateModifier("Smoke_Runtime_Mod");
+            _runtimeRelic = CreateRelic("Smoke_Runtime_Relic");
+
+            RunManager.StartRun(maxHp: 91, seed: 13579, startingSkills: new[] { _runtimeSkill });
+            var selectedNode = FirstAvailableNode();
+            RunManager.SelectNode(selectedNode);
+            RunManager.CompleteCurrentNode();
+            RunManager.SetHp(37);
+            RunManager.AddGold(123);
+            RunState.AddModifier(_runtimeSkill, _runtimeModifier);
+            RelicManager.AddRelic(_runtimeRelic);
+
+            SaveManager.Save();
+
+            Assert.IsTrue(PlayerPrefs.HasKey(SaveKey));
+            var data = JsonUtility.FromJson<RunSaveData>(PlayerPrefs.GetString(SaveKey));
+
+            Assert.AreEqual(13579, data.Seed);
+            Assert.AreEqual(0, data.CurrentAct);
+            Assert.AreEqual(37, data.CurrentHp);
+            Assert.AreEqual(91, data.MaxHp);
+            Assert.AreEqual(123, data.Gold);
+            Assert.AreEqual(selectedNode.Row, data.CurrentNodeRow);
+            Assert.AreEqual(selectedNode.Col, data.CurrentNodeCol);
+            Assert.IsTrue(ContainsVisitedNode(data, 0, selectedNode.Row, selectedNode.Col));
+            Assert.IsTrue(Contains(data.SkillNames, _runtimeSkill.name));
+            Assert.IsTrue(ContainsSkillModifier(data, _runtimeSkill.name, _runtimeModifier.name));
+            Assert.IsTrue(Contains(data.RelicNames, _runtimeRelic.name));
+        }
+
+        [Test]
+        public void LoadRestoresResourceBackedPhase1RunState()
+        {
+            var catalog = Resources.Load<SaveCatalog>("SaveCatalog");
+            Assert.NotNull(catalog, "SaveCatalog must be present in Resources for SaveManager.Load.");
+
+            var skill = catalog.FindSkill("Skill_Attack_Strike");
+            var modifier = Resources.Load<SkillModifierData>("Modifiers/Mod_DamageFlat_5");
+            var relic = Resources.Load<RelicData>("Relics/Relic_Common_SwiftGlove");
+            Assert.NotNull(skill);
+            Assert.NotNull(modifier);
+            Assert.NotNull(relic);
+
+            RunManager.StartRun(maxHp: 96, seed: 24680, startingSkills: new[] { skill });
+            var selectedNode = FirstAvailableNode();
+            RunManager.SelectNode(selectedNode);
+            RunManager.CompleteCurrentNode();
+            RunManager.SetHp(42);
+            RunManager.AddGold(135);
+            RunState.AddModifier(skill, modifier);
+            RelicManager.AddRelic(relic);
+            SaveManager.Save();
+
+            int savedRow = selectedNode.Row;
+            int savedCol = selectedNode.Col;
+
+            RunState.Clear();
+            RelicManager.Clear();
+            RunManager.StartRun(maxHp: 10, seed: 1);
+
+            Assert.IsTrue(SaveManager.Load());
+
+            Assert.AreEqual(24680, RunManager.Seed);
+            Assert.AreEqual(0, RunManager.CurrentAct);
+            Assert.AreEqual(42, RunManager.CurrentHp);
+            Assert.AreEqual(96, RunManager.MaxHp);
+            Assert.AreEqual(135, RunManager.Gold);
+            Assert.NotNull(RunManager.CurrentNode);
+            Assert.AreEqual(savedRow, RunManager.CurrentNode.Row);
+            Assert.AreEqual(savedCol, RunManager.CurrentNode.Col);
+            Assert.IsTrue(RunManager.CurrentNode.IsVisited);
+            Assert.IsTrue(RunManager.Acts[0].Nodes[savedRow][savedCol].IsVisited);
+            Assert.That(RunManager.PlayerSkills, Has.Some.SameAs(skill));
+            Assert.That(RunState.GetModifiers(skill), Has.Some.SameAs(modifier));
+            Assert.That(RelicManager.OwnedRelics, Has.Some.SameAs(relic));
+        }
+
+        private static MapNode FirstAvailableNode()
+        {
+            foreach (var node in RunManager.AvailableNodes)
+                return node;
+            Assert.Fail("Run has no available node.");
+            return null;
+        }
+
+        private static bool ContainsVisitedNode(RunSaveData data, int act, int row, int col)
+        {
+            foreach (var node in data.VisitedNodes)
+                if (node.Act == act && node.Row == row && node.Col == col)
+                    return true;
+            return false;
+        }
+
+        private static bool ContainsSkillModifier(RunSaveData data, string skillName, string modName)
+        {
+            foreach (var entry in data.SkillModifiers)
+            {
+                if (entry.SkillName != skillName) continue;
+                if (Contains(entry.ModNames, modName)) return true;
+            }
+            return false;
+        }
+
+        private static bool Contains(System.Collections.Generic.IReadOnlyList<string> values, string value)
+        {
+            foreach (var item in values)
+                if (item == value)
+                    return true;
+            return false;
+        }
+
+        private static SkillData CreateSkill(string name)
+        {
+            var skill = ScriptableObject.CreateInstance<SkillData>();
+            skill.name = name;
+            skill.SkillName = name;
+            skill.Category = SkillCategory.Attack;
+            return skill;
+        }
+
+        private static SkillModifierData CreateModifier(string name)
+        {
+            var modifier = ScriptableObject.CreateInstance<Mod_DamageFlat>();
+            modifier.name = name;
+            modifier.Rarity = ModifierRarity.Common;
+            modifier.ApplicableTo = SkillCategoryFlags.Attack;
+            return modifier;
+        }
+
+        private static RelicData CreateRelic(string name)
+        {
+            var relic = ScriptableObject.CreateInstance<RelicData>();
+            relic.name = name;
+            relic.RelicName = name;
+            relic.Rarity = RelicRarity.Common;
+            relic.EffectType = RelicEffectType.SwapsPerTurn;
+            relic.Value = 1f;
+            return relic;
+        }
+
+        private static void Destroy(Object obj)
+        {
+            if (obj != null)
+                Object.DestroyImmediate(obj);
+        }
+    }
+}

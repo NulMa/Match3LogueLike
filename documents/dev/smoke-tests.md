@@ -32,6 +32,12 @@ Validate lightweight localization JSON tables:
 powershell -ExecutionPolicy Bypass -File .agents/scripts/test-localization-json.ps1
 ```
 
+Compile/run targeted save roundtrip coverage:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/run-unity-editmode-tests.ps1 -TestFilter Match3.Tests.SaveManagerPhase1SmokeTests
+```
+
 Current suites:
 
 - `node-overlay`: PlayMode raycast-click smoke for generated Rest, Event, and Shop overlay completion buttons.

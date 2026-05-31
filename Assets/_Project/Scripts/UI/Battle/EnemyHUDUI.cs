@@ -68,7 +68,10 @@ namespace Match3.UI
             if (_hpBar != null)
                 _hpBar.maxValue = evt.EnemyMaxHp;
             RefreshHp(evt.EnemyCurrentHp, evt.EnemyMaxHp);
-            if (_nameText != null) _nameText.text = evt.EnemyName;
+            if (_nameText != null)
+                _nameText.text = string.IsNullOrWhiteSpace(evt.EnemyName)
+                    ? L.Get("enemy.name.unknown")
+                    : evt.EnemyName;
             _currentTraits = evt.EnemyTraits;
         }
 

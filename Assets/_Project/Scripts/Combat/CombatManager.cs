@@ -199,8 +199,8 @@ namespace Match3.Combat
                 PlayerShield    = _player.Shield,
                 EnemyMaxHp      = _enemy.MaxHp,
                 EnemyCurrentHp  = _enemy.CurrentHp,
-                EnemyName       = enemyData?.EnemyName ?? "???",
-                EnemyTraits     = enemyData?.SpecialBehavior ?? EnemySpecialBehavior.None,
+                EnemyName       = enemyData != null ? enemyData.EnemyName : string.Empty,
+                EnemyTraits     = enemyData != null ? enemyData.SpecialBehavior : EnemySpecialBehavior.None,
             });
             EmitEnemyStatusChanged();
             EmitSwapCount();

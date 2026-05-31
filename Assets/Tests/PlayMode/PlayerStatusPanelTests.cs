@@ -22,6 +22,7 @@ namespace Match3.Tests
             LocalizationManager.SetLanguage("en");
             DestroyIfFound("PlayerHudStatusTestHost");
             DestroyIfFound("PlayerHudTooltipTestHost");
+            DestroyIfFound("EnemyHudFallbackNameTestHost");
         }
 
         [UnityTest]
@@ -137,6 +138,33 @@ namespace Match3.Tests
             Assert.AreEqual(29, hpBar.value);
             Assert.AreEqual("29/50", hpText.text);
             Assert.AreEqual(string.Empty, shieldText.text);
+        }
+
+        [Test]
+        public void EnemyHudUsesLocalizedFallbackForMissingEnemyName()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+
+            var host = new GameObject("EnemyHudFallbackNameTestHost");
+            host.AddComponent<RectTransform>();
+            var hud = host.AddComponent<EnemyHUDUI>();
+            var hpBar = CreateChild(host.transform, "EnemyHpBar").AddComponent<Slider>();
+            var nameText = CreateLabel(host.transform, "EnemyNameText");
+            var hpText = CreateLabel(host.transform, "EnemyHpText");
+
+            SetPrivateField(hud, "_hpBar", hpBar);
+            SetPrivateField(hud, "_hpText", hpText);
+            SetPrivateField(hud, "_nameText", nameText);
+
+            EventBus.Emit(new CombatStartedEvent
+            {
+                EnemyMaxHp = 20,
+                EnemyCurrentHp = 20,
+                EnemyName = string.Empty,
+            });
+
+            Assert.AreEqual("Unknown Enemy", nameText.text);
         }
 
         private static PlayerHUDUI CreateHud(out Transform statusRoot, out TooltipProbe tooltip)

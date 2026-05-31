@@ -1,6 +1,6 @@
 param(
     [string]$ProjectPath = "",
-    [string[]]$Suites = @("node-overlay", "battle-generated-ui", "reward-overlay", "map-event-system"),
+    [string[]]$Suites = @("node-overlay", "shop-flow", "battle-generated-ui", "reward-overlay", "map-event-system"),
     [switch]$ForceWhenEditorOpen
 )
 
@@ -14,10 +14,11 @@ if (-not $repoRoot) {
 Set-Location $repoRoot
 
 $filters = [ordered]@{
-    "node-overlay"     = "Match3.Tests.NodeOverlaySmokeTests"
+    "node-overlay"        = "Match3.Tests.NodeOverlaySmokeTests"
+    "shop-flow"           = "Match3.Tests.ShopFlowSmokeTests"
     "battle-generated-ui" = "Match3.Tests.GeneratedBattleUiSmokeTests"
-    "reward-overlay"   = "Match3.Tests.RewardOverlayTests"
-    "map-event-system" = "Match3.Tests.MapScreenEventSystemTests"
+    "reward-overlay"      = "Match3.Tests.RewardOverlayTests"
+    "map-event-system"    = "Match3.Tests.MapScreenEventSystemTests"
 }
 
 $unknown = @()

@@ -345,18 +345,8 @@ namespace Match3.UI
             int seed    = _currentNode?.NodeSeed ?? 0;
             int skillCount  = _shopConfig ? _shopConfig.SkillCount        : 2;
             int relicCount  = _shopConfig ? _shopConfig.RelicCount        : 1;
-            int skillPrice  = _shopConfig ? _shopConfig.SkillPrice        : 75;
-            int relicPrice  = _shopConfig ? _shopConfig.RelicPrice        : 150;
-            int potionPrice = _shopConfig ? _shopConfig.PotionPrice       : 50;
             int potionHeal  = _shopConfig ? _shopConfig.PotionHealPercent : 30;
             float discount  = Mathf.Clamp(RelicManager.GetShopDiscount(), 0f, 100f);
-            if (discount > 0f)
-            {
-                float mult  = 1f - discount / 100f;
-                skillPrice  = Mathf.Max(1, Mathf.RoundToInt(skillPrice  * mult));
-                relicPrice  = Mathf.Max(1, Mathf.RoundToInt(relicPrice  * mult));
-                potionPrice = Mathf.Max(1, Mathf.RoundToInt(potionPrice * mult));
-            }
 
             // 스킬 (플레이어 미보유 중 랜덤)
             if (_saveCatalog != null)
@@ -378,7 +368,7 @@ namespace Match3.UI
                     {
                         Key     = captured.name,
                         Label   = captured.SkillName,
-                        Price   = skillPrice,
+                        Price   = ShopPriceCalculator.SkillPrice(captured, _shopConfig, discount),
                         BgColor = new Color(0.18f, 0.35f, 0.65f),
                         Buy     = () => RunManager.AddSkill(captured),
                     });
@@ -389,7 +379,8 @@ namespace Match3.UI
             var allRelics = Resources.LoadAll<RelicData>("Relics");
             var availableRelics = new List<RelicData>();
             foreach (var r in allRelics)
-                if (!RelicManager.HasRelic(r)) availableRelics.Add(r);
+                if (r != null && r.Rarity != RelicRarity.Cursed && !RelicManager.HasRelic(r))
+                    availableRelics.Add(r);
 
             foreach (var relic in PickRandom(availableRelics, relicCount, seed ^ 0x1F2E_3D4C))
             {
@@ -398,7 +389,7 @@ namespace Match3.UI
                 {
                     Key     = captured.name,
                     Label   = captured.RelicName,
-                    Price   = relicPrice,
+                    Price   = ShopPriceCalculator.RelicPrice(captured, _shopConfig, discount),
                     BgColor = new Color(0.5f, 0.3f, 0.1f),
                     Buy     = () => RelicManager.AddRelic(captured),
                 });
@@ -410,7 +401,7 @@ namespace Match3.UI
             {
                 Key     = "potion",
                 Label   = L.Get("node.shop.potion", potionHeal),
-                Price   = potionPrice,
+                Price   = ShopPriceCalculator.PotionPrice(_shopConfig, discount),
                 BgColor = new Color(0.25f, 0.55f, 0.25f),
                 Buy     = () => RunManager.HealPercent(healPct / 100f),
             });
@@ -493,8 +484,46 @@ namespace Match3.UI
             tmp.alignment          = TextAlignmentOptions.Center;
             tmp.color              = Color.white;
             tmp.raycastTarget      = false;
-            tmp.enableWordWrapping = false;
+            tmp.textWrappingMode   = TextWrappingModes.NoWrap;
             tmp.overflowMode       = TextOverflowModes.Ellipsis;
+        }
+    }
+
+    public static class ShopPriceCalculator
+    {
+        private const int DefaultCommonSkillPrice = 75;
+        private const int DefaultRareSkillPrice = 150;
+        private const int DefaultCommonRelicPrice = 150;
+        private const int DefaultRareRelicPrice = 300;
+        private const int DefaultPotionPrice = 50;
+
+        public static int SkillPrice(SkillData skill, ShopConfig config, float discountPercent)
+        {
+            int basePrice = skill != null && skill.Rarity == SkillRarity.Rare
+                ? (config != null ? config.RareSkillPrice : DefaultRareSkillPrice)
+                : (config != null ? config.SkillPrice : DefaultCommonSkillPrice);
+            return ApplyDiscount(basePrice, discountPercent);
+        }
+
+        public static int RelicPrice(RelicData relic, ShopConfig config, float discountPercent)
+        {
+            int basePrice = relic != null && relic.Rarity == RelicRarity.Rare
+                ? (config != null ? config.RareRelicPrice : DefaultRareRelicPrice)
+                : (config != null ? config.RelicPrice : DefaultCommonRelicPrice);
+            return ApplyDiscount(basePrice, discountPercent);
+        }
+
+        public static int PotionPrice(ShopConfig config, float discountPercent)
+        {
+            int basePrice = config != null ? config.PotionPrice : DefaultPotionPrice;
+            return ApplyDiscount(basePrice, discountPercent);
+        }
+
+        private static int ApplyDiscount(int basePrice, float discountPercent)
+        {
+            float clampedDiscount = Mathf.Clamp(discountPercent, 0f, 100f);
+            float multiplier = 1f - clampedDiscount / 100f;
+            return Mathf.Max(1, Mathf.RoundToInt(basePrice * multiplier));
         }
     }
 }

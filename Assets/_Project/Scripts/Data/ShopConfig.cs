@@ -6,7 +6,9 @@ namespace Match3.Data
     public class ShopConfig : ScriptableObject
     {
         public int SkillPrice        = 75;
+        public int RareSkillPrice    = 150;
         public int RelicPrice        = 150;
+        public int RareRelicPrice    = 300;
         public int PotionPrice       = 50;
         public int PotionHealPercent = 30;
         public int SkillCount        = 2;

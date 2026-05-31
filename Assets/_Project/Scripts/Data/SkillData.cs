@@ -2,12 +2,19 @@ using UnityEngine;
 
 namespace Match3.Data
 {
+    public enum SkillRarity
+    {
+        Common,
+        Rare,
+    }
+
     [CreateAssetMenu(fileName = "Skill_New", menuName = "Match3/SkillData")]
     public class SkillData : ScriptableObject
     {
         public string        SkillName;
         public string        Description;
         public Sprite        Icon;
+        public SkillRarity   Rarity;
         public SkillCategory Category;
         public ResourceCost[] Costs;      // 발동 코스트 (복수 색 가능)
         public int           BaseAttackBonus;   // 부여할 턴 공격력 보너스

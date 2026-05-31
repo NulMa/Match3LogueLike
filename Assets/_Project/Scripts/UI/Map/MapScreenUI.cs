@@ -138,7 +138,11 @@ namespace Match3.UI
             newRunRT.offsetMax = Vector2.zero;
             SetImg(newRunGO, new Color(0.55f, 0.15f, 0.15f, 0.9f));
             var newRunBtn = newRunGO.AddComponent<Button>();
-            newRunBtn.onClick.AddListener(() => GameFlowController.Instance?.RestartRun());
+            newRunBtn.onClick.AddListener(() =>
+            {
+                if (GameFlowController.Instance != null)
+                    GameFlowController.Instance.RestartRun();
+            });
 
             var newRunLabel = MakeRT("Label", newRunGO.transform);
             var newRunLabelRT = newRunLabel.GetComponent<RectTransform>();
@@ -339,7 +343,9 @@ namespace Match3.UI
 
         private void SetImg(GameObject go, Color color)
         {
-            var img    = go.GetComponent<Image>() ?? go.AddComponent<Image>();
+            var img = go.GetComponent<Image>();
+            if (img == null)
+                img = go.AddComponent<Image>();
             img.sprite   = WhiteSprite;
             img.material = _uiMaterial != null && _uiMaterial.HasProperty("_Stencil")
                 ? _uiMaterial
@@ -354,9 +360,10 @@ namespace Match3.UI
             {
                 if (_whiteSprite != null) return _whiteSprite;
                 var tex    = new Texture2D(4, 4) { filterMode = FilterMode.Point };
-                var pixels = new Color[16];
-                System.Array.Fill(pixels, Color.white);
-                tex.SetPixels(pixels);
+                var pixels = new Color32[16];
+                for (int i = 0; i < pixels.Length; i++)
+                    pixels[i] = Color.white;
+                tex.SetPixels32(pixels);
                 tex.Apply();
                 _whiteSprite = Sprite.Create(tex, new Rect(0, 0, 4, 4), Vector2.one * 0.5f, 4f);
                 return _whiteSprite;

@@ -24,7 +24,8 @@ namespace Match3.UI
             _canvasGroup = GetComponent<CanvasGroup>();
             if (_canvasGroup == null) _canvasGroup = gameObject.AddComponent<CanvasGroup>();
             Hide();
-            _retryButton?.onClick.AddListener(OnRetryPressed);
+            if (_retryButton != null)
+                _retryButton.onClick.AddListener(OnRetryPressed);
         }
 
         private void OnEnable()

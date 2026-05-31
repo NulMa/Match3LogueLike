@@ -24,6 +24,7 @@ namespace Match3.Tests
             DestroyIfFound("RelicRewardCanvas");
             DestroyIfFound("ModifierRewardUITestHost");
             DestroyIfFound("RewardOverlayTestAudioListener");
+            DestroyIfFound("RewardOverlayTestEventSystem");
         }
 
         [UnityTest]
@@ -57,6 +58,102 @@ namespace Match3.Tests
             Assert.NotNull(canvas);
             Assert.IsTrue(canvas.transform.IsChildOf(host.transform));
             Assert.IsTrue(canvas.activeInHierarchy);
+        }
+
+        [UnityTest]
+        public IEnumerator RelicRewardChoiceRaycastClickEmitsRelicAndHidesOverlay()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+            UiSmokeTestDriver.EnsureEventSystem("RewardOverlayTestEventSystem");
+
+            var host = new GameObject("RelicRewardUITestHost");
+            host.AddComponent<RelicRewardUI>();
+            var relic = CreateRelic("Choice Relic");
+
+            RelicData acquiredRelic = null;
+            int acquiredGold = -1;
+            System.Action<RelicAcquiredEvent> onAcquired = evt =>
+            {
+                acquiredRelic = evt.Relic;
+                acquiredGold = evt.GoldEarned;
+            };
+            EventBus.Subscribe(onAcquired);
+
+            yield return null;
+
+            EventBus.Emit(new ShowRelicRewardEvent
+            {
+                Choices = new[] { relic },
+                GoldEarned = 19,
+            });
+
+            yield return null;
+
+            var canvas = FindRelicRewardCanvas(host);
+            Assert.NotNull(canvas);
+            string common = LocalizationManager.Get("rarity.common");
+            string label = LocalizationManager.Get("relic_reward.rarity_label", common, relic.RelicName);
+            var choiceButton = UiSmokeTestDriver.FindButtonByText(canvas, label);
+            Assert.NotNull(choiceButton);
+
+            UiSmokeTestDriver.ClickThroughGraphicRaycaster(canvas, choiceButton);
+            yield return null;
+
+            EventBus.Unsubscribe(onAcquired);
+            Assert.AreSame(relic, acquiredRelic);
+            Assert.AreEqual(19, acquiredGold);
+            Assert.IsFalse(canvas.activeSelf);
+
+            Object.Destroy(relic);
+        }
+
+        [UnityTest]
+        public IEnumerator RelicRewardSkipRaycastClickEmitsGoldOnlyAndHidesOverlay()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+            UiSmokeTestDriver.EnsureEventSystem("RewardOverlayTestEventSystem");
+
+            var host = new GameObject("RelicRewardUITestHost");
+            host.AddComponent<RelicRewardUI>();
+            var relic = CreateRelic("Skipped Relic");
+
+            RelicData acquiredRelic = relic;
+            int acquiredGold = -1;
+            System.Action<RelicAcquiredEvent> onAcquired = evt =>
+            {
+                acquiredRelic = evt.Relic;
+                acquiredGold = evt.GoldEarned;
+            };
+            EventBus.Subscribe(onAcquired);
+
+            yield return null;
+
+            EventBus.Emit(new ShowRelicRewardEvent
+            {
+                Choices = new[] { relic },
+                GoldEarned = 23,
+            });
+
+            yield return null;
+
+            var canvas = FindRelicRewardCanvas(host);
+            Assert.NotNull(canvas);
+            var skipButton = UiSmokeTestDriver.FindButtonByText(canvas, LocalizationManager.Get("relic_reward.no_reward"));
+            Assert.NotNull(skipButton);
+
+            UiSmokeTestDriver.ClickThroughGraphicRaycaster(canvas, skipButton);
+            yield return null;
+
+            EventBus.Unsubscribe(onAcquired);
+            Assert.Null(acquiredRelic);
+            Assert.AreEqual(23, acquiredGold);
+            Assert.IsFalse(canvas.activeSelf);
+
+            Object.Destroy(relic);
         }
 
         [UnityTest]
@@ -216,6 +313,17 @@ namespace Match3.Tests
             relic.Description = "Test relic description.";
             relic.Rarity = RelicRarity.Common;
             return relic;
+        }
+
+        private static GameObject FindRelicRewardCanvas(GameObject host)
+        {
+            foreach (var candidate in host.GetComponentsInChildren<Canvas>(true))
+            {
+                if (candidate.gameObject.name == "RelicRewardCanvas")
+                    return candidate.gameObject;
+            }
+
+            return null;
         }
 
         private static ModifierRewardUI CreateModifierRewardUi(

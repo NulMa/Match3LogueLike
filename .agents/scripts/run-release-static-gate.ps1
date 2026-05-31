@@ -94,6 +94,9 @@ Invoke-GateStep "git status" {
 Invoke-GateStep "localization json" {
     powershell -ExecutionPolicy Bypass -File .agents/scripts/test-localization-json.ps1
 }
+Invoke-GateStep "ui localization guard" {
+    powershell -ExecutionPolicy Bypass -File .agents/scripts/test-ui-localization-guard.ps1
+}
 Invoke-GateStep "architecture bans" {
     powershell -ExecutionPolicy Bypass -File .agents/scripts/test-architecture-bans.ps1
 }

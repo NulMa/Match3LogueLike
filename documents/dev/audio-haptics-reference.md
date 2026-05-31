@@ -20,3 +20,34 @@
 - Candy Crush sound reference: https://candycrush.fandom.com/wiki/Sound
 - Candy Crush audio feedback analysis: https://www.gamedeveloper.com/audio/why-candy-crush-saga-is-so-engaging---an-audio-breakdown
 - Android haptics guide: https://developer.android.com/develop/ui/views/haptics
+
+## Replacement contract
+
+Current SFX/BGM are procedural placeholder clips generated at runtime. They are not sourced from external asset packs.
+
+Drop final audio clips into these Resources paths to override the placeholders without code changes:
+
+### SFX
+
+- `Assets/Resources/Audio/Sfx/SFX_Match.*`
+- `Assets/Resources/Audio/Sfx/SFX_Cascade.*`
+- `Assets/Resources/Audio/Sfx/SFX_Special.*`
+- `Assets/Resources/Audio/Sfx/SFX_Skill.*`
+- `Assets/Resources/Audio/Sfx/SFX_EnemyHit.*`
+- `Assets/Resources/Audio/Sfx/SFX_PlayerHit.*`
+- `Assets/Resources/Audio/Sfx/SFX_Heal.*`
+- `Assets/Resources/Audio/Sfx/SFX_Reward.*`
+
+### BGM
+
+- `Assets/Resources/Audio/Bgm/BGM_Map_Act1.*`
+- `Assets/Resources/Audio/Bgm/BGM_Map_Act2.*`
+- `Assets/Resources/Audio/Bgm/BGM_Map_Act3.*`
+- `Assets/Resources/Audio/Bgm/BGM_Battle_Act1.*`
+- `Assets/Resources/Audio/Bgm/BGM_Battle_Act2.*`
+- `Assets/Resources/Audio/Bgm/BGM_Battle_Act3.*`
+- `Assets/Resources/Audio/Bgm/BGM_Elite.*`
+- `Assets/Resources/Audio/Bgm/BGM_Boss.*`
+- `Assets/Resources/Audio/Bgm/BGM_Quiet.*`
+
+Keep imported clip names equal to the file names above so `Resources.Load<AudioClip>()` resolves them consistently. Addressables can later replace this lookup layer while preserving the same logical IDs.

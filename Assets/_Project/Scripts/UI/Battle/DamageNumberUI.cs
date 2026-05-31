@@ -236,14 +236,20 @@ namespace Match3.UI
 
         private void BuildClips()
         {
-            _matchClip     = MakeTone("SFX_Match",     720f,  940f, 0.065f, Wave.Sine);
-            _cascadeClip   = MakeTone("SFX_Cascade",   820f, 1220f, 0.075f, Wave.Triangle);
-            _specialClip   = MakeTone("SFX_Special",   220f,  880f, 0.16f,  Wave.Saw);
-            _skillClip     = MakeTone("SFX_Skill",     420f,  620f, 0.12f,  Wave.Square);
-            _enemyHitClip  = MakeTone("SFX_EnemyHit",  160f,  110f, 0.09f,  Wave.Noise);
-            _playerHitClip = MakeTone("SFX_PlayerHit", 120f,   70f, 0.12f,  Wave.Noise);
-            _healClip      = MakeTone("SFX_Heal",      520f,  900f, 0.14f,  Wave.Sine);
-            _rewardClip    = MakeTone("SFX_Reward",    660f, 1320f, 0.12f,  Wave.Triangle);
+            _matchClip     = LoadSfxOrTone("SFX_Match",     720f,  940f, 0.065f, Wave.Sine);
+            _cascadeClip   = LoadSfxOrTone("SFX_Cascade",   820f, 1220f, 0.075f, Wave.Triangle);
+            _specialClip   = LoadSfxOrTone("SFX_Special",   220f,  880f, 0.16f,  Wave.Saw);
+            _skillClip     = LoadSfxOrTone("SFX_Skill",     420f,  620f, 0.12f,  Wave.Square);
+            _enemyHitClip  = LoadSfxOrTone("SFX_EnemyHit",  160f,  110f, 0.09f,  Wave.Noise);
+            _playerHitClip = LoadSfxOrTone("SFX_PlayerHit", 120f,   70f, 0.12f,  Wave.Noise);
+            _healClip      = LoadSfxOrTone("SFX_Heal",      520f,  900f, 0.14f,  Wave.Sine);
+            _rewardClip    = LoadSfxOrTone("SFX_Reward",    660f, 1320f, 0.12f,  Wave.Triangle);
+        }
+
+        private static AudioClip LoadSfxOrTone(string name, float startFreq, float endFreq, float duration, Wave wave)
+        {
+            var clip = Resources.Load<AudioClip>("Audio/Sfx/" + name);
+            return clip != null ? clip : MakeTone(name, startFreq, endFreq, duration, wave);
         }
 
         private static AudioClip MakeTone(string name, float startFreq, float endFreq, float duration, Wave wave)
@@ -456,15 +462,21 @@ namespace Match3.UI
 
         private void BuildClips()
         {
-            _mapClips[0] = MakeLoop("BGM_Map_Act1", 45, 82f, 0.55f, false);
-            _mapClips[1] = MakeLoop("BGM_Map_Act2", 48, 86f, 0.62f, false);
-            _mapClips[2] = MakeLoop("BGM_Map_Act3", 43, 90f, 0.7f, false);
-            _battleClips[0] = MakeLoop("BGM_Battle_Act1", 45, 104f, 0.72f, true);
-            _battleClips[1] = MakeLoop("BGM_Battle_Act2", 48, 110f, 0.82f, true);
-            _battleClips[2] = MakeLoop("BGM_Battle_Act3", 43, 116f, 0.92f, true);
-            _eliteClip = MakeLoop("BGM_Elite", 50, 122f, 0.95f, true);
-            _bossClip = MakeLoop("BGM_Boss", 38, 128f, 1f, true);
-            _quietClip = MakeLoop("BGM_Quiet", 45, 72f, 0.35f, false);
+            _mapClips[0] = LoadBgmOrLoop("BGM_Map_Act1", 45, 82f, 0.55f, false);
+            _mapClips[1] = LoadBgmOrLoop("BGM_Map_Act2", 48, 86f, 0.62f, false);
+            _mapClips[2] = LoadBgmOrLoop("BGM_Map_Act3", 43, 90f, 0.7f, false);
+            _battleClips[0] = LoadBgmOrLoop("BGM_Battle_Act1", 45, 104f, 0.72f, true);
+            _battleClips[1] = LoadBgmOrLoop("BGM_Battle_Act2", 48, 110f, 0.82f, true);
+            _battleClips[2] = LoadBgmOrLoop("BGM_Battle_Act3", 43, 116f, 0.92f, true);
+            _eliteClip = LoadBgmOrLoop("BGM_Elite", 50, 122f, 0.95f, true);
+            _bossClip = LoadBgmOrLoop("BGM_Boss", 38, 128f, 1f, true);
+            _quietClip = LoadBgmOrLoop("BGM_Quiet", 45, 72f, 0.35f, false);
+        }
+
+        private static AudioClip LoadBgmOrLoop(string name, int rootMidi, float tempo, float intensity, bool drums)
+        {
+            var clip = Resources.Load<AudioClip>("Audio/Bgm/" + name);
+            return clip != null ? clip : MakeLoop(name, rootMidi, tempo, intensity, drums);
         }
 
         private static AudioClip MakeLoop(string name, int rootMidi, float tempo, float intensity, bool drums)

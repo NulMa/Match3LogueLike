@@ -39,8 +39,13 @@ namespace Match3.UI
 
         private void OnRunEnd(RunEndEvent evt)
         {
+            if (!evt.IsVictory)
+            {
+                Hide();
+                return;
+            }
+
             _pending = evt;
-            if (!evt.IsVictory) ShowResult(evt);
             // 승리는 렐릭 선택(RelicAcquiredEvent) 후 표시
         }
 

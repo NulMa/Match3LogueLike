@@ -87,6 +87,8 @@ namespace Match3.Board
 
         private void OnTurnEnded(TurnEndedEvent _)
         {
+            _isDragging = false;
+            _swapsRemaining = 0;
             _spawner.TickSeals();
             TickDecayTiles();
         }
@@ -112,8 +114,15 @@ namespace Match3.Board
             if (data != null) _grid[pick.x, pick.y].Initialize(data);
         }
 
-        private void OnSwapUsed(SwapUsedEvent evt) =>
+        private void OnSwapUsed(SwapUsedEvent evt)
+        {
             _swapsRemaining = evt.SwapsRemaining;
+            if (_swapsRemaining >= evt.SwapsPerTurn)
+            {
+                _isDragging = false;
+                _isProcessing = false;
+            }
+        }
 
         private void OnSpawnBoardTile(SpawnBoardTileEvent evt)
         {

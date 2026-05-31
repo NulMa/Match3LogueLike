@@ -112,6 +112,12 @@ Invoke-GateStep "data build" {
 Invoke-GateStep "core build" {
     dotnet build Match3.Core.csproj --no-restore
 }
+Invoke-GateStep "meta build" {
+    dotnet build Match3.Meta.csproj --no-restore
+}
+Invoke-GateStep "ads build" {
+    dotnet build Match3.Ads.csproj --no-restore
+}
 Invoke-GateStep "board build" {
     dotnet build Match3.Board.csproj --no-restore
 }

@@ -23,14 +23,9 @@ namespace Match3.UI
         private List<SkillSlotUI>                   _slots = new();
         private int                                 _currentIndex;
         private IReadOnlyDictionary<GemColor, int>  _resources;
-        private const float MinCardWidth = 220f;
-        private const float CardHeight = 156f;
-        private const float CardSpacing = 14f;
-        private const float TouchTargetSize = 52f;
 
         private void Awake()
         {
-            ConfigureLayout();
             if (_leftButton != null) _leftButton.onClick.AddListener(() => ScrollTo(_currentIndex - 1));
             if (_rightButton != null) _rightButton.onClick.AddListener(() => ScrollTo(_currentIndex + 1));
         }
@@ -59,7 +54,6 @@ namespace Match3.UI
             foreach (var skill in _skills)
             {
                 var slot = Instantiate(_slotPrefab, _slotRoot);
-                ConfigureSlot(slot);
                 slot.Initialize(skill, OnSlotClicked, _infoPopup, GetRelicCostDelta);
                 _slots.Add(slot);
             }
@@ -99,7 +93,7 @@ namespace Match3.UI
 
             if (_scrollRect != null)
             {
-                float targetX = -_currentIndex * (_cardWidth + CardSpacing);
+                float targetX = -_currentIndex * _cardWidth;
                 _scrollRect.content.anchoredPosition =
                     new Vector2(targetX, _scrollRect.content.anchoredPosition.y);
             }
@@ -124,70 +118,6 @@ namespace Match3.UI
             foreach (var s in _slots)
                 Destroy(s.gameObject);
             _slots.Clear();
-        }
-
-        private void ConfigureLayout()
-        {
-            _cardWidth = Mathf.Max(_cardWidth, MinCardWidth);
-
-            if (_scrollRect != null)
-            {
-                _scrollRect.horizontal = true;
-                _scrollRect.vertical = false;
-                _scrollRect.movementType = ScrollRect.MovementType.Elastic;
-                _scrollRect.inertia = true;
-            }
-
-            if (_slotRoot != null)
-            {
-                var layout = _slotRoot.GetComponent<HorizontalLayoutGroup>();
-                if (layout == null) layout = _slotRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
-                layout.spacing = CardSpacing;
-                layout.childAlignment = TextAnchor.MiddleLeft;
-                layout.childControlWidth = false;
-                layout.childControlHeight = false;
-                layout.childForceExpandWidth = false;
-                layout.childForceExpandHeight = false;
-            }
-
-            ConfigureArrowButton(_leftButton);
-            ConfigureArrowButton(_rightButton);
-        }
-
-        private void ConfigureSlot(SkillSlotUI slot)
-        {
-            if (slot == null) return;
-
-            var rect = slot.GetComponent<RectTransform>();
-            if (rect != null)
-                rect.sizeDelta = new Vector2(_cardWidth, CardHeight);
-
-            var layout = slot.GetComponent<LayoutElement>();
-            if (layout == null) layout = slot.gameObject.AddComponent<LayoutElement>();
-            layout.minWidth = _cardWidth;
-            layout.preferredWidth = _cardWidth;
-            layout.minHeight = CardHeight;
-            layout.preferredHeight = CardHeight;
-            layout.flexibleWidth = 0f;
-            layout.flexibleHeight = 0f;
-        }
-
-        private static void ConfigureArrowButton(Button button)
-        {
-            if (button == null) return;
-
-            var rect = button.GetComponent<RectTransform>();
-            if (rect != null)
-                rect.sizeDelta = new Vector2(
-                    Mathf.Max(rect.sizeDelta.x, TouchTargetSize),
-                    Mathf.Max(rect.sizeDelta.y, TouchTargetSize));
-
-            var layout = button.GetComponent<LayoutElement>();
-            if (layout == null) layout = button.gameObject.AddComponent<LayoutElement>();
-            layout.minWidth = TouchTargetSize;
-            layout.minHeight = TouchTargetSize;
-            layout.preferredWidth = Mathf.Max(layout.preferredWidth, TouchTargetSize);
-            layout.preferredHeight = Mathf.Max(layout.preferredHeight, TouchTargetSize);
         }
     }
 }

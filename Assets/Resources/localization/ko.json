@@ -73,6 +73,8 @@
   "gameover.restart": "다시 시작",
   "gameover.quit": "메인 메뉴",
 
+  "tutorial.first.close": "닫기",
+
   "rarity.common": "일반",
   "rarity.rare": "희귀",
   "rarity.cursed": "저주"

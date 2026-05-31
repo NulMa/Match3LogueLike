@@ -19,9 +19,6 @@ namespace Match3.UI
         [SerializeField] private TMP_Text _costText;
 
         private const float HOLD_THRESHOLD = 0.5f;
-        private const float CardWidth = 220f;
-        private const float CardHeight = 156f;
-        private const float TouchTargetSize = 96f;
 
         private SkillInstance                _skill;
         private System.Action<SkillInstance> _onClicked;
@@ -41,7 +38,6 @@ namespace Match3.UI
 
         public void Initialize(SkillInstance skill, System.Action<SkillInstance> onClicked, SkillInfoPopupUI infoPopup, System.Func<int> getRelicCostDelta = null)
         {
-            ConfigureLayout();
             _skill             = skill;
             _onClicked         = onClicked;
             _infoPopup         = infoPopup;
@@ -318,54 +314,5 @@ namespace Match3.UI
             _readyPulseCoroutine = null;
         }
 
-        private void ConfigureLayout()
-        {
-            var rect = GetComponent<RectTransform>();
-            if (rect != null && (rect.sizeDelta.x < CardWidth || rect.sizeDelta.y < CardHeight))
-                rect.sizeDelta = new Vector2(Mathf.Max(rect.sizeDelta.x, CardWidth), Mathf.Max(rect.sizeDelta.y, CardHeight));
-
-            var layout = GetComponent<LayoutElement>();
-            if (layout == null) layout = gameObject.AddComponent<LayoutElement>();
-            layout.minWidth = Mathf.Max(layout.minWidth, CardWidth);
-            layout.preferredWidth = Mathf.Max(layout.preferredWidth, CardWidth);
-            layout.minHeight = Mathf.Max(layout.minHeight, CardHeight);
-            layout.preferredHeight = Mathf.Max(layout.preferredHeight, CardHeight);
-            layout.flexibleWidth = 0f;
-            layout.flexibleHeight = 0f;
-
-            ConfigureButtonTarget();
-            ConfigureCostLabel();
-            ConfigureDimOverlay();
-        }
-
-        private void ConfigureButtonTarget()
-        {
-            if (_button == null) return;
-
-            var rect = _button.GetComponent<RectTransform>();
-            if (rect != null && (rect.sizeDelta.x < TouchTargetSize || rect.sizeDelta.y < TouchTargetSize))
-                rect.sizeDelta = new Vector2(Mathf.Max(rect.sizeDelta.x, TouchTargetSize), Mathf.Max(rect.sizeDelta.y, TouchTargetSize));
-
-            var layout = _button.GetComponent<LayoutElement>();
-            if (layout == null) layout = _button.gameObject.AddComponent<LayoutElement>();
-            layout.minWidth = Mathf.Max(layout.minWidth, TouchTargetSize);
-            layout.minHeight = Mathf.Max(layout.minHeight, TouchTargetSize);
-        }
-
-        private void ConfigureCostLabel()
-        {
-            if (_costText == null) return;
-            _costText.textWrappingMode = TextWrappingModes.NoWrap;
-            _costText.overflowMode = TextOverflowModes.Ellipsis;
-            _costText.fontSize = Mathf.Max(_costText.fontSize, 20f);
-            _costText.fontStyle |= FontStyles.Bold;
-        }
-
-        private void ConfigureDimOverlay()
-        {
-            if (_dimOverlay == null) return;
-            _dimOverlay.raycastTarget = false;
-            _dimOverlay.color = new Color(0f, 0f, 0f, 0.46f);
-        }
     }
 }

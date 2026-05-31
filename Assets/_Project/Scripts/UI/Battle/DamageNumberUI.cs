@@ -683,7 +683,7 @@ namespace Match3.UI
             scaler.matchWidthOrHeight = 0.5f;
 
             _canvasGroup = canvasGO.AddComponent<CanvasGroup>();
-            _canvasGroup.blocksRaycasts = false;
+            _canvasGroup.blocksRaycasts = true;
             var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", canvasGO.transform);
 
             var panel = new GameObject("Panel");
@@ -708,6 +708,28 @@ namespace Match3.UI
             _stepText = MakeText(panel.transform, "Step", 24, FontStyles.Bold,
                                  new Vector2(0.78f, 0.58f), new Vector2(0.94f, 0.9f),
                                  TextAlignmentOptions.Right);
+            MakeCloseButton(panel.transform);
+        }
+
+        private void MakeCloseButton(Transform parent)
+        {
+            var go = new GameObject("CloseButton");
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.82f, 0.7f);
+            rt.anchorMax = new Vector2(0.96f, 0.94f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+
+            var image = go.AddComponent<Image>();
+            image.color = new Color(0.16f, 0.2f, 0.28f, 0.95f);
+
+            var button = go.AddComponent<Button>();
+            button.onClick.AddListener(Hide);
+
+            var text = MakeText(go.transform, "Label", 18, FontStyles.Bold,
+                                Vector2.zero, Vector2.one, TextAlignmentOptions.Center);
+            text.text = LocalizationManager.Get("tutorial.first.close");
+            text.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         private static TextMeshProUGUI MakeText(Transform parent, string name, int fontSize, FontStyles style,

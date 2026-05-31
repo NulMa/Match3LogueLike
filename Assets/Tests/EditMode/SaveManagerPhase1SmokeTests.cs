@@ -3,6 +3,7 @@ using Match3.Core;
 using Match3.Data;
 using Match3.Roguelike;
 using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Match3.Tests
@@ -120,6 +121,32 @@ namespace Match3.Tests
             Assert.That(RelicManager.OwnedRelics, Has.Some.SameAs(relic));
         }
 
+        [Test]
+        public void LoadRestoresCompletedCurrentNodeAndAvailableNextNodes()
+        {
+            RunManager.StartRun(maxHp: 80, seed: 97531);
+            var selectedNode = FirstAvailableNode();
+            RunManager.SelectNode(selectedNode);
+            RunManager.CompleteCurrentNode();
+
+            int savedRow = selectedNode.Row;
+            int savedCol = selectedNode.Col;
+            var expectedAvailableNodes = CaptureAvailableNodeCoords();
+            Assert.Greater(expectedAvailableNodes.Count, 0, "Completed node should expose at least one next node.");
+
+            SaveManager.Save();
+
+            RunManager.StartRun(maxHp: 10, seed: 1);
+
+            Assert.IsTrue(SaveManager.Load());
+
+            Assert.NotNull(RunManager.CurrentNode);
+            Assert.AreEqual(savedRow, RunManager.CurrentNode.Row);
+            Assert.AreEqual(savedCol, RunManager.CurrentNode.Col);
+            Assert.IsTrue(RunManager.CurrentNode.IsVisited);
+            AssertAvailableNodeCoords(expectedAvailableNodes);
+        }
+
         private static MapNode FirstAvailableNode()
         {
             foreach (var node in RunManager.AvailableNodes)
@@ -143,6 +170,29 @@ namespace Match3.Tests
                 if (entry.SkillName != skillName) continue;
                 if (Contains(entry.ModNames, modName)) return true;
             }
+            return false;
+        }
+
+        private static List<RunSaveData.NodeCoord> CaptureAvailableNodeCoords()
+        {
+            var coords = new List<RunSaveData.NodeCoord>();
+            foreach (var node in RunManager.AvailableNodes)
+                coords.Add(new RunSaveData.NodeCoord { Act = RunManager.CurrentAct, Row = node.Row, Col = node.Col });
+            return coords;
+        }
+
+        private static void AssertAvailableNodeCoords(IReadOnlyList<RunSaveData.NodeCoord> expected)
+        {
+            Assert.AreEqual(expected.Count, RunManager.AvailableNodes.Count);
+            foreach (var coord in expected)
+                Assert.IsTrue(ContainsAvailableNode(coord.Row, coord.Col));
+        }
+
+        private static bool ContainsAvailableNode(int row, int col)
+        {
+            foreach (var node in RunManager.AvailableNodes)
+                if (node.Row == row && node.Col == col)
+                    return true;
             return false;
         }
 

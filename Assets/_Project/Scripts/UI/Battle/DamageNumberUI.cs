@@ -325,6 +325,7 @@ namespace Match3.UI
         private static AudioClip LoadSfxOrTone(string name, float startFreq, float endFreq, float duration, Wave wave)
         {
             var clip = Resources.Load<AudioClip>("Audio/Sfx/" + name);
+            // Generated tones are placeholders only; imported Resources clips override them.
             return clip != null ? clip : MakeTone(name, startFreq, endFreq, duration, wave);
         }
 
@@ -552,6 +553,7 @@ namespace Match3.UI
         private static AudioClip LoadBgmOrLoop(string name, int rootMidi, float tempo, float intensity, bool drums)
         {
             var clip = Resources.Load<AudioClip>("Audio/Bgm/" + name);
+            // Generated loops are placeholders only; imported Resources clips override them.
             return clip != null ? clip : MakeLoop(name, rootMidi, tempo, intensity, drums);
         }
 

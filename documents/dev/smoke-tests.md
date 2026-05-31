@@ -14,6 +14,18 @@ Run one suite:
 powershell -ExecutionPolicy Bypass -File .agents/scripts/run-feature-smoke-tests.ps1 -Suites node-overlay
 ```
 
+List known suites:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/run-feature-smoke-tests.ps1 -ListSuites
+```
+
+Run every requested suite and report all failures instead of stopping at the first failure:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/run-feature-smoke-tests.ps1 -ContinueOnFailure
+```
+
 Current suites:
 
 - `node-overlay`: PlayMode raycast-click smoke for generated Rest, Event, and Shop overlay completion buttons.

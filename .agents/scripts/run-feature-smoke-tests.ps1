@@ -1,7 +1,9 @@
 param(
     [string]$ProjectPath = "",
     [string[]]$Suites = @("node-overlay", "shop-flow", "battle-generated-ui", "reward-overlay", "map-event-system"),
-    [switch]$ForceWhenEditorOpen
+    [switch]$ForceWhenEditorOpen,
+    [switch]$ListSuites,
+    [switch]$ContinueOnFailure
 )
 
 $ErrorActionPreference = "Stop"
@@ -21,6 +23,14 @@ $filters = [ordered]@{
     "map-event-system"    = "Match3.Tests.MapScreenEventSystemTests"
 }
 
+if ($ListSuites) {
+    Write-Output "Known smoke suites:"
+    foreach ($entry in $filters.GetEnumerator()) {
+        Write-Output "  $($entry.Key) -> $($entry.Value)"
+    }
+    exit 0
+}
+
 $unknown = @()
 foreach ($suite in $Suites) {
     if (-not $filters.Contains($suite)) {
@@ -32,6 +42,7 @@ if ($unknown.Count -gt 0) {
     exit 2
 }
 
+$failures = @()
 foreach ($suite in $Suites) {
     $filter = $filters[$suite]
     $results = ".agents/runtime/smoke-$suite-results.xml"
@@ -54,6 +65,26 @@ foreach ($suite in $Suites) {
 
     & powershell @args
     if ($LASTEXITCODE -ne 0) {
-        exit $LASTEXITCODE
+        $failures += [pscustomobject]@{
+            Suite = $suite
+            ExitCode = $LASTEXITCODE
+            Results = $results
+            Log = $log
+        }
+
+        if (-not $ContinueOnFailure) {
+            exit $LASTEXITCODE
+        }
     }
 }
+
+if ($failures.Count -gt 0) {
+    Write-Output ""
+    Write-Output "Smoke suite failures:"
+    foreach ($failure in $failures) {
+        Write-Output "  $($failure.Suite): exit $($failure.ExitCode), results=$($failure.Results), log=$($failure.Log)"
+    }
+    exit $failures[0].ExitCode
+}
+
+Write-Output "All requested smoke suites passed."

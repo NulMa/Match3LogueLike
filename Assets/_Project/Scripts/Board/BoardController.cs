@@ -324,9 +324,17 @@ namespace Match3.Board
 
                 _comboTracker.Reset();
                 _comboTracker.OnMatchResolved();
-                var comboPos = GetComboPositions(gemA.GemType, gemB.GemType, a, b, gemA.Color, gemB.Color);
-                PlaySpecialActivationEffect(a, gemA.GemType);
-                PlaySpecialActivationEffect(b, gemB.GemType);
+                var gemANewPos = b;
+                var gemBNewPos = a;
+                var comboPos = GetComboPositions(
+                    gemA.GemType,
+                    gemB.GemType,
+                    gemANewPos,
+                    gemBNewPos,
+                    gemA.Color,
+                    gemB.Color);
+                PlaySpecialActivationEffect(gemANewPos, gemA.GemType);
+                PlaySpecialActivationEffect(gemBNewPos, gemB.GemType);
                 ApplyTileEffects(comboPos);
                 CrackAdjacentIce(comboPos);
                 EmitMatchEvents(comboPos);
@@ -607,6 +615,12 @@ namespace Match3.Board
                 return result;
             }
 
+            if (a == GemType.Rainbow && IsCross(b))
+                return GetRainbowCrossPositions(posA, posB, b, colorB);
+
+            if (b == GemType.Rainbow && IsCross(a))
+                return GetRainbowCrossPositions(posB, posA, a, colorA);
+
             if (IsCross(a) && IsCross(b))
             {
                 foreach (var p in GetCrossHPositions(posA.y)) result.Add(p);
@@ -621,6 +635,20 @@ namespace Match3.Board
             foreach (var p in ActivateSpecial(posB, b, colorB)) result.Add(p);
             result.Add(posA);
             result.Add(posB);
+            return result;
+        }
+
+        private HashSet<Vector2Int> GetRainbowCrossPositions(
+            Vector2Int rainbowPos,
+            Vector2Int crossPos,
+            GemType crossType,
+            GemColor crossColor)
+        {
+            var result = GetColorPositions(crossColor);
+            foreach (var p in ActivateSpecial(crossPos, crossType, crossColor))
+                result.Add(p);
+            result.Add(rainbowPos);
+            result.Add(crossPos);
             return result;
         }
 

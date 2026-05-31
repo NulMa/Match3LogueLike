@@ -1,6 +1,6 @@
 param(
     [string]$ProjectPath = "",
-    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "combat-turn-transition-ui", "skill-executor-effects", "battle-generated-ui", "reward-overlay", "overlay-interactions", "map-event-system", "player-status-panel", "damage-number-pooling", "game-over-actions"),
+    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "board-special-combos", "combat-turn-transition-ui", "skill-executor-effects", "battle-generated-ui", "reward-overlay", "overlay-interactions", "map-event-system", "player-status-panel", "damage-number-pooling", "game-over-actions"),
     [switch]$ForceWhenEditorOpen,
     [switch]$ListSuites,
     [switch]$ContinueOnFailure
@@ -19,6 +19,7 @@ $filters = [ordered]@{
     "node-overlay"           = "Match3.Tests.NodeOverlaySmokeTests"
     "shop-flow"              = "Match3.Tests.ShopFlowSmokeTests"
     "board-input-recovery"   = "Match3.Tests.BoardInputRecoverySmokeTests"
+    "board-special-combos"   = "Match3.Tests.BoardSpecialComboSmokeTests"
     "combat-turn-transition-ui" = "Match3.Tests.CombatTurnTransitionUiSmokeTests"
     "skill-executor-effects" = "Match3.Tests.SkillExecutorComputedSkillTests"
     "battle-generated-ui"    = "Match3.Tests.GeneratedBattleUiSmokeTests"

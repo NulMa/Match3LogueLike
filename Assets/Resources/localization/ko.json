@@ -19,7 +19,7 @@
   "enemy.action.debuff": "약화 {0}",
   "enemy.action.buff": "강화 {0}",
   "enemy.action.special": "특수",
-  "enemy.action.unknown": "???",
+  "enemy.action.unknown": "알 수 없음",
   "enemy.name.unknown": "알 수 없는 적",
   "enemy.action.short.attack": "공격",
   "enemy.action.short.defense": "방어",

@@ -19,7 +19,7 @@
   "enemy.action.debuff": "DBF {0}",
   "enemy.action.buff": "BUF {0}",
   "enemy.action.special": "SPECIAL",
-  "enemy.action.unknown": "???",
+  "enemy.action.unknown": "Unknown",
   "enemy.name.unknown": "Unknown Enemy",
   "enemy.action.short.attack": "ATK",
   "enemy.action.short.defense": "DEF",

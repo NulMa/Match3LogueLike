@@ -55,6 +55,14 @@ function Get-Placeholders([string]$Value) {
     return @($result | Sort-Object -Unique)
 }
 
+function Test-SuspiciousValue([string]$Value) {
+    if ([string]::IsNullOrWhiteSpace($Value)) {
+        return $false
+    }
+
+    return $Value -match '\?\?\?'
+}
+
 Get-ChildItem -LiteralPath $dir -Filter "*.json" | ForEach-Object {
     $table = Read-LocalizationJson $_.FullName
     $keys = $table.PSObject.Properties.Name | Sort-Object
@@ -76,6 +84,12 @@ Get-ChildItem -LiteralPath $dir -Filter "*.json" | ForEach-Object {
     foreach ($key in $referenceKeys) {
         $referenceValue = [string]$reference.$key
         $tableValue = [string]$table.$key
+        if (Test-SuspiciousValue $tableValue) {
+            $failed = $true
+            Write-Output "  Suspicious placeholder text: $key"
+            Write-Output "    $($_.BaseName): $tableValue"
+        }
+
         $referencePlaceholders = @(Get-Placeholders $referenceValue)
         $tablePlaceholders = @(Get-Placeholders $tableValue)
         $placeholderDiff = Compare-Object -ReferenceObject $referencePlaceholders -DifferenceObject $tablePlaceholders

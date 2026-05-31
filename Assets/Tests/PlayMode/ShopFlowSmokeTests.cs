@@ -8,6 +8,7 @@ using Match3.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Match3.Tests
 {
@@ -22,7 +23,9 @@ namespace Match3.Tests
             RelicManager.Clear();
             UiSmokeTestDriver.DestroyByName("ShopFlowSmokeEventSystem");
             UiSmokeTestDriver.DestroyByName("ShopFlowSmokeHost");
+            UiSmokeTestDriver.DestroyByName("ShopFlowSmokeMapHost");
             UiSmokeTestDriver.DestroyByName("OverlayCanvas");
+            UiSmokeTestDriver.DestroyByName("MapCanvas");
         }
 
         [Test]
@@ -117,6 +120,56 @@ namespace Match3.Tests
             Object.DestroyImmediate(rareSkill);
         }
 
+        [UnityTest]
+        public IEnumerator ShopExitPersistsAndRefreshesNextMapNodeButtons()
+        {
+            EventBus.Clear();
+            SaveManager.DeleteSave();
+            RunState.Clear();
+            RelicManager.Clear();
+            LocalizationManager.SetLanguage("en");
+            UiSmokeTestDriver.EnsureEventSystem("ShopFlowSmokeEventSystem");
+
+            RunManager.StartRun(maxHp: 80, seed: 515151);
+            var node = FirstAvailableNode();
+            node.Type = NodeType.Shop;
+            if (node.NextCols.Count == 0)
+                node.NextCols.Add(0);
+            RunManager.SelectNode(node);
+
+            var mapHost = new GameObject("ShopFlowSmokeMapHost");
+            var map = mapHost.AddComponent<MapScreenUI>();
+            map.Show();
+
+            var overlayHost = new GameObject("ShopFlowSmokeHost");
+            overlayHost.AddComponent<NodeOverlayManager>();
+
+            yield return null;
+
+            EventBus.Emit(new ShowNodeOverlayEvent { Type = NodeType.Shop, Node = node });
+            yield return null;
+
+            var overlayCanvas = UiSmokeTestDriver.FindByName("OverlayCanvas");
+            Assert.NotNull(overlayCanvas);
+
+            var exit = UiSmokeTestDriver.FindButtonByText(overlayCanvas, LocalizationManager.Get("node.exit"));
+            Assert.NotNull(exit);
+            UiSmokeTestDriver.ClickThroughEventSystem(exit);
+            yield return null;
+
+            Assert.IsFalse(overlayCanvas.activeSelf);
+            Assert.IsTrue(SaveManager.HasSave());
+            Assert.IsTrue(node.IsVisited);
+            Assert.That(RunManager.AvailableNodes, Is.Not.Empty);
+
+            var mapCanvas = UiSmokeTestDriver.FindByName("MapCanvas");
+            Assert.NotNull(mapCanvas);
+            var nextButton = FirstAvailableMapButton(mapCanvas);
+            Assert.NotNull(nextButton);
+            Assert.IsTrue(nextButton.interactable);
+            Assert.AreSame(nextButton.gameObject, UiSmokeTestDriver.RaycastButtonThroughEventSystem(nextButton));
+        }
+
         private static SkillData CreateSkill(string name, SkillRarity rarity)
         {
             var skill = ScriptableObject.CreateInstance<SkillData>();
@@ -141,6 +194,21 @@ namespace Match3.Tests
             foreach (var node in RunManager.AvailableNodes)
                 return node;
             Assert.Fail("Run has no available node.");
+            return null;
+        }
+
+        private static Button FirstAvailableMapButton(GameObject mapCanvas)
+        {
+            foreach (var node in RunManager.AvailableNodes)
+            {
+                string objectName = $"Node_{node.Row}_{node.Col}";
+                foreach (var button in mapCanvas.GetComponentsInChildren<Button>(true))
+                {
+                    if (button.name == objectName)
+                        return button;
+                }
+            }
+
             return null;
         }
 

@@ -1,6 +1,6 @@
 param(
     [string]$ProjectPath = "",
-    [string[]]$Suites = @("node-overlay", "reward-overlay", "map-event-system"),
+    [string[]]$Suites = @("node-overlay", "battle-generated-ui", "reward-overlay", "map-event-system"),
     [switch]$ForceWhenEditorOpen
 )
 
@@ -15,6 +15,7 @@ Set-Location $repoRoot
 
 $filters = [ordered]@{
     "node-overlay"     = "Match3.Tests.NodeOverlaySmokeTests"
+    "battle-generated-ui" = "Match3.Tests.GeneratedBattleUiSmokeTests"
     "reward-overlay"   = "Match3.Tests.RewardOverlayTests"
     "map-event-system" = "Match3.Tests.MapScreenEventSystemTests"
 }

@@ -142,6 +142,7 @@ namespace Match3.UI
             tmp.fontSize  = fontSize;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
+            tmp.raycastTarget = false;
             return tmp;
         }
 
@@ -172,6 +173,7 @@ namespace Match3.UI
             tmp.fontSize  = 36;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
+            tmp.raycastTarget = false;
         }
     }
 }

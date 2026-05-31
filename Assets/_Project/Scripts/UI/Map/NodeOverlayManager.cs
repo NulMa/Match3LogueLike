@@ -420,6 +420,7 @@ namespace Match3.UI
             var img = go.AddComponent<Image>();
             img.color    = color;
             img.material = _uiMaterial;
+            img.raycastTarget = false;
             return go;
         }
 

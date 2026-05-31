@@ -53,9 +53,11 @@ namespace Match3.UI
             var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", go.transform);
 
             var dim = MakeImg("Dim", go.transform, new Color(0, 0, 0, 0.7f));
+            dim.GetComponent<Image>().raycastTarget = false;
             Fill(dim);
 
             var card = MakeImg("Card", safeRoot, new Color(0.1f, 0.1f, 0.15f, 1f));
+            card.GetComponent<Image>().raycastTarget = false;
             var rt   = card.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.05f, 0.15f);
             rt.anchorMax = new Vector2(0.95f, 0.88f);

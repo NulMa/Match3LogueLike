@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using Match3.Board;
@@ -5,6 +6,7 @@ using Match3.Core;
 using Match3.Data;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Match3.Tests
@@ -61,6 +63,68 @@ namespace Match3.Tests
             Assert.AreSame(button.gameObject, UiSmokeTestDriver.RaycastButton(canvas, button));
         }
 
+        [UnityTest]
+        public IEnumerator ScreenHitSwapWorksAfterTurnInputReset()
+        {
+            EventBus.Clear();
+
+            System.Action<SwapExecutedEvent> onSwap = null;
+            try
+            {
+                var board = CreateInactiveBoardController();
+                var prefab = CreateGemPrefab();
+                var camera = CreateCamera();
+
+                SetPrivateField(board, "_gemPrefab", prefab);
+                SetPrivateField(board, "_mainCamera", camera);
+                SetPrivateField(board, "_swapMoveDuration", 0.01f);
+                SetPrivateField(board, "_gravityMoveDuration", 0.01f);
+                SetPrivateField(board, "_cascadeStepDelay", 0f);
+
+                bool swapExecuted = false;
+                onSwap = _ => swapExecuted = true;
+                EventBus.Subscribe(onSwap);
+
+                board.gameObject.SetActive(true);
+                yield return null;
+
+                EventBus.Emit(new TurnEndedEvent());
+                EventBus.Emit(new SwapUsedEvent
+                {
+                    SwapsRemaining = 3,
+                    SwapsPerTurn = 3,
+                });
+
+                Assert.IsFalse(GetPrivateField<bool>(board, "_isProcessing"));
+                Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
+
+                ForceSingleSwapMatch(board, out var startGem, out var targetGem);
+
+                var hit = InvokePrivate<Gem>(
+                    board,
+                    "GemAtScreen",
+                    camera.WorldToScreenPoint(startGem.transform.position));
+                Assert.AreSame(startGem, hit);
+
+                yield return InvokePrivate<IEnumerator>(
+                    board,
+                    "TrySwapRoutine",
+                    new Vector2Int(1, 0),
+                    new Vector2Int(1, 1));
+                yield return WaitUntilOrTimeout(() => swapExecuted, 1f);
+                Assert.IsTrue(swapExecuted);
+
+                yield return WaitUntilOrTimeout(() => !GetPrivateField<bool>(board, "_isProcessing"), 1f);
+                Assert.IsFalse(GetPrivateField<bool>(board, "_isProcessing"));
+                Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
+            }
+            finally
+            {
+                if (onSwap != null)
+                    EventBus.Unsubscribe(onSwap);
+            }
+        }
+
         private BoardController CreateInactiveBoardController()
         {
             var host = new GameObject("BoardInputRecoverySmokeBoard");
@@ -68,6 +132,56 @@ namespace Match3.Tests
             var board = host.AddComponent<BoardController>();
             SetPrivateField(board, "_gemColorData", CreateGemColorData());
             return board;
+        }
+
+        private GameObject CreateGemPrefab()
+        {
+            var prefab = new GameObject("BoardInputRecoveryGemPrefab");
+            prefab.SetActive(false);
+            prefab.AddComponent<SpriteRenderer>();
+            var collider = prefab.AddComponent<BoxCollider2D>();
+            collider.size = Vector2.one * 0.9f;
+            prefab.AddComponent<Gem>();
+            _createdObjects.Add(prefab);
+            return prefab;
+        }
+
+        private Camera CreateCamera()
+        {
+            var cameraObject = new GameObject("BoardInputRecoverySmokeCamera");
+            cameraObject.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 5f;
+            _createdObjects.Add(cameraObject);
+            return camera;
+        }
+
+        private void ForceSingleSwapMatch(BoardController board, out Gem startGem, out Gem targetGem)
+        {
+            var data = GetPrivateField<GemColorData[]>(board, "_gemColorData");
+            var red = FindColor(data, GemColor.Red);
+            var blue = FindColor(data, GemColor.Blue);
+            var grid = GetPrivateField<Gem[,]>(board, "_grid");
+
+            grid[0, 0].Initialize(red);
+            grid[1, 0].Initialize(blue);
+            grid[2, 0].Initialize(red);
+            grid[1, 1].Initialize(red);
+
+            startGem = grid[1, 0];
+            targetGem = grid[1, 1];
+        }
+
+        private static GemColorData FindColor(GemColorData[] data, GemColor color)
+        {
+            foreach (var entry in data)
+            {
+                if (entry.Color == color)
+                    return entry;
+            }
+            Assert.Fail($"Missing gem color {color}");
+            return null;
         }
 
         private GemColorData[] CreateGemColorData()
@@ -110,6 +224,20 @@ namespace Match3.Tests
         {
             var field = PrivateField(target, name);
             field.SetValue(target, value);
+        }
+
+        private static T InvokePrivate<T>(object target, string name, params object[] args)
+        {
+            var method = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(method, $"Missing private method {name}");
+            return (T)method.Invoke(target, args);
+        }
+
+        private static IEnumerator WaitUntilOrTimeout(System.Func<bool> predicate, float seconds)
+        {
+            float timeoutAt = Time.realtimeSinceStartup + seconds;
+            while (!predicate() && Time.realtimeSinceStartup < timeoutAt)
+                yield return null;
         }
 
         private static T GetPrivateField<T>(object target, string name)

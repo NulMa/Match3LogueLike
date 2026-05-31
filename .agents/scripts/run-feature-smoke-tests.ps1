@@ -1,6 +1,6 @@
 param(
     [string]$ProjectPath = "",
-    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "battle-generated-ui", "reward-overlay", "map-event-system"),
+    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "skill-executor-effects", "battle-generated-ui", "reward-overlay", "map-event-system"),
     [switch]$ForceWhenEditorOpen,
     [switch]$ListSuites,
     [switch]$ContinueOnFailure
@@ -16,12 +16,13 @@ if (-not $repoRoot) {
 Set-Location $repoRoot
 
 $filters = [ordered]@{
-    "node-overlay"         = "Match3.Tests.NodeOverlaySmokeTests"
-    "shop-flow"            = "Match3.Tests.ShopFlowSmokeTests"
-    "board-input-recovery" = "Match3.Tests.BoardInputRecoverySmokeTests"
-    "battle-generated-ui"  = "Match3.Tests.GeneratedBattleUiSmokeTests"
-    "reward-overlay"       = "Match3.Tests.RewardOverlayTests"
-    "map-event-system"     = "Match3.Tests.MapScreenEventSystemTests"
+    "node-overlay"           = "Match3.Tests.NodeOverlaySmokeTests"
+    "shop-flow"              = "Match3.Tests.ShopFlowSmokeTests"
+    "board-input-recovery"   = "Match3.Tests.BoardInputRecoverySmokeTests"
+    "skill-executor-effects" = "Match3.Tests.SkillExecutorComputedSkillTests"
+    "battle-generated-ui"    = "Match3.Tests.GeneratedBattleUiSmokeTests"
+    "reward-overlay"         = "Match3.Tests.RewardOverlayTests"
+    "map-event-system"       = "Match3.Tests.MapScreenEventSystemTests"
 }
 
 if ($ListSuites) {

@@ -37,6 +37,7 @@ Current suites:
 - `node-overlay`: PlayMode raycast-click smoke for generated Rest, Event, and Shop overlay completion buttons.
 - `shop-flow`: PlayMode shop price, purchase refresh, gold spend, and sold-item smoke.
 - `board-input-recovery`: PlayMode smoke for post-turn board input gate recovery while UI remains raycastable.
+- `skill-executor-effects`: PlayMode smoke for representative Phase 2 `ComputedSkill` executor effects.
 - `battle-generated-ui`: PlayMode raycast smoke for generated game-over buttons and first-combat tutorial close.
 - `reward-overlay`: PlayMode reward overlay lifecycle and completion checks.
 - `map-event-system`: PlayMode EventSystem uniqueness checks for MapScreen.

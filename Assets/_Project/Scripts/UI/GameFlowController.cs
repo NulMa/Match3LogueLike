@@ -14,6 +14,7 @@ namespace Match3.UI
     {
         [SerializeField] private SkillData[]    _startingSkills;
         [SerializeField] private ActEnemyPool[] _enemyPools;
+        [SerializeField] private RelicDropConfig _relicDropConfig;
 
         public static GameFlowController Instance { get; private set; }
 
@@ -147,20 +148,10 @@ namespace Match3.UI
             SceneLoader.Load(SceneLoader.MAP_SCREEN);
         }
 
-        private static RelicData[] PickRelics(int count, int seed)
+        private RelicData[] PickRelics(int count, int seed)
         {
-            var all  = UnityEngine.Resources.LoadAll<RelicData>("Relics");
-            var list = new System.Collections.Generic.List<RelicData>(all);
-            var rng  = new System.Random(seed ^ 0x7E1F_A3B2);
-            for (int i = list.Count - 1; i > 0; i--)
-            {
-                int j = rng.Next(i + 1);
-                (list[i], list[j]) = (list[j], list[i]);
-            }
-            count = UnityEngine.Mathf.Min(count, list.Count);
-            var result = new RelicData[count];
-            for (int i = 0; i < count; i++) result[i] = list[i];
-            return result;
+            var all = UnityEngine.Resources.LoadAll<RelicData>("Relics");
+            return RelicDropSystem.PickRelicsSeeded(all, count, seed ^ 0x7E1F_A3B2, _relicDropConfig);
         }
     }
 }

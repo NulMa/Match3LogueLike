@@ -17,6 +17,7 @@ namespace Match3.UI
         [SerializeField] private ModifierLibrary _modifierLibrary;
         [SerializeField] private SaveCatalog     _saveCatalog;
         [SerializeField] private ShopConfig      _shopConfig;
+        [SerializeField] private RelicDropConfig _relicDropConfig;
 
         private Canvas     _canvas;
         private GameObject _contentRoot;
@@ -248,13 +249,13 @@ namespace Match3.UI
 
                 case EventOutcomeType.GiveRandomRelic:
                 {
-                    var all  = Resources.LoadAll<RelicData>("Relics");
-                    var pool = new List<RelicData>();
-                    foreach (var r in all)
-                        if (!RelicManager.HasRelic(r)) pool.Add(r);
-                    if (pool.Count == 0) break;
-                    var rng = new System.Random(_currentNode.NodeSeed ^ 0x3F1A_2B4C);
-                    RelicManager.AddRelic(pool[rng.Next(pool.Count)]);
+                    var picks = RelicDropSystem.PickRelicsSeeded(
+                        Resources.LoadAll<RelicData>("Relics"),
+                        1,
+                        _currentNode.NodeSeed ^ 0x3F1A_2B4C,
+                        _relicDropConfig);
+                    if (picks.Length > 0)
+                        RelicManager.AddRelic(picks[0]);
                     break;
                 }
 
@@ -376,13 +377,12 @@ namespace Match3.UI
             }
 
             // 유물 (미보유 중 랜덤)
-            var allRelics = Resources.LoadAll<RelicData>("Relics");
-            var availableRelics = new List<RelicData>();
-            foreach (var r in allRelics)
-                if (r != null && r.Rarity != RelicRarity.Cursed && !RelicManager.HasRelic(r))
-                    availableRelics.Add(r);
-
-            foreach (var relic in PickRandom(availableRelics, relicCount, seed ^ 0x1F2E_3D4C))
+            var relicPicks = RelicDropSystem.PickRelicsSeeded(
+                Resources.LoadAll<RelicData>("Relics"),
+                relicCount,
+                seed ^ 0x1F2E_3D4C,
+                _relicDropConfig);
+            foreach (var relic in relicPicks)
             {
                 var captured = relic;
                 entries.Add(new ShopEntry

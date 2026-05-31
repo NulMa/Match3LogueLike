@@ -138,4 +138,83 @@ namespace Match3.Roguelike
             _                     => SkillCategoryFlags.None,
         };
     }
+
+    public static class RelicDropSystem
+    {
+        private const float DefaultCommonWeight = 80f;
+        private const float DefaultRareWeight = 20f;
+        private const float DefaultCursedWeight = 0f;
+
+        public static RelicData[] PickRelicsSeeded(
+            IReadOnlyList<RelicData> pool,
+            int count,
+            int seed,
+            RelicDropConfig config = null,
+            bool includeCursed = false)
+        {
+            var remaining = BuildAvailablePool(pool, includeCursed);
+            int take = Mathf.Min(Mathf.Max(0, count), remaining.Count);
+            var result = new RelicData[take];
+            var rng = new System.Random(seed);
+
+            for (int i = 0; i < take; i++)
+            {
+                var picked = WeightedPickOne(remaining, config, rng);
+                result[i] = picked;
+                remaining.Remove(picked);
+            }
+
+            return result;
+        }
+
+        public static float GetRelicWeight(RelicData relic, RelicDropConfig config)
+        {
+            if (relic == null) return 0f;
+            float weight = relic.Rarity switch
+            {
+                RelicRarity.Rare => config != null ? config.RareWeight : DefaultRareWeight,
+                RelicRarity.Cursed => config != null ? config.CursedWeight : DefaultCursedWeight,
+                _ => config != null ? config.CommonWeight : DefaultCommonWeight,
+            };
+            return Mathf.Max(0f, weight);
+        }
+
+        private static List<RelicData> BuildAvailablePool(IReadOnlyList<RelicData> pool, bool includeCursed)
+        {
+            var result = new List<RelicData>();
+            if (pool == null) return result;
+
+            for (int i = 0; i < pool.Count; i++)
+            {
+                var relic = pool[i];
+                if (relic == null) continue;
+                if (!includeCursed && relic.Rarity == RelicRarity.Cursed) continue;
+                if (RelicManager.HasRelic(relic)) continue;
+                result.Add(relic);
+            }
+
+            return result;
+        }
+
+        private static RelicData WeightedPickOne(List<RelicData> pool, RelicDropConfig config, System.Random rng)
+        {
+            float total = 0f;
+            for (int i = 0; i < pool.Count; i++)
+                total += GetRelicWeight(pool[i], config);
+
+            if (total <= 0f)
+                return pool[0];
+
+            float roll = (float)(rng.NextDouble() * total);
+            float acc = 0f;
+            for (int i = 0; i < pool.Count; i++)
+            {
+                acc += GetRelicWeight(pool[i], config);
+                if (roll <= acc)
+                    return pool[i];
+            }
+
+            return pool[pool.Count - 1];
+        }
+    }
 }

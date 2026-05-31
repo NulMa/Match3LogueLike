@@ -70,6 +70,49 @@ namespace Match3.Tests
             Assert.AreEqual(0f, ItemDropSystem.GetModifierWeight(_candidateModifier, _config));
         }
 
+        [Test]
+        public void PickRelicsSeeded_ExcludesCursedAndOwnedRelicsByDefault()
+        {
+            var common = CreateRelic("Common Relic", RelicRarity.Common);
+            var rare = CreateRelic("Rare Relic", RelicRarity.Rare);
+            var cursed = CreateRelic("Cursed Relic", RelicRarity.Cursed);
+            RelicManager.AddRelic(common);
+
+            var picked = RelicDropSystem.PickRelicsSeeded(
+                new[] { common, rare, cursed },
+                3,
+                1234);
+
+            Assert.AreEqual(1, picked.Length);
+            Assert.AreSame(rare, picked[0]);
+
+            RelicManager.Clear();
+            Destroy(common);
+            Destroy(rare);
+            Destroy(cursed);
+        }
+
+        [Test]
+        public void GetRelicWeight_UsesRarityConfigAndClampsNegativeWeights()
+        {
+            var common = CreateRelic("Common Relic", RelicRarity.Common);
+            var rare = CreateRelic("Rare Relic", RelicRarity.Rare);
+            var cursed = CreateRelic("Cursed Relic", RelicRarity.Cursed);
+            var config = ScriptableObject.CreateInstance<RelicDropConfig>();
+            config.CommonWeight = 70f;
+            config.RareWeight = 25f;
+            config.CursedWeight = -10f;
+
+            Assert.AreEqual(70f, RelicDropSystem.GetRelicWeight(common, config));
+            Assert.AreEqual(25f, RelicDropSystem.GetRelicWeight(rare, config));
+            Assert.AreEqual(0f, RelicDropSystem.GetRelicWeight(cursed, config));
+
+            Destroy(common);
+            Destroy(rare);
+            Destroy(cursed);
+            Destroy(config);
+        }
+
         private static SkillData CreateSkill(string name)
         {
             var skill = ScriptableObject.CreateInstance<SkillData>();
@@ -87,6 +130,15 @@ namespace Match3.Tests
             modifier.ApplicableTo = SkillCategoryFlags.Attack;
             modifier.Tag = tag;
             return modifier;
+        }
+
+        private static RelicData CreateRelic(string name, RelicRarity rarity)
+        {
+            var relic = ScriptableObject.CreateInstance<RelicData>();
+            relic.name = name;
+            relic.RelicName = name;
+            relic.Rarity = rarity;
+            return relic;
         }
 
         private static ModifierDropConfig CreateConfig(float commonWeight, float rareWeight, float tagBonus)

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Match3.Combat;
 using Match3.Core;
 using Match3.Data;
@@ -20,11 +21,20 @@ namespace Match3.UI
 
         private int  _lastPlayerShield;
         private bool _hasPlayerShieldSnapshot;
+        private readonly List<TMP_Text> _activeTexts = new List<TMP_Text>(16);
+        private ObjectPool<TMP_Text> _damageTextPool;
+        private RectTransform _poolRoot;
+        private Vector2 _prefabAnchoredPosition;
 
         private static readonly Color EnemyDamageColor  = new Color(1f, 0.88f, 0.42f);
         private static readonly Color PlayerDamageColor = new Color(1f, 0.34f, 0.28f);
         private static readonly Color HealColor         = new Color(0.38f, 1f, 0.48f);
         private static readonly Color ShieldColor       = new Color(0.42f, 0.82f, 1f);
+
+        private void Awake()
+        {
+            EnsurePool();
+        }
 
         private void OnEnable()
         {
@@ -38,6 +48,8 @@ namespace Match3.UI
             EventBus.Unsubscribe<DamageEvent>(OnDamage);
             EventBus.Unsubscribe<PlayerHealedEvent>(OnPlayerHealed);
             EventBus.Unsubscribe<PlayerHpChangedEvent>(OnPlayerHpChanged);
+            StopAllCoroutines();
+            ReleaseActiveTexts();
         }
 
         private void OnDamage(DamageEvent evt)
@@ -72,24 +84,88 @@ namespace Match3.UI
 
         private IEnumerator SpawnRoutine(string text, RectTransform anchor, Color color, float scale)
         {
-            var txt = Instantiate(_damageTextPrefab, anchor);
+            EnsurePool();
+            if (_damageTextPool == null) yield break;
+
+            var txt = _damageTextPool.Get();
+            _activeTexts.Add(txt);
             txt.text = text;
             txt.color = color;
-            txt.rectTransform.localScale = Vector3.one * scale;
+            var rect = txt.rectTransform;
+            rect.SetParent(anchor, false);
+            rect.anchoredPosition = _prefabAnchoredPosition;
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = Vector3.one * scale;
 
-            var startPos = txt.rectTransform.anchoredPosition;
+            var startPos = rect.anchoredPosition;
             var endPos   = startPos + Vector2.up * _floatDistance;
             float t = 0f;
+            float duration = Mathf.Max(0.01f, _duration);
 
             while (t < 1f)
             {
-                t += Time.deltaTime / _duration;
-                txt.rectTransform.anchoredPosition = Vector2.Lerp(startPos, endPos, t);
+                if (txt == null) yield break;
+                t += Time.deltaTime / duration;
+                rect.anchoredPosition = Vector2.Lerp(startPos, endPos, t);
                 txt.color = new Color(color.r, color.g, color.b, 1f - t);
                 yield return null;
             }
 
-            Destroy(txt.gameObject);
+            ReleaseText(txt);
+        }
+
+        private void EnsurePool()
+        {
+            if (_damageTextPool != null || _damageTextPrefab == null) return;
+
+            var rootGo = new GameObject("DamageTextPool");
+            rootGo.transform.SetParent(transform, false);
+            _poolRoot = rootGo.AddComponent<RectTransform>();
+            _prefabAnchoredPosition = _damageTextPrefab.rectTransform.anchoredPosition;
+
+            _damageTextPool = new ObjectPool<TMP_Text>(
+                () => Instantiate(_damageTextPrefab, _poolRoot),
+                onRelease: ResetPooledText,
+                defaultCapacity: 12,
+                maxSize: 64);
+        }
+
+        private void ReleaseText(TMP_Text txt)
+        {
+            if (txt == null || _damageTextPool == null) return;
+            if (!_activeTexts.Remove(txt)) return;
+            _damageTextPool.Release(txt);
+        }
+
+        private void ReleaseActiveTexts()
+        {
+            if (_damageTextPool == null)
+            {
+                _activeTexts.Clear();
+                return;
+            }
+
+            for (int i = _activeTexts.Count - 1; i >= 0; i--)
+            {
+                var txt = _activeTexts[i];
+                _activeTexts.RemoveAt(i);
+                if (txt != null)
+                    _damageTextPool.Release(txt);
+            }
+        }
+
+        private void ResetPooledText(TMP_Text txt)
+        {
+            if (txt == null) return;
+
+            txt.text = string.Empty;
+            txt.color = Color.white;
+            var rect = txt.rectTransform;
+            if (_poolRoot != null)
+                rect.SetParent(_poolRoot, false);
+            rect.anchoredPosition = _prefabAnchoredPosition;
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = Vector3.one;
         }
     }
 

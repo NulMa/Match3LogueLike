@@ -342,10 +342,12 @@ namespace Match3.Board
             }
 
             // ── Rainbow + 일반 젬 ─────────────────────────────────────────
-            if (gemA?.GemType == GemType.Rainbow || gemB?.GemType == GemType.Rainbow)
+            bool aRainbow = gemA != null && gemA.GemType == GemType.Rainbow;
+            bool bRainbow = gemB != null && gemB.GemType == GemType.Rainbow;
+            if (aRainbow || bRainbow)
             {
-                var normal    = gemA?.GemType == GemType.Rainbow ? gemB : gemA;
-                var rainbowAt = gemA?.GemType == GemType.Rainbow ? a : b;
+                var normal    = aRainbow ? gemB : gemA;
+                var rainbowAt = aRainbow ? a : b;
 
                 if (normal != null)
                 {
@@ -513,7 +515,12 @@ namespace Match3.Board
 
                 // 2c. Ice 균열: 직접 매치된 Ice + toRemove 인접 Ice
                 CrackAdjacentIce(toRemove);
-                foreach (var p in iceToCrack) _grid[p.x, p.y]?.ClearTile();
+                foreach (var p in iceToCrack)
+                {
+                    var gem = _grid[p.x, p.y];
+                    if (gem != null)
+                        gem.ClearTile();
+                }
 
                 // 2d. Cursed 타일 피해 발동
                 ApplyTileEffects(toRemove);
@@ -543,7 +550,11 @@ namespace Match3.Board
 
                 // 5. 특수 젬 변환 (제거 후 살아남은 위치)
                 foreach (var (pos, type, _) in spawns)
-                    _grid[pos.x, pos.y]?.SetSpecialType(type, GetSpecialIcon(type));
+                {
+                    var gem = _grid[pos.x, pos.y];
+                    if (gem != null)
+                        gem.SetSpecialType(type, GetSpecialIcon(type));
+                }
 
                 yield return StartCoroutine(SettleBoardRoutine());
             }
@@ -631,8 +642,13 @@ namespace Match3.Board
         {
             var s = new HashSet<Vector2Int>();
             for (int c = 0; c < COLS; c++)
+            {
                 for (int r = 0; r < ROWS; r++)
-                    if (_grid[c, r]?.Color == color) s.Add(new Vector2Int(c, r));
+                {
+                    var gem = _grid[c, r];
+                    if (gem != null && gem.Color == color) s.Add(new Vector2Int(c, r));
+                }
+            }
             return s;
         }
 
@@ -977,15 +993,23 @@ namespace Match3.Board
             _hintPosA  = a;
             _hintPosB  = b;
             _hintActive = true;
-            _grid[a.x, a.y]?.SetHighlight(true);
-            _grid[b.x, b.y]?.SetHighlight(true);
+            var gemA = _grid[a.x, a.y];
+            if (gemA != null)
+                gemA.SetHighlight(true);
+            var gemB = _grid[b.x, b.y];
+            if (gemB != null)
+                gemB.SetHighlight(true);
         }
 
         private void ClearHint()
         {
             if (!_hintActive) return;
-            _grid[_hintPosA.x, _hintPosA.y]?.SetHighlight(false);
-            _grid[_hintPosB.x, _hintPosB.y]?.SetHighlight(false);
+            var gemA = _grid[_hintPosA.x, _hintPosA.y];
+            if (gemA != null)
+                gemA.SetHighlight(false);
+            var gemB = _grid[_hintPosB.x, _hintPosB.y];
+            if (gemB != null)
+                gemB.SetHighlight(false);
             _hintActive = false;
         }
 
@@ -1064,10 +1088,10 @@ namespace Match3.Board
             var colorCounts = new Dictionary<GemColor, int>();
             foreach (var pos in matched)
             {
-                var color = _grid[pos.x, pos.y]?.Color;
-                if (color == null || color == GemColor.Rainbow) continue;
-                colorCounts.TryGetValue(color.Value, out int prev);
-                colorCounts[color.Value] = prev + 1;
+                var gem = _grid[pos.x, pos.y];
+                if (gem == null || gem.Color == GemColor.Rainbow) continue;
+                colorCounts.TryGetValue(gem.Color, out int prev);
+                colorCounts[gem.Color] = prev + 1;
             }
 
             foreach (var kvp in colorCounts)
@@ -1122,9 +1146,9 @@ namespace Match3.Board
             {
                 if (_flashSprite != null) return _flashSprite;
                 var tex    = new Texture2D(16, 16) { filterMode = FilterMode.Point };
-                var pixels = new Color[16 * 16];
-                System.Array.Fill(pixels, Color.white);
-                tex.SetPixels(pixels);
+                var pixels = new Color32[16 * 16];
+                System.Array.Fill(pixels, (Color32)Color.white);
+                tex.SetPixels32(pixels);
                 tex.Apply();
                 _flashSprite = Sprite.Create(tex, new Rect(0, 0, 16, 16), Vector2.one * 0.5f, 16f);
                 return _flashSprite;

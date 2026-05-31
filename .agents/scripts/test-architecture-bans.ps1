@@ -32,6 +32,11 @@ try {
             Name = "Debug flag default enabled"
             Pattern = 'Debug[A-Za-z0-9_]*\s*=\s*true'
             Path = "Assets/_Project/Scripts"
+        },
+        @{
+            Name = "Unpooled damage text"
+            Pattern = 'Instantiate\(_damageTextPrefab,\s*anchor\)|Destroy\(txt\.gameObject\)'
+            Path = "Assets/_Project/Scripts/UI/Battle/DamageNumberUI.cs"
         }
     )
 

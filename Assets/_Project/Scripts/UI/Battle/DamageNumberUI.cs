@@ -778,8 +778,8 @@ namespace Match3.UI
             var panel = new GameObject("Panel");
             panel.transform.SetParent(safeRoot, false);
             var panelRt = panel.AddComponent<RectTransform>();
-            panelRt.anchorMin = new Vector2(0.07f, 0.73f);
-            panelRt.anchorMax = new Vector2(0.93f, 0.9f);
+            panelRt.anchorMin = new Vector2(0.06f, 0.70f);
+            panelRt.anchorMax = new Vector2(0.94f, 0.91f);
             panelRt.offsetMin = panelRt.offsetMax = Vector2.zero;
             var image = panel.AddComponent<Image>();
             image.color = new Color(0.06f, 0.08f, 0.12f, 0.92f);
@@ -789,13 +789,13 @@ namespace Match3.UI
             outline.effectDistance = new Vector2(2f, -2f);
 
             _titleText = MakeText(panel.transform, "Title", 30, FontStyles.Bold,
-                                  new Vector2(0.05f, 0.58f), new Vector2(0.78f, 0.9f),
+                                  new Vector2(0.05f, 0.66f), new Vector2(0.72f, 0.91f),
                                   TextAlignmentOptions.Left);
             _bodyText = MakeText(panel.transform, "Body", 25, FontStyles.Normal,
-                                 new Vector2(0.05f, 0.12f), new Vector2(0.9f, 0.58f),
+                                 new Vector2(0.05f, 0.18f), new Vector2(0.90f, 0.62f),
                                  TextAlignmentOptions.Left);
             _stepText = MakeText(panel.transform, "Step", 24, FontStyles.Bold,
-                                 new Vector2(0.78f, 0.58f), new Vector2(0.94f, 0.9f),
+                                 new Vector2(0.05f, 0.05f), new Vector2(0.42f, 0.18f),
                                  TextAlignmentOptions.Right);
             MakeCloseButton(panel.transform);
         }
@@ -805,19 +805,31 @@ namespace Match3.UI
             var go = new GameObject("CloseButton");
             go.transform.SetParent(parent, false);
             var rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.82f, 0.7f);
-            rt.anchorMax = new Vector2(0.96f, 0.94f);
+            rt.anchorMin = new Vector2(0.84f, 0.68f);
+            rt.anchorMax = new Vector2(0.96f, 0.92f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
 
             var image = go.AddComponent<Image>();
-            image.color = new Color(0.16f, 0.2f, 0.28f, 0.95f);
+            image.color = new Color(0.24f, 0.34f, 0.48f, 0.98f);
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(0.85f, 0.93f, 1f, 0.9f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
 
             var button = go.AddComponent<Button>();
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 1f, 1f, 1f);
+            colors.pressedColor = new Color(0.78f, 0.88f, 1f, 1f);
+            colors.colorMultiplier = 1f;
+            button.colors = colors;
             button.onClick.AddListener(Hide);
 
-            var text = MakeText(go.transform, "Label", 18, FontStyles.Bold,
+            var text = MakeText(go.transform, "Label", 20, FontStyles.Bold,
                                 Vector2.zero, Vector2.one, TextAlignmentOptions.Center);
             text.text = LocalizationManager.Get("tutorial.first.close");
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 14f;
+            text.fontSizeMax = 20f;
             text.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
@@ -835,6 +847,7 @@ namespace Match3.UI
             text.fontStyle = style;
             text.alignment = alignment;
             text.color = Color.white;
+            text.margin = new Vector4(6f, 4f, 6f, 4f);
             text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.Normal;
             text.overflowMode = TextOverflowModes.Ellipsis;

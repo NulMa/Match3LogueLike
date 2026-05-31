@@ -124,7 +124,9 @@ namespace Match3.UI
             var rt  = go.AddComponent<RectTransform>();
             rt.anchorMin = anchorMin; rt.anchorMax = anchorMax;
             rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-            go.AddComponent<Image>().color = color;
+            var image = go.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
             return go;
         }
 

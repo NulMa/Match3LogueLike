@@ -131,6 +131,23 @@ namespace Match3.Tests
 
             var close = canvas.GetComponentInChildren<Button>(true);
             Assert.NotNull(close);
+            Assert.AreEqual("CloseButton", close.gameObject.name);
+            Assert.AreSame(close.gameObject, UiSmokeTestDriver.RaycastButton(canvas, close));
+
+            var closeRect = close.GetComponent<RectTransform>();
+            Assert.GreaterOrEqual(closeRect.rect.width, 56f);
+            Assert.GreaterOrEqual(closeRect.rect.height, 48f);
+
+            var closeLabel = close.GetComponentInChildren<TextMeshProUGUI>(true);
+            Assert.NotNull(closeLabel);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(closeLabel.text));
+            Assert.AreNotEqual("tutorial.first.close", closeLabel.text);
+
+            var step = FindChildByName(canvas.transform, "Step");
+            Assert.NotNull(step);
+            Assert.IsFalse(
+                WorldRect(closeRect).Overlaps(WorldRect(step.GetComponent<RectTransform>())),
+                "First-combat close button overlaps the step label.");
 
             UiSmokeTestDriver.ClickThroughGraphicRaycaster(canvas, close);
             yield return null;
@@ -168,6 +185,24 @@ namespace Match3.Tests
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             Assert.NotNull(field, $"Missing private field {name}");
             field.SetValue(target, value);
+        }
+
+        private static GameObject FindChildByName(Transform root, string name)
+        {
+            foreach (var transform in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (transform.name == name)
+                    return transform.gameObject;
+            }
+
+            return null;
+        }
+
+        private static Rect WorldRect(RectTransform rectTransform)
+        {
+            var corners = new Vector3[4];
+            rectTransform.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
     }
 }

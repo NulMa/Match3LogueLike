@@ -1,0 +1,23 @@
+# Feature Smoke Tests
+
+Use smoke tests for cheap, representative runtime checks before manual playtest. They should catch broken UI flow, blocked buttons, missing EventBus completion events, and common overlay lifecycle regressions.
+
+Run all current feature smoke suites:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/run-feature-smoke-tests.ps1
+```
+
+Run one suite:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/run-feature-smoke-tests.ps1 -Suites node-overlay
+```
+
+Current suites:
+
+- `node-overlay`: PlayMode raycast-click smoke for generated Rest, Event, and Shop overlay completion buttons.
+- `reward-overlay`: PlayMode reward overlay lifecycle and completion checks.
+- `map-event-system`: PlayMode EventSystem uniqueness checks for MapScreen.
+
+If the Unity Editor is already open for this project, the runner stops by default to avoid competing Editor instances. Close the Editor, or only when intentionally validating from the current owner lane, pass `-ForceWhenEditorOpen`.

@@ -1,0 +1,33 @@
+﻿{
+    "id":  "ui-battle-ui-polish",
+    "lane":  "ui",
+    "task":  "battle-ui-polish",
+    "goal":  "Improve portrait battle HUD and skill bar readability without scene or prefab edits.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/_Project/Scripts/UI/**",
+                          "Assets/_Project/Scripts/Core/Events/**",
+                          "Assets/Tests/**",
+                          ".agents/handoffs/**",
+                          ".agents/evidence/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task ui-battle-ui-polish",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-ui-battle-ui-polish.md",
+    "open_questions":  [
+
+                       ]
+}

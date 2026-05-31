@@ -1,0 +1,31 @@
+﻿{
+    "id":  "tests-ui-board-polish-qa",
+    "lane":  "tests",
+    "task":  "ui-board-polish-qa",
+    "goal":  "Document and, where practical, automate checks for UI and board readability polish.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/Tests/**",
+                          "documents/**",
+                          ".agents/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task tests-ui-board-polish-qa",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-tests-ui-board-polish-qa.md",
+    "open_questions":  [
+
+                       ]
+}

@@ -1,6 +1,6 @@
 param(
     [string]$ProjectPath = "",
-    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "skill-executor-effects", "battle-generated-ui", "reward-overlay", "overlay-interactions", "map-event-system"),
+    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "skill-executor-effects", "battle-generated-ui", "reward-overlay", "overlay-interactions", "map-event-system", "player-status-panel"),
     [switch]$ForceWhenEditorOpen,
     [switch]$ListSuites,
     [switch]$ContinueOnFailure
@@ -24,6 +24,7 @@ $filters = [ordered]@{
     "reward-overlay"         = "Match3.Tests.RewardOverlayTests"
     "overlay-interactions"   = "Match3.Tests.OverlayInteractionRegressionSmokeTests"
     "map-event-system"       = "Match3.Tests.MapScreenEventSystemTests"
+    "player-status-panel"    = "Match3.Tests.PlayerStatusPanelTests"
 }
 
 $normalizedSuites = @()

@@ -97,6 +97,9 @@ Invoke-GateStep "localization json" {
 Invoke-GateStep "ui localization guard" {
     powershell -ExecutionPolicy Bypass -File .agents/scripts/test-ui-localization-guard.ps1
 }
+Invoke-GateStep "smoke suite registration" {
+    powershell -ExecutionPolicy Bypass -File .agents/scripts/test-smoke-suite-registration.ps1
+}
 Invoke-GateStep "architecture bans" {
     powershell -ExecutionPolicy Bypass -File .agents/scripts/test-architecture-bans.ps1
 }

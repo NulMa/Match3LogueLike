@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Balance Review"
+  short_description: "Review economy, combat pacing, weights, and tuning."
+  default_prompt: "Use this skill to review Match3LogueLike balance and convert playtest evidence into tuning recommendations."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Enemy Pattern Review"
+  short_description: "Review enemy, elite, boss, and board-intervention kits."
+  default_prompt: "Use this skill to design or review Match3LogueLike enemy patterns and counterplay."

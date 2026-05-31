@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Test Strategy"
+  short_description: "Choose EditMode, PlayMode, MCP, and regression scope."
+  default_prompt: "Use this skill to choose Match3LogueLike test scope and verification strategy."

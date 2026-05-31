@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Live Content Pipeline"
+  short_description: "Plan Addressables, remote JSON, and live tuning."
+  default_prompt: "Use this skill to plan or review Match3LogueLike remote content, Addressables, SO override, and live balance pipeline work."

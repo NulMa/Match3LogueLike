@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Playtest Analysis"
+  short_description: "Turn playtest notes into decisions and tasks."
+  default_prompt: "Use this skill to analyze Match3LogueLike playtest notes, run metrics, and gameplay observations."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Content Design Review"
+  short_description: "Critique relics, modifiers, skills, and build ideas."
+  default_prompt: "Use this skill to propose or review Match3LogueLike relic, modifier, skill, and reward content before implementation."

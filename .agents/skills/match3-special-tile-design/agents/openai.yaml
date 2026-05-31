@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Special Tile Design"
+  short_description: "Design special tiles and board interventions."
+  default_prompt: "Use this skill to design or review Match3LogueLike special tile mechanics before implementation."

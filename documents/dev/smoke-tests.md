@@ -53,11 +53,15 @@ powershell -ExecutionPolicy Bypass -File .agents/scripts/run-release-static-gate
 Current suites:
 
 - `node-overlay`: PlayMode raycast-click smoke for generated Rest, Event, and Shop overlay completion buttons.
-- `shop-flow`: PlayMode shop price, purchase refresh, gold spend, and sold-item smoke.
-- `board-input-recovery`: PlayMode smoke for post-turn board input gate recovery while UI remains raycastable.
+- `shop-flow`: PlayMode shop price, purchase refresh, gold spend, sold-item, and shop-exit map refresh smoke.
+- `board-input-recovery`: PlayMode smoke for post-turn board input gate recovery, screen hit detection, swap recovery, and UI raycastability.
 - `skill-executor-effects`: PlayMode smoke for representative Phase 2 `ComputedSkill` executor effects.
 - `battle-generated-ui`: PlayMode raycast smoke for generated game-over buttons and first-combat tutorial close.
 - `reward-overlay`: PlayMode reward overlay lifecycle and completion checks.
+- `overlay-interactions`: PlayMode regression smoke for overlay dismissal leaving later generated UI buttons reachable.
 - `map-event-system`: PlayMode EventSystem uniqueness checks for MapScreen.
+- `player-status-panel`: PlayMode HUD status, tooltip, HP/shield, and enemy fallback projection checks.
+- `damage-number-pooling`: PlayMode damage number ObjectPool reuse smoke.
+- `game-over-actions`: PlayMode game-over restart/quit button action smoke.
 
 If the Unity Editor is already open for this project, the runner stops by default to avoid competing Editor instances. Close the Editor, or only when intentionally validating from the current owner lane, pass `-ForceWhenEditorOpen`.

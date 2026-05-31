@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace Match3.UI
 {
-    // Phase 0: 단순 생성·코루틴. Phase 1에서 ObjectPool로 교체 예정.
+    // Floating combat feedback text uses ObjectPool to avoid runtime churn.
     public class DamageNumberUI : MonoBehaviour
     {
         [SerializeField] private TMP_Text _damageTextPrefab;

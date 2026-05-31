@@ -26,6 +26,12 @@ Run every requested suite and report all failures instead of stopping at the fir
 powershell -ExecutionPolicy Bypass -File .agents/scripts/run-feature-smoke-tests.ps1 -ContinueOnFailure
 ```
 
+Validate lightweight localization JSON tables:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/test-localization-json.ps1
+```
+
 Current suites:
 
 - `node-overlay`: PlayMode raycast-click smoke for generated Rest, Event, and Shop overlay completion buttons.

@@ -42,6 +42,19 @@ $reference = Read-LocalizationJson $referencePath
 $referenceKeys = $reference.PSObject.Properties.Name | Sort-Object
 $failed = $false
 
+function Get-Placeholders([string]$Value) {
+    if ($null -eq $Value) {
+        return @()
+    }
+
+    $matches = [regex]::Matches($Value, "\{(\d+)(?:[^}]*)\}")
+    $result = @()
+    foreach ($match in $matches) {
+        $result += $match.Groups[1].Value
+    }
+    return @($result | Sort-Object -Unique)
+}
+
 Get-ChildItem -LiteralPath $dir -Filter "*.json" | ForEach-Object {
     $table = Read-LocalizationJson $_.FullName
     $keys = $table.PSObject.Properties.Name | Sort-Object
@@ -58,6 +71,20 @@ Get-ChildItem -LiteralPath $dir -Filter "*.json" | ForEach-Object {
         $failed = $true
         Write-Output "  Extra keys:"
         $extra | ForEach-Object { Write-Output "    $($_.InputObject)" }
+    }
+
+    foreach ($key in $referenceKeys) {
+        $referenceValue = [string]$reference.$key
+        $tableValue = [string]$table.$key
+        $referencePlaceholders = @(Get-Placeholders $referenceValue)
+        $tablePlaceholders = @(Get-Placeholders $tableValue)
+        $placeholderDiff = Compare-Object -ReferenceObject $referencePlaceholders -DifferenceObject $tablePlaceholders
+        if ($placeholderDiff) {
+            $failed = $true
+            Write-Output "  Placeholder mismatch: $key"
+            Write-Output "    ${ReferenceLanguage}: $($referencePlaceholders -join ', ')"
+            Write-Output "    $($_.BaseName): $($tablePlaceholders -join ', ')"
+        }
     }
 }
 

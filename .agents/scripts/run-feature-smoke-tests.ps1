@@ -25,6 +25,17 @@ $filters = [ordered]@{
     "map-event-system"       = "Match3.Tests.MapScreenEventSystemTests"
 }
 
+$normalizedSuites = @()
+foreach ($suite in $Suites) {
+    foreach ($part in ($suite -split ",")) {
+        $trimmed = $part.Trim()
+        if ($trimmed) {
+            $normalizedSuites += $trimmed
+        }
+    }
+}
+$Suites = $normalizedSuites
+
 if ($ListSuites) {
     Write-Output "Known smoke suites:"
     foreach ($entry in $filters.GetEnumerator()) {

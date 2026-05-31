@@ -110,6 +110,48 @@ namespace Match3.Tests
             Assert.AreEqual(2, player.TurnAttackBonus);
         }
 
+        [Test]
+        public void Execute_WithCommonUseModifiers_ReturnsResourceAddsSwapAndTracksGold()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            var skill = CreateSkill(SkillCategory.Buff, GemColor.Yellow, cost: 1, baseAttackBonus: 1);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_ResourceReturn>(modifier => modifier.Amount = 2));
+            instance.AddModifier(CreateModifier<Mod_SwapOnUse>(modifier => modifier.Amount = 1));
+            instance.AddModifier(CreateModifier<Mod_GoldOnUse>(modifier => modifier.Amount = 9));
+            player.AddResource(GemColor.Yellow, 1);
+            player.ResetSwaps();
+
+            var executor = new SkillExecutor(player, enemy);
+            executor.Execute(instance);
+
+            Assert.AreEqual(2, player.GetResource(GemColor.Yellow));
+            Assert.AreEqual(PlayerEntity.DEFAULT_SWAPS_PER_TURN + 1, player.SwapsRemaining);
+            Assert.AreEqual(9, executor.ConsumePendingGold());
+            Assert.AreEqual(0, executor.ConsumePendingGold());
+        }
+
+        [Test]
+        public void Execute_WithReactiveDefenseModifiers_StoresEnemyTurnEffects()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            var skill = CreateSkill(SkillCategory.Defense, GemColor.Blue, baseShield: 5);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_Thorns>(modifier => modifier.Amount = 3));
+            instance.AddModifier(CreateModifier<Mod_CounterAttack>(modifier => modifier.Amount = 4));
+            instance.AddModifier(CreateModifier<Mod_ShieldPersist>());
+
+            var executor = new SkillExecutor(player, enemy);
+            executor.Execute(instance);
+
+            Assert.AreEqual(5, player.Shield);
+            Assert.AreEqual(3, executor.ActiveThorns);
+            Assert.AreEqual(4, executor.ActiveCounterAttack);
+            Assert.IsTrue(executor.HasShieldPersist);
+        }
+
         private PlayerEntity CreatePlayer(int currentHp, int maxHp)
         {
             var go = new GameObject("SkillExecutorTestPlayer");

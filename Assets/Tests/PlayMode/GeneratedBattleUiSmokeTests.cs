@@ -4,6 +4,7 @@ using Match3.Core;
 using Match3.Roguelike;
 using Match3.UI;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -23,6 +24,7 @@ namespace Match3.Tests
             UiSmokeTestDriver.DestroyByName("GeneratedBattleUiSmokeEventSystem");
             UiSmokeTestDriver.DestroyByName("GameOverSmokeHost");
             UiSmokeTestDriver.DestroyByName("GameOverCanvas");
+            UiSmokeTestDriver.DestroyByName("CombatResultSmokeHost");
             UiSmokeTestDriver.DestroyByName("FirstCombatGuideSmokeHost");
             UiSmokeTestDriver.DestroyByName("FirstCombatGuideCanvas");
             UiSmokeTestDriver.DestroyByName("FirstCombatGuideUI");
@@ -63,6 +65,42 @@ namespace Match3.Tests
         }
 
         [UnityTest]
+        public IEnumerator DefeatHidesCombatResultSoGameOverButtonsRemainReachable()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+            UiSmokeTestDriver.EnsureEventSystem("GeneratedBattleUiSmokeEventSystem");
+
+            var resultHost = new GameObject("CombatResultSmokeHost");
+            var resultGroup = resultHost.AddComponent<CanvasGroup>();
+            var resultUi = resultHost.AddComponent<CombatResultUI>();
+            AssignCombatResultFields(resultUi, resultHost.transform);
+
+            var gameOverHost = new GameObject("GameOverSmokeHost");
+            gameOverHost.AddComponent<GameOverUI>();
+
+            yield return null;
+
+            EventBus.Emit(new RunEndEvent
+            {
+                IsVictory = false,
+                GoldEarned = 9,
+                PlayerHpRemaining = 0,
+            });
+
+            yield return null;
+
+            Assert.AreEqual(0f, resultGroup.alpha);
+            Assert.IsFalse(resultGroup.interactable);
+            Assert.IsFalse(resultGroup.blocksRaycasts);
+
+            var canvas = UiSmokeTestDriver.FindByName("GameOverCanvas");
+            var restart = UiSmokeTestDriver.FindButtonByText(canvas, LocalizationManager.Get("gameover.restart"));
+            Assert.NotNull(restart);
+            Assert.AreSame(restart.gameObject, UiSmokeTestDriver.RaycastButton(canvas, restart));
+        }
+
+        [UnityTest]
         public IEnumerator FirstCombatGuideCloseButtonIsRaycastClickableAndHidesPanel()
         {
             EventBus.Clear();
@@ -98,6 +136,38 @@ namespace Match3.Tests
             yield return null;
 
             Assert.IsFalse(canvas.activeSelf);
+        }
+
+        private static void AssignCombatResultFields(CombatResultUI ui, Transform parent)
+        {
+            var title = CreateText(parent, "Title");
+            var gold = CreateText(parent, "Gold");
+            var retry = new GameObject("Retry");
+            retry.transform.SetParent(parent, false);
+            retry.AddComponent<RectTransform>();
+            retry.AddComponent<Image>();
+            var button = retry.AddComponent<Button>();
+
+            SetPrivateField(ui, "_titleText", title);
+            SetPrivateField(ui, "_goldText", gold);
+            SetPrivateField(ui, "_retryButton", button);
+        }
+
+        private static TextMeshProUGUI CreateText(Transform parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<RectTransform>();
+            return go.AddComponent<TextMeshProUGUI>();
+        }
+
+        private static void SetPrivateField<T>(object target, string name, T value)
+        {
+            var field = target.GetType().GetField(
+                name,
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(field, $"Missing private field {name}");
+            field.SetValue(target, value);
         }
     }
 }

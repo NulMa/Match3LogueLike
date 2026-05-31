@@ -183,7 +183,10 @@ namespace Match3.UI
             int required   = SkillExecutor.ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + relicDelta);
             bool hasResourceSnapshot = resources != null;
             int have       = hasResourceSnapshot && resources.TryGetValue(cost.Color, out int v) ? v : 0;
-            _costText.SetText("{0}/{1}", required, have);
+            if (hasResourceSnapshot)
+                _costText.SetText("{0}/{1}", have, required);
+            else
+                _costText.SetText("{0}", required);
             _costText.color = !hasResourceSnapshot || have >= required
                 ? _baseCostColor
                 : new Color(1f, 0.42f, 0.32f, 1f);
@@ -248,10 +251,12 @@ namespace Match3.UI
             _fallbackLabel.alignment = TextAlignmentOptions.Center;
             _fallbackLabel.enableAutoSizing = true;
             _fallbackLabel.fontSizeMin = 16f;
-            _fallbackLabel.fontSizeMax = 28f;
-            _fallbackLabel.fontSize = 28f;
+            _fallbackLabel.fontSizeMax = 30f;
+            _fallbackLabel.fontSize = 30f;
             _fallbackLabel.fontStyle = FontStyles.Bold;
             _fallbackLabel.color = Color.white;
+            _fallbackLabel.outlineColor = new Color32(0, 0, 0, 220);
+            _fallbackLabel.outlineWidth = 0.16f;
             _fallbackLabel.raycastTarget = false;
             _fallbackLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _fallbackLabel.overflowMode = TextOverflowModes.Ellipsis;
@@ -263,9 +268,9 @@ namespace Match3.UI
                 ? data.Category.ToString()
                 : data.SkillName;
 
-            var chars = new char[2];
+            var chars = new char[3];
             int count = 0;
-            for (int i = 0; i < source.Length && count < 2; i++)
+            for (int i = 0; i < source.Length && count < 3; i++)
             {
                 if (char.IsWhiteSpace(source[i])) continue;
                 chars[count++] = char.ToUpperInvariant(source[i]);

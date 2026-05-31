@@ -58,6 +58,7 @@ Current suites:
 - `board-special-combos`: PlayMode special-gem matrix smoke for Rainbow, Cross, Rainbow+Rainbow, Cross+Cross, and Rainbow+Cross targeting semantics.
 - `combat-turn-transition-ui`: PlayMode end-turn button smoke for `TurnEndedEvent`, full swap-count restoration, transition-bar text, and button raycastability after returning to player input.
 - `skill-executor-effects`: PlayMode smoke for representative Phase 2 `ComputedSkill` executor effects.
+- `skill-slot-ui`: PlayMode skill slot readability smoke for iconless fallback labels, cost display, and usable/unusable visual state.
 - `battle-generated-ui`: PlayMode raycast smoke for generated game-over buttons and first-combat tutorial close.
 - `reward-overlay`: PlayMode reward overlay lifecycle and completion checks.
 - `overlay-interactions`: PlayMode regression smoke for overlay dismissal leaving later generated UI buttons reachable.

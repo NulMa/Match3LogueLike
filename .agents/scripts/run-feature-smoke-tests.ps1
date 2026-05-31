@@ -1,6 +1,6 @@
 param(
     [string]$ProjectPath = "",
-    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "board-special-combos", "combat-turn-transition-ui", "skill-executor-effects", "battle-generated-ui", "reward-overlay", "overlay-interactions", "map-event-system", "player-status-panel", "damage-number-pooling", "game-over-actions"),
+    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "board-special-combos", "combat-turn-transition-ui", "skill-executor-effects", "skill-slot-ui", "battle-generated-ui", "reward-overlay", "overlay-interactions", "map-event-system", "player-status-panel", "damage-number-pooling", "game-over-actions"),
     [switch]$ForceWhenEditorOpen,
     [switch]$ListSuites,
     [switch]$ContinueOnFailure
@@ -22,6 +22,7 @@ $filters = [ordered]@{
     "board-special-combos"   = "Match3.Tests.BoardSpecialComboSmokeTests"
     "combat-turn-transition-ui" = "Match3.Tests.CombatTurnTransitionUiSmokeTests"
     "skill-executor-effects" = "Match3.Tests.SkillExecutorComputedSkillTests"
+    "skill-slot-ui"         = "Match3.Tests.SkillSlotUiSmokeTests"
     "battle-generated-ui"    = "Match3.Tests.GeneratedBattleUiSmokeTests"
     "reward-overlay"         = "Match3.Tests.RewardOverlayTests"
     "overlay-interactions"   = "Match3.Tests.OverlayInteractionRegressionSmokeTests"

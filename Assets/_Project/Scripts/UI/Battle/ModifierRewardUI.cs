@@ -25,6 +25,9 @@ namespace Match3.UI
         private CanvasGroup         _canvasGroup;
         private List<SkillInstance> _skills;
         private SkillInstance       _pendingSkill;
+        private bool                _isInputBlocking;
+
+        private const string INPUT_BLOCK_SOURCE = "ModifierReward";
 
         private void Awake()
         {
@@ -211,6 +214,7 @@ namespace Match3.UI
             _canvasGroup.alpha          = 1f;
             _canvasGroup.interactable   = true;
             _canvasGroup.blocksRaycasts = true;
+            SetGameplayInputBlocked(true);
         }
 
         private void Hide()
@@ -218,6 +222,25 @@ namespace Match3.UI
             _canvasGroup.alpha          = 0f;
             _canvasGroup.interactable   = false;
             _canvasGroup.blocksRaycasts = false;
+            SetGameplayInputBlocked(false);
+        }
+
+        private void OnDestroy()
+        {
+            SetGameplayInputBlocked(false);
+        }
+
+        private void SetGameplayInputBlocked(bool blocked)
+        {
+            if (_isInputBlocking == blocked)
+                return;
+
+            _isInputBlocking = blocked;
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = INPUT_BLOCK_SOURCE,
+                IsBlocked = blocked,
+            });
         }
     }
 }

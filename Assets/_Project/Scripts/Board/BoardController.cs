@@ -47,6 +47,7 @@ namespace Match3.Board
         private Vector2Int _hintPosB;
         private bool       _hintActive;
         private int        _swapsRemaining = int.MaxValue; // SwapUsedEvent로 동기화
+        private readonly HashSet<string> _inputBlockers = new HashSet<string>();
 
         private readonly Collider2D[] _inputHitBuffer = new Collider2D[8];
         private ContactFilter2D _inputContactFilter = ContactFilter2D.noFilter;
@@ -73,6 +74,7 @@ namespace Match3.Board
             EventBus.Subscribe<SwapUsedEvent>(OnSwapUsed);
             EventBus.Subscribe<GemConvertRequestEvent>(OnGemConvertRequest);
             EventBus.Subscribe<SpawnBoardTileEvent>(OnSpawnBoardTile);
+            EventBus.Subscribe<GameplayInputBlockChangedEvent>(OnGameplayInputBlockChanged);
         }
 
         private void OnDisable()
@@ -83,6 +85,8 @@ namespace Match3.Board
             EventBus.Unsubscribe<SwapUsedEvent>(OnSwapUsed);
             EventBus.Unsubscribe<GemConvertRequestEvent>(OnGemConvertRequest);
             EventBus.Unsubscribe<SpawnBoardTileEvent>(OnSpawnBoardTile);
+            EventBus.Unsubscribe<GameplayInputBlockChangedEvent>(OnGameplayInputBlockChanged);
+            _inputBlockers.Clear();
         }
 
         private void OnGemColorSealed(GemColorSealedEvent evt) =>
@@ -157,6 +161,19 @@ namespace Match3.Board
                 _grid[candidates[i].x, candidates[i].y].SetTile(evt.TileType, counter);
         }
 
+        private void OnGameplayInputBlockChanged(GameplayInputBlockChangedEvent evt)
+        {
+            if (string.IsNullOrEmpty(evt.Source))
+                return;
+
+            if (evt.IsBlocked)
+                _inputBlockers.Add(evt.Source);
+            else
+                _inputBlockers.Remove(evt.Source);
+
+            _isDragging = false;
+        }
+
         private void Start()
         {
             if (_mainCamera == null)
@@ -178,6 +195,13 @@ namespace Match3.Board
             {
                 if (DebugBoardInput && IsPressingThisFrame(out var blockedPos))
                     Debug.Log($"[BoardInput] Press ignored: board processing. screen={blockedPos}, swaps={_swapsRemaining}, dragging={_isDragging}");
+                return;
+            }
+            if (_inputBlockers.Count > 0)
+            {
+                if (DebugBoardInput && IsPressingThisFrame(out var blockedPos))
+                    Debug.Log($"[BoardInput] Press ignored: gameplay input blocked. screen={blockedPos}, blockers={_inputBlockers.Count}");
+                _isDragging = false;
                 return;
             }
             HandleInput();

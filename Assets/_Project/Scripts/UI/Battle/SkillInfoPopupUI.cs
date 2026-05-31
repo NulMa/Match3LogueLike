@@ -3,6 +3,7 @@ using Match3.Core;
 using TMPro;
 using L = Match3.Core.LocalizationManager;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Match3.UI
 {
@@ -20,6 +21,7 @@ namespace Match3.UI
         {
             _canvasGroup = GetComponent<CanvasGroup>();
             if (_canvasGroup == null) _canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            ConfigureRaycastTargets();
             ConfigureText();
             Hide();
         }
@@ -42,7 +44,7 @@ namespace Match3.UI
 
             _canvasGroup.alpha          = 1f;
             _canvasGroup.interactable   = false;
-            _canvasGroup.blocksRaycasts = true;
+            _canvasGroup.blocksRaycasts = false;
         }
 
         public void Hide()
@@ -98,6 +100,13 @@ namespace Match3.UI
             ConfigureBody(_costText, false);
             ConfigureBody(_descText, true);
             ConfigureBody(_modifiersText, true);
+        }
+
+        private void ConfigureRaycastTargets()
+        {
+            var graphics = GetComponentsInChildren<Graphic>(true);
+            foreach (var graphic in graphics)
+                graphic.raycastTarget = false;
         }
 
         private static void ConfigureHeading(TMP_Text text)

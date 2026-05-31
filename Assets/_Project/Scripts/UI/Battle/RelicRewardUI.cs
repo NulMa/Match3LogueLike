@@ -14,6 +14,9 @@ namespace Match3.UI
 
         private Canvas     _canvas;
         private GameObject _contentRoot;
+        private bool       _isInputBlocking;
+
+        private const string INPUT_BLOCK_SOURCE = "RelicReward";
 
         private static readonly Color[] RARITY_COLORS =
         {
@@ -30,6 +33,7 @@ namespace Match3.UI
 
         private void OnDestroy()
         {
+            SetGameplayInputBlocked(false);
             if (_canvas != null) Destroy(_canvas.gameObject);
         }
 
@@ -73,6 +77,7 @@ namespace Match3.UI
         {
             foreach (Transform t in _contentRoot.transform) Destroy(t.gameObject);
             _canvas.gameObject.SetActive(true);
+            SetGameplayInputBlocked(true);
 
             MakeLabel(L.Get("relic_reward.title"), 46, 0.92f);
             MakeLabel(L.Get("relic_reward.gold", evt.GoldEarned), 30, 0.84f);
@@ -122,7 +127,7 @@ namespace Match3.UI
             btn.onClick.AddListener(() =>
             {
                 EventBus.Emit(new RelicAcquiredEvent { Relic = relic, GoldEarned = goldEarned });
-                _canvas.gameObject.SetActive(false);
+                HideCanvas();
             });
         }
 
@@ -153,7 +158,26 @@ namespace Match3.UI
             btn.onClick.AddListener(() =>
             {
                 EventBus.Emit(new RelicAcquiredEvent { Relic = relic, GoldEarned = goldEarned });
-                _canvas.gameObject.SetActive(false);
+                HideCanvas();
+            });
+        }
+
+        private void HideCanvas()
+        {
+            _canvas.gameObject.SetActive(false);
+            SetGameplayInputBlocked(false);
+        }
+
+        private void SetGameplayInputBlocked(bool blocked)
+        {
+            if (_isInputBlocking == blocked)
+                return;
+
+            _isInputBlocking = blocked;
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = INPUT_BLOCK_SOURCE,
+                IsBlocked = blocked,
             });
         }
 

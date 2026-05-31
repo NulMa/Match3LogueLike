@@ -22,6 +22,9 @@ namespace Match3.UI
         private Canvas     _canvas;
         private GameObject _contentRoot;
         private MapNode    _currentNode;
+        private bool       _isInputBlocking;
+
+        private const string INPUT_BLOCK_SOURCE = "NodeOverlay";
 
         // 상점 세션 내 구매 완료 아이템 키 (SO name 또는 "potion")
         private readonly HashSet<string> _shopSold = new HashSet<string>();
@@ -34,6 +37,7 @@ namespace Match3.UI
 
         private void OnDestroy()
         {
+            SetGameplayInputBlocked(false);
             if (_canvas != null) Destroy(_canvas.gameObject);
         }
 
@@ -79,6 +83,7 @@ namespace Match3.UI
             _currentNode = evt.Node;
             ClearContent();
             _canvas.gameObject.SetActive(true);
+            SetGameplayInputBlocked(true);
 
             switch (evt.Type)
             {
@@ -91,9 +96,23 @@ namespace Match3.UI
         private void Hide()
         {
             _canvas.gameObject.SetActive(false);
+            SetGameplayInputBlocked(false);
             ClearContent();
             _currentNode = null;
             _shopSold.Clear();
+        }
+
+        private void SetGameplayInputBlocked(bool blocked)
+        {
+            if (_isInputBlocking == blocked)
+                return;
+
+            _isInputBlocking = blocked;
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = INPUT_BLOCK_SOURCE,
+                IsBlocked = blocked,
+            });
         }
 
         private void Complete()

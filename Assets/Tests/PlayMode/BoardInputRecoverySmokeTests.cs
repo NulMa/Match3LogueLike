@@ -30,8 +30,8 @@ namespace Match3.Tests
             _createdObjects.Clear();
         }
 
-        [Test]
-        public void FullSwapCountAfterTurnEndReopensBoardInputWithoutBlockingUi()
+        [UnityTest]
+        public IEnumerator FullSwapCountAfterTurnEndReopensBoardInputWithoutBlockingUi()
         {
             EventBus.Clear();
             UiSmokeTestDriver.EnsureEventSystem("BoardInputRecoverySmokeEventSystem");
@@ -46,6 +46,8 @@ namespace Match3.Tests
             SetPrivateField(board, "_swapsRemaining", 1);
 
             EventBus.Emit(new TurnEndedEvent());
+            yield return null;
+            Canvas.ForceUpdateCanvases();
 
             Assert.AreEqual(0, GetPrivateField<int>(board, "_swapsRemaining"));
             Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
@@ -56,11 +58,83 @@ namespace Match3.Tests
                 SwapsRemaining = 3,
                 SwapsPerTurn = 3,
             });
+            yield return null;
+            Canvas.ForceUpdateCanvases();
 
             Assert.AreEqual(3, GetPrivateField<int>(board, "_swapsRemaining"));
             Assert.IsFalse(GetPrivateField<bool>(board, "_isProcessing"));
             Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
             Assert.AreSame(button.gameObject, UiSmokeTestDriver.RaycastButton(canvas, button));
+        }
+
+        [Test]
+        public void GameplayInputBlockersStackAndClearDragging()
+        {
+            EventBus.Clear();
+
+            var board = CreateInactiveBoardController();
+            board.gameObject.SetActive(true);
+
+            SetPrivateField(board, "_isDragging", true);
+
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = "OverlayA",
+                IsBlocked = true,
+            });
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = "OverlayB",
+                IsBlocked = true,
+            });
+
+            Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
+            Assert.AreEqual(2, GetPrivateField<HashSet<string>>(board, "_inputBlockers").Count);
+
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = "OverlayA",
+                IsBlocked = false,
+            });
+
+            Assert.AreEqual(1, GetPrivateField<HashSet<string>>(board, "_inputBlockers").Count);
+
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = "OverlayB",
+                IsBlocked = false,
+            });
+
+            Assert.AreEqual(0, GetPrivateField<HashSet<string>>(board, "_inputBlockers").Count);
+        }
+
+        [Test]
+        public void GameplayInputBlockerPreventsProcessingWhileBlocked()
+        {
+            EventBus.Clear();
+
+            var board = CreateInactiveBoardController();
+            board.gameObject.SetActive(true);
+
+            SetPrivateField(board, "_isDragging", true);
+
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = "ModalOverlay",
+                IsBlocked = true,
+            });
+            InvokePrivate<object>(board, "Update");
+
+            Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
+            Assert.AreEqual(1, GetPrivateField<HashSet<string>>(board, "_inputBlockers").Count);
+
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = "ModalOverlay",
+                IsBlocked = false,
+            });
+
+            Assert.AreEqual(0, GetPrivateField<HashSet<string>>(board, "_inputBlockers").Count);
         }
 
         [UnityTest]
@@ -103,7 +177,7 @@ namespace Match3.Tests
                 var hit = InvokePrivate<Gem>(
                     board,
                     "GemAtScreen",
-                    camera.WorldToScreenPoint(startGem.transform.position));
+                    (Vector2)camera.WorldToScreenPoint(startGem.transform.position));
                 Assert.AreSame(startGem, hit);
 
                 yield return InvokePrivate<IEnumerator>(
@@ -131,6 +205,7 @@ namespace Match3.Tests
             host.SetActive(false);
             var board = host.AddComponent<BoardController>();
             SetPrivateField(board, "_gemColorData", CreateGemColorData());
+            SetPrivateField(board, "_gemPrefab", CreateGemPrefab());
             return board;
         }
 
@@ -230,7 +305,8 @@ namespace Match3.Tests
         {
             var method = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(method, $"Missing private method {name}");
-            return (T)method.Invoke(target, args);
+            var result = method.Invoke(target, args);
+            return result is T value ? value : default;
         }
 
         private static IEnumerator WaitUntilOrTimeout(System.Func<bool> predicate, float seconds)

@@ -1,11 +1,14 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using Match3.Combat;
+using Match3.Core;
 using Match3.Data;
 using Match3.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Match3.Tests
@@ -24,6 +27,7 @@ namespace Match3.Tests
             }
 
             _createdObjects.Clear();
+            UiSmokeTestDriver.DestroyByName("SkillSlotUiSmokeEventSystem");
         }
 
         [Test]
@@ -68,6 +72,59 @@ namespace Match3.Tests
 
             Assert.AreEqual("4/3", costText.text);
             Assert.IsTrue(slot.GetComponentInChildren<Button>().interactable);
+        }
+
+        [UnityTest]
+        public IEnumerator SkillInfoPopupDoesNotBlockUnderlyingRaycastTargets()
+        {
+            LocalizationManager.SetLanguage("en");
+            UiSmokeTestDriver.EnsureEventSystem("SkillSlotUiSmokeEventSystem");
+
+            var canvasObject = new GameObject("SkillPopupRaycastCanvas");
+            _createdObjects.Add(canvasObject);
+            var canvas = canvasObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvasObject.AddComponent<GraphicRaycaster>();
+
+            var buttonObject = new GameObject("UnderlyingSkillButton");
+            buttonObject.transform.SetParent(canvasObject.transform, false);
+            var buttonRect = buttonObject.AddComponent<RectTransform>();
+            buttonRect.sizeDelta = new Vector2(180f, 72f);
+            buttonObject.AddComponent<Image>();
+            var button = buttonObject.AddComponent<Button>();
+
+            var popupObject = new GameObject("SkillInfoPopup");
+            popupObject.transform.SetParent(canvasObject.transform, false);
+            var popupRect = popupObject.AddComponent<RectTransform>();
+            popupRect.anchorMin = Vector2.zero;
+            popupRect.anchorMax = Vector2.one;
+            popupRect.offsetMin = Vector2.zero;
+            popupRect.offsetMax = Vector2.zero;
+            popupObject.AddComponent<Image>();
+            var popup = popupObject.AddComponent<SkillInfoPopupUI>();
+            var popupImage = popupObject.GetComponent<Image>();
+
+            var skillData = ScriptableObject.CreateInstance<SkillData>();
+            skillData.SkillName = "Guard";
+            skillData.Category = SkillCategory.Defense;
+            skillData.Costs = new[]
+            {
+                new ResourceCost { Color = GemColor.Blue, Amount = 1 },
+            };
+            _createdObjects.Add(skillData);
+
+            popup.Show(new SkillInstance(skillData));
+
+            var canvasGroup = popup.GetComponent<CanvasGroup>();
+            Assert.NotNull(canvasGroup);
+            Assert.AreEqual(1f, canvasGroup.alpha);
+            Assert.IsFalse(canvasGroup.blocksRaycasts);
+            Assert.IsFalse(popupImage.raycastTarget);
+
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+
+            Assert.AreSame(button.gameObject, UiSmokeTestDriver.RaycastButtonThroughEventSystem(button));
         }
 
         private SkillSlotUI CreateSkillSlot(out TextMeshProUGUI costText)

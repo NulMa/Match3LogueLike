@@ -18,6 +18,9 @@ namespace Match3.UI
         private Canvas    _canvas;
         private TMP_Text  _titleText;
         private TMP_Text  _subText;
+        private bool      _isInputBlocking;
+
+        private const string INPUT_BLOCK_SOURCE = "GameOver";
 
         private void Awake() => BuildCanvas();
 
@@ -31,8 +34,14 @@ namespace Match3.UI
             if (evt.IsVictory) return;
             _subText.text = L.Get("gameover.gold", evt.GoldEarned);
             _canvas.gameObject.SetActive(true);
+            SetGameplayInputBlocked(true);
             if (DebugGameOverUi)
                 Debug.Log($"[GameOverUI] GameOverCanvas shown. active={_canvas.gameObject.activeSelf}");
+        }
+
+        private void OnDestroy()
+        {
+            SetGameplayInputBlocked(false);
         }
 
         // ── Canvas 구성 ───────────────────────────────────────────────────
@@ -92,6 +101,7 @@ namespace Match3.UI
             if (DebugGameOverUi)
                 Debug.Log("[GameOverUI] Restart clicked.");
             _canvas.gameObject.SetActive(false);
+            SetGameplayInputBlocked(false);
             if (GameFlowController.Instance != null)
             {
                 GameFlowController.Instance.RestartRun();
@@ -109,8 +119,22 @@ namespace Match3.UI
             if (DebugGameOverUi)
                 Debug.Log("[GameOverUI] Quit clicked.");
             _canvas.gameObject.SetActive(false);
+            SetGameplayInputBlocked(false);
             SaveManager.DeleteSave();
             SceneLoader.Load(SceneLoader.MAP_SCREEN);
+        }
+
+        private void SetGameplayInputBlocked(bool blocked)
+        {
+            if (_isInputBlocking == blocked)
+                return;
+
+            _isInputBlocking = blocked;
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = INPUT_BLOCK_SOURCE,
+                IsBlocked = blocked,
+            });
         }
 
         // ── UI 유틸 ───────────────────────────────────────────────────────

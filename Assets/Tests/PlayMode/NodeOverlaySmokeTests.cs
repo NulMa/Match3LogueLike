@@ -31,8 +31,17 @@ namespace Match3.Tests
             CreateOverlayHost();
 
             int completedCount = 0;
+            int inputBlockEvents = 0;
+            bool inputBlocked = false;
             System.Action<NodeCompletedEvent> onCompleted = _ => completedCount++;
+            System.Action<GameplayInputBlockChangedEvent> onInputBlock = evt =>
+            {
+                if (evt.Source != "NodeOverlay") return;
+                inputBlockEvents++;
+                inputBlocked = evt.IsBlocked;
+            };
             EventBus.Subscribe(onCompleted);
+            EventBus.Subscribe(onInputBlock);
 
             EventBus.Emit(new ShowNodeOverlayEvent { Type = NodeType.Shop, Node = node });
             yield return null;
@@ -44,13 +53,17 @@ namespace Match3.Tests
             var exitButton = UiSmokeTestDriver.FindButtonByText(canvas, LocalizationManager.Get("node.exit"));
             Assert.NotNull(exitButton);
             Assert.IsTrue(exitButton.interactable);
+            Assert.IsTrue(inputBlocked);
 
             UiSmokeTestDriver.ClickThroughGraphicRaycaster(canvas, exitButton);
             yield return null;
 
             EventBus.Unsubscribe(onCompleted);
+            EventBus.Unsubscribe(onInputBlock);
 
             Assert.AreEqual(1, completedCount);
+            Assert.AreEqual(2, inputBlockEvents);
+            Assert.IsFalse(inputBlocked);
             Assert.IsTrue(node.IsVisited);
             Assert.IsFalse(canvas.activeSelf);
         }

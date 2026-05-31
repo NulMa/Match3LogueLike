@@ -10,6 +10,8 @@ namespace Match3.UI
     // 패배: RunEndEvent 즉시 표시 / 승리: ModifierSelectedEvent 후 표시
     public class CombatResultUI : MonoBehaviour
     {
+        private const bool DebugCombatResultUi = true;
+
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _goldText;
         [SerializeField] private Button   _retryButton;
@@ -39,9 +41,13 @@ namespace Match3.UI
 
         private void OnRunEnd(RunEndEvent evt)
         {
+            if (DebugCombatResultUi)
+                Debug.Log($"[CombatResultUI] RunEnd received. victory={evt.IsVictory}, gold={evt.GoldEarned}, hp={evt.PlayerHpRemaining}");
             if (!evt.IsVictory)
             {
                 Hide();
+                if (DebugCombatResultUi)
+                    Debug.Log("[CombatResultUI] Defeat ignored; panel hidden to avoid blocking GameOverUI.");
                 return;
             }
 
@@ -67,6 +73,8 @@ namespace Match3.UI
             _canvasGroup.alpha          = 1f;
             _canvasGroup.interactable   = true;
             _canvasGroup.blocksRaycasts = true;
+            if (DebugCombatResultUi)
+                Debug.Log("[CombatResultUI] Panel shown and blocking raycasts.");
         }
 
         private void Hide()
@@ -74,6 +82,8 @@ namespace Match3.UI
             _canvasGroup.alpha          = 0f;
             _canvasGroup.interactable   = false;
             _canvasGroup.blocksRaycasts = false;
+            if (DebugCombatResultUi)
+                Debug.Log("[CombatResultUI] Panel hidden and raycasts disabled.");
         }
     }
 }

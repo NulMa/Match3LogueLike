@@ -8,6 +8,8 @@ namespace Match3.Combat
 {
     public class CombatManager : MonoBehaviour
     {
+        private const bool DebugTurnFlow = true;
+
         [SerializeField] private PlayerEntity _player;
         [SerializeField] private EnemyEntity  _enemy;
         [SerializeField] private EnemyData    _enemyData;
@@ -216,7 +218,14 @@ namespace Match3.Combat
 
         public void OnEndTurnPressed()
         {
-            if (_fsm.ActiveStateName != "PlayerInput") return;
+            if (DebugTurnFlow)
+                Debug.Log($"[TurnFlow] EndTurn pressed. activeState={_fsm.ActiveStateName}, swaps={_player.SwapsRemaining}/{_player.SwapsPerTurn}, playerAlive={_player.IsAlive}, enemyAlive={_enemy.IsAlive}");
+            if (_fsm.ActiveStateName != "PlayerInput")
+            {
+                if (DebugTurnFlow)
+                    Debug.Log($"[TurnFlow] EndTurn rejected. activeState={_fsm.ActiveStateName}");
+                return;
+            }
 
             if (_colorCarryover) _carryoverColor = _lastMatchedColor;
 
@@ -224,6 +233,8 @@ namespace Match3.Combat
             EventBus.Emit(new TurnEndedEvent { UnusedResources = unused });
             EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
             _endTurnPressed = true;
+            if (DebugTurnFlow)
+                Debug.Log("[TurnFlow] EndTurn accepted. TurnEnded emitted.");
         }
 
         // ── FSM ───────────────────────────────────────────────────────────
@@ -252,6 +263,8 @@ namespace Match3.Combat
 
         private void EnterPlayerInput()
         {
+            if (DebugTurnFlow)
+                Debug.Log($"[TurnFlow] EnterPlayerInput start. turn={_turnCount}, first={_firstPlayerTurn}, swapsBefore={_player.SwapsRemaining}/{_player.SwapsPerTurn}");
             _endTurnPressed = false;
             _executor?.SetComboActive(false);
             _player.ResetSwaps();
@@ -288,6 +301,8 @@ namespace Match3.Combat
             });
 
             EmitSwapCount();
+            if (DebugTurnFlow)
+                Debug.Log($"[TurnFlow] EnterPlayerInput complete. turn={_turnCount}, swaps={_player.SwapsRemaining}/{_player.SwapsPerTurn}");
         }
 
         private void EnterPoisonTick()
@@ -316,6 +331,8 @@ namespace Match3.Combat
 
         private void EnterEnemyTurn()
         {
+            if (DebugTurnFlow)
+                Debug.Log($"[TurnFlow] EnterEnemyTurn start. playerAlive={_player.IsAlive}, enemyAlive={_enemy.IsAlive}");
             _enemyActed = false;
 
             if (_enemy.IsAlive)
@@ -343,6 +360,8 @@ namespace Match3.Combat
             }
 
             _enemyActed = true;
+            if (DebugTurnFlow)
+                Debug.Log($"[TurnFlow] EnterEnemyTurn complete. enemyActed={_enemyActed}, playerAlive={_player.IsAlive}, enemyAlive={_enemy.IsAlive}");
         }
 
         private void HandlePreTurnSpecialBehaviors()
@@ -728,6 +747,8 @@ namespace Match3.Combat
 
         private void EmitSwapCount()
         {
+            if (DebugTurnFlow)
+                Debug.Log($"[TurnFlow] EmitSwapCount. remaining={_player.SwapsRemaining}, perTurn={_player.SwapsPerTurn}, activeState={_fsm.ActiveStateName}");
             EventBus.Emit(new SwapUsedEvent
             {
                 SwapsRemaining = _player.SwapsRemaining,
@@ -772,8 +793,12 @@ namespace Match3.Combat
 
         private void OnSwapExecuted(SwapExecutedEvent _)
         {
+            if (DebugTurnFlow)
+                Debug.Log($"[TurnFlow] SwapExecuted received. swapsBefore={_player.SwapsRemaining}/{_player.SwapsPerTurn}");
             _player.UseSwap();
             EmitSwapCount();
+            if (DebugTurnFlow)
+                Debug.Log($"[TurnFlow] SwapExecuted applied. swapsAfter={_player.SwapsRemaining}/{_player.SwapsPerTurn}");
         }
 
         private void OnPlayerHealed(PlayerHealedEvent evt)

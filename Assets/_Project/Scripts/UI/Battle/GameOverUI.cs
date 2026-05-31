@@ -13,6 +13,8 @@ namespace Match3.UI
     // GameFlowController.Instance.RestartRun()으로 런 재시작.
     public class GameOverUI : MonoBehaviour
     {
+        private const bool DebugGameOverUi = true;
+
         private Canvas    _canvas;
         private TMP_Text  _titleText;
         private TMP_Text  _subText;
@@ -24,9 +26,13 @@ namespace Match3.UI
 
         private void OnRunEnd(RunEndEvent evt)
         {
+            if (DebugGameOverUi)
+                Debug.Log($"[GameOverUI] RunEnd received. victory={evt.IsVictory}, gold={evt.GoldEarned}, hp={evt.PlayerHpRemaining}");
             if (evt.IsVictory) return;
             _subText.text = L.Get("gameover.gold", evt.GoldEarned);
             _canvas.gameObject.SetActive(true);
+            if (DebugGameOverUi)
+                Debug.Log($"[GameOverUI] GameOverCanvas shown. active={_canvas.gameObject.activeSelf}");
         }
 
         // ── Canvas 구성 ───────────────────────────────────────────────────
@@ -83,6 +89,8 @@ namespace Match3.UI
 
         private void OnRestart()
         {
+            if (DebugGameOverUi)
+                Debug.Log("[GameOverUI] Restart clicked.");
             _canvas.gameObject.SetActive(false);
             if (GameFlowController.Instance != null)
             {
@@ -98,6 +106,8 @@ namespace Match3.UI
 
         private void OnQuit()
         {
+            if (DebugGameOverUi)
+                Debug.Log("[GameOverUI] Quit clicked.");
             _canvas.gameObject.SetActive(false);
             SaveManager.DeleteSave();
             SceneLoader.Load(SceneLoader.MAP_SCREEN);

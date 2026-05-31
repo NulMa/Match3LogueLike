@@ -9,6 +9,8 @@ namespace Match3.Board
 {
     public class BoardController : MonoBehaviour
     {
+        private const bool DebugBoardInput = true;
+
         public const int COLS = 7;
         public const int ROWS = 6;
 
@@ -87,10 +89,14 @@ namespace Match3.Board
 
         private void OnTurnEnded(TurnEndedEvent _)
         {
+            if (DebugBoardInput)
+                Debug.Log($"[BoardInput] TurnEnded received. processing={_isProcessing}, dragging={_isDragging}, swaps={_swapsRemaining}");
             _isDragging = false;
             _swapsRemaining = 0;
             _spawner.TickSeals();
             TickDecayTiles();
+            if (DebugBoardInput)
+                Debug.Log($"[BoardInput] TurnEnded applied. processing={_isProcessing}, dragging={_isDragging}, swaps={_swapsRemaining}");
         }
 
         private void OnGemWeightChanged(GemWeightChangedEvent evt) =>
@@ -116,12 +122,16 @@ namespace Match3.Board
 
         private void OnSwapUsed(SwapUsedEvent evt)
         {
+            if (DebugBoardInput)
+                Debug.Log($"[BoardInput] SwapUsed received. remaining={evt.SwapsRemaining}, perTurn={evt.SwapsPerTurn}, processingBefore={_isProcessing}, dragging={_isDragging}");
             _swapsRemaining = evt.SwapsRemaining;
             if (_swapsRemaining >= evt.SwapsPerTurn)
             {
                 _isDragging = false;
                 _isProcessing = false;
             }
+            if (DebugBoardInput)
+                Debug.Log($"[BoardInput] SwapUsed applied. processing={_isProcessing}, dragging={_isDragging}, swaps={_swapsRemaining}");
         }
 
         private void OnSpawnBoardTile(SpawnBoardTileEvent evt)
@@ -160,7 +170,12 @@ namespace Match3.Board
 
         private void Update()
         {
-            if (_isProcessing) return;
+            if (_isProcessing)
+            {
+                if (DebugBoardInput && IsPressingThisFrame(out var blockedPos))
+                    Debug.Log($"[BoardInput] Press ignored: board processing. screen={blockedPos}, swaps={_swapsRemaining}, dragging={_isDragging}");
+                return;
+            }
             HandleInput();
             TrackIdleHint();
         }
@@ -176,13 +191,30 @@ namespace Match3.Board
             if (pressed)
             {
                 var gem = GemAtScreen(screenPos);
-                if (gem != null && WorldToGrid(gem.transform.position, out var pos) && _swapsRemaining > 0)
+                if (gem == null)
+                {
+                    if (DebugBoardInput)
+                        Debug.Log($"[BoardInput] Press miss. screen={screenPos}, swaps={_swapsRemaining}, processing={_isProcessing}");
+                }
+                else if (!WorldToGrid(gem.transform.position, out var pos))
+                {
+                    if (DebugBoardInput)
+                        Debug.Log($"[BoardInput] Press hit gem but grid lookup failed. gem={gem.name}, world={gem.transform.position}, swaps={_swapsRemaining}");
+                }
+                else if (_swapsRemaining <= 0)
+                {
+                    if (DebugBoardInput)
+                        Debug.Log($"[BoardInput] Press blocked: no swaps. gem={gem.name}, grid={pos}, swaps={_swapsRemaining}");
+                }
+                else
                 {
                     _dragGem      = gem;
                     _dragStartPos = pos;
                     _isDragging   = true;
                     _idleTimer    = 0f;
                     ClearHint();
+                    if (DebugBoardInput)
+                        Debug.Log($"[BoardInput] Drag started. gem={gem.name}, grid={pos}, swaps={_swapsRemaining}");
                 }
             }
 
@@ -193,6 +225,8 @@ namespace Match3.Board
                     && WorldToGrid(target.transform.position, out var targetPos)
                     && IsAdjacent(_dragStartPos, targetPos))
                 {
+                    if (DebugBoardInput)
+                        Debug.Log($"[BoardInput] Swap drag accepted. from={_dragStartPos}, to={targetPos}, swaps={_swapsRemaining}");
                     _isDragging = false;
                     StartCoroutine(TrySwapRoutine(_dragStartPos, targetPos));
                 }
@@ -262,6 +296,8 @@ namespace Match3.Board
 
         private IEnumerator TrySwapRoutine(Vector2Int a, Vector2Int b)
         {
+            if (DebugBoardInput)
+                Debug.Log($"[BoardInput] TrySwap start. from={a}, to={b}, swaps={_swapsRemaining}");
             _isProcessing = true;
             ClearHint();
 
@@ -291,6 +327,8 @@ namespace Match3.Board
 
                 yield return StartCoroutine(ResolveChainRoutine());
                 _isProcessing = false;
+                if (DebugBoardInput)
+                    Debug.Log($"[BoardInput] TrySwap complete: special-special. swaps={_swapsRemaining}");
                 yield break;
             }
 
@@ -324,6 +362,8 @@ namespace Match3.Board
                     yield return StartCoroutine(ResolveChainRoutine());
                 }
                 _isProcessing = false;
+                if (DebugBoardInput)
+                    Debug.Log($"[BoardInput] TrySwap complete: rainbow. swaps={_swapsRemaining}");
                 yield break;
             }
 
@@ -366,6 +406,8 @@ namespace Match3.Board
 
                 yield return StartCoroutine(ResolveChainRoutine());
                 _isProcessing = false;
+                if (DebugBoardInput)
+                    Debug.Log($"[BoardInput] TrySwap complete: activatable special. swaps={_swapsRemaining}");
                 yield break;
             }
 
@@ -384,6 +426,8 @@ namespace Match3.Board
             }
 
             _isProcessing = false;
+            if (DebugBoardInput)
+                Debug.Log($"[BoardInput] TrySwap complete. processing={_isProcessing}, swaps={_swapsRemaining}");
         }
 
         private static bool IsActivatableSpecial(GemType t)
@@ -995,9 +1039,13 @@ namespace Match3.Board
 
         private IEnumerator DecaySettleRoutine()
         {
+            if (DebugBoardInput)
+                Debug.Log("[BoardInput] Decay settle start.");
             _isProcessing = true;
             yield return StartCoroutine(SettleBoardRoutine());
             _isProcessing = false;
+            if (DebugBoardInput)
+                Debug.Log("[BoardInput] Decay settle complete.");
         }
 
         // ── Events ────────────────────────────────────────────────────────

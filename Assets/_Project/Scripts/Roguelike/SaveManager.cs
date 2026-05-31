@@ -9,7 +9,15 @@ namespace Match3.Roguelike
         const string SAVE_KEY = "RunSave_v1";
 
         static SaveCatalog _catalog;
-        static SaveCatalog Catalog => _catalog ??= Resources.Load<SaveCatalog>("SaveCatalog");
+        static SaveCatalog Catalog
+        {
+            get
+            {
+                if (_catalog == null)
+                    _catalog = Resources.Load<SaveCatalog>("SaveCatalog");
+                return _catalog;
+            }
+        }
 
         public static bool HasSave() => PlayerPrefs.HasKey(SAVE_KEY);
 
@@ -112,14 +120,14 @@ namespace Match3.Roguelike
             var catalog = Catalog;
             foreach (var skillName in data.SkillNames)
             {
-                var skill = catalog?.FindSkill(skillName);
+                var skill = catalog != null ? catalog.FindSkill(skillName) : null;
                 if (skill != null) RunManager.AddSkill(skill);
             }
 
             // 모디파이어 복원
             foreach (var entry in data.SkillModifiers)
             {
-                var skill = catalog?.FindSkill(entry.SkillName);
+                var skill = catalog != null ? catalog.FindSkill(entry.SkillName) : null;
                 if (skill == null) continue;
                 foreach (var modName in entry.ModNames)
                 {

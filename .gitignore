@@ -43,6 +43,10 @@ desktop.ini
 # Local agent runtime state
 .agents/runtime/
 
+# Local visual QA screenshots
+/Assets/Screenshots/
+/Assets/Screenshots.meta
+
 # 빌드 산출물
 *.apk
 *.aab

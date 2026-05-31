@@ -1,5 +1,33 @@
 # Portrait Layout QA
 
+## Current Screen Capture Policy
+
+When a reviewer asks to inspect the current screen, capture the desktop exactly as it is visible on the monitor. Do not use Unity MCP GameView/Camera screenshot tools, do not open a new GameView window, do not change Simulator/device scale, do not load scenes, and do not toggle Play Mode for that request.
+
+Required capture method:
+
+```powershell
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+$dir = Join-Path (Get-Location) 'Assets\Screenshots'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen
+$bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+$graphics = [System.Drawing.Graphics]::FromImage($bmp)
+try {
+    $graphics.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bounds.Size)
+    $path = Join-Path $dir ("desktop-current-{0}.png" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+    Write-Output $path
+}
+finally {
+    $graphics.Dispose()
+    $bmp.Dispose()
+}
+```
+
+Open the saved PNG with `view_image` and analyze only what is visible there. Unity MCP screenshot tools are allowed only when the user explicitly requests a generated GameView/Camera screenshot rather than the current monitor state.
+
 ## 2026-05-29 MapScreen Pass
 
 - Target checked: `MapScreen` in Play mode at 720x1280 portrait.

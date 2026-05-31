@@ -1,96 +1,73 @@
 # Match3LogueLike Agent Board
 
-Updated: 2026-05-30
+Updated: 2026-05-31
 
 ## Current Goal
 
 Level 5: 반복 운영 가능한 다중 Codex 팀 workflow.
 
-## Board
+## Status
+
+Orchestration POC is complete.
+
+- Task manifests, worktree creation, worker startup prompts, path guard, branch validation, merge prep, Unity MCP checks, handoffs, and evidence capture all have working scripts.
+- Combat, UI, tests, verify, and docs lanes have been exercised at least once.
+- Completed POC task manifests are archived under `.agents/tasks/archive/`.
+- Completed POC worktrees and agent branches have been removed after clean merge.
+- No active worker task is currently assigned.
+- `agent/docs/docs-poc` was a process-only POC branch. It was stale against `main`, recorded as abandoned, and removed.
+
+## Current Board
 
 ```mermaid
 flowchart LR
-    goal["Level 5 Team Workflow"]
+    ready["Team Workflow Ready"]
+    clean["Main workspace clean"]
+    archive["Completed tasks archived"]
+    verify["Unity MCP evidence recorded"]
+    next["Next: Phase 1 gate / Phase 2 planning"]
 
-    board["Coordinator Board<br/>show-agent-board.ps1"]
-    docs["docs-refresh-dev-todo<br/>Docs lane<br/>Status: committed"]
-    reward["tests-reward-ui-coverage<br/>Tests lane<br/>Status: running"]
-    drop["tests-modifier-drop-coverage<br/>Tests lane<br/>Status: running"]
-    combat["combat-skill-executor-phase2-audit<br/>Combat lane<br/>Status: local audit"]
-
-    q1["Question<br/>Phase 2 full tests vs smoke tests"]
-    q2["Question<br/>Tag bonus deterministic API?"]
-    q3["Question<br/>Unlock candidates: Inspector vs reward table"]
-    q4["Question<br/>Relic drops: shared ItemDropSystem vs RelicDropSystem"]
-
-    goal --> board
-    board --> docs
-    board --> reward
-    board --> drop
-    board --> combat
-
-    docs --> q1
-    drop --> q2
-    reward --> q3
-    combat --> q1
-    combat --> q4
+    ready --> clean
+    ready --> archive
+    ready --> verify
+    ready --> next
 ```
 
-## Work Items
+## Completed POC Tasks
 
-| Task | Lane | Owner Scope | Next Action |
-| --- | --- | --- | --- |
-| `docs-refresh-dev-todo` | docs | `documents/**`, `.agents/**` | Done locally in `c834102` |
-| `tests-reward-ui-coverage` | tests | `Assets/Tests/**` | Worktree: `C:\Unity\agents\Match3LogueLike-tests-reward-ui-coverage` |
-| `tests-modifier-drop-coverage` | tests | `Assets/Tests/**` | Worktree: `C:\Unity\agents\Match3LogueLike-tests-modifier-drop-coverage` |
-| `combat-skill-executor-phase2-audit` | combat | `Assets/_Project/Scripts/Combat/**`, `Assets/Tests/**` | Worktree: `C:\Unity\agents\Match3LogueLike-combat-skill-executor-phase2-audit` |
+| Task | Lane | Outcome |
+| --- | --- | --- |
+| `docs-refresh-dev-todo` | docs | Merged to `main`; refreshed TODO/open question docs. |
+| `tests-modifier-drop-coverage` | tests | Merged to `main`; deterministic `ItemDropSystem` coverage added. |
+| `tests-reward-ui-coverage` | tests | Merged to `main`; reward UI regression coverage added. |
+| `combat-skill-executor-phase2-audit` | combat | Merged to `main`; stale SkillExecutor TODO state clarified. |
+| `combat-status-event-audit` | combat | Merged to `main`; player status snapshot emission reinforced. |
+| `ui-player-status-panel` | UI | Merged to `main`; player status projection implemented without scene/prefab edits. |
+| `tests-player-status-panel-coverage` | tests | Merged to `main`; player status panel coverage added. |
+| `verify-player-status-panel-poc` | verify | Merged to `main`; Unity MCP and PlayMode evidence recorded. |
+| `docs-docs-poc` | docs | Process POC only; abandoned as stale, no gameplay value. |
 
-## Worker Prompts
+## Next Operating Step
 
-### tests-reward-ui-coverage
-
-Add PlayMode tests for:
-- defeat `RunEndEvent` is ignored
-- unlock choice calls `RunState.UnlockSkill`, emits `ModifierSelectedEvent`, and hides
-- upgrade choice shows modifier cards and applies picked modifier to both `SkillInstance` and `RunState`
-
-### tests-modifier-drop-coverage
-
-Add deterministic tests for:
-- `ApplicableTo` category filtering
-- no duplicates when `count` exceeds unique pool size
-- `PickModifiersSeeded` returns stable results for the same seed
-
-### combat-skill-executor-phase2-audit
-
-Audit:
-- `BuffDurationBonus` write path vs consume path
-- stale `SkillExecutor` TODO around thorns/counter/shield persist
-- Phase 2 fields that should be smoke-tested first
-
-## Merge Order
-
-```mermaid
-flowchart TD
-    A["docs-refresh-dev-todo"] --> B["tests-modifier-drop-coverage"]
-    A --> C["tests-reward-ui-coverage"]
-    B --> D["combat-skill-executor-phase2-audit"]
-    C --> D
-    D --> E["Unity MCP console + tests"]
-```
-
-## Commands
+Run the Phase 1 gate from the clean merge workspace:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/show-agent-board.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane tests -Task reward-ui-coverage
-powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane tests -Task modifier-drop-coverage
-powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/new-worker-worktree.ps1 -Lane combat -Task skill-executor-phase2-audit
+powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1
 ```
+
+Then choose one Phase 2 entry lane:
+
+- Content/Data: Act 2 enemies, skills, relics, or special tile schema.
+- Tests/Combat: representative Phase 2 `SkillExecutor` smoke tests.
+- UI/Localization: `LocalizationManager` and key/table ownership workflow.
+- Verify/Playtest: Act 1 runtime, gold/shop economy, swap count, and run-length measurement.
 
 ## Open Questions
 
-- Phase 2 필드는 전부 단위 테스트 대상인가, 아니면 출시 핵심 효과만 smoke test로 묶을 것인가?
-- 태그 보너스 검증을 확률 분포 테스트로 둘 것인가, 테스트 가능성을 위해 가중치 계산을 내부 API로 분리할 것인가?
-- `ModifierRewardUI`의 해금 후보는 Inspector 고정 배열로 유지할 것인가, 런/맵/보상 테이블에서 주입할 것인가?
-- 유물 드롭 가중치 시스템은 모디파이어와 같은 `ItemDropSystem`으로 통합할 것인가, 별도 `RelicDropSystem`으로 둘 것인가?
+- Phase 2 `ComputedSkill` fields: keep representative smoke tests as the default, or promote all fields to 1:1 tests?
+- Tag bonus validation: split effective weight calculation into a deterministic testable helper before expanding drop systems?
+- `ModifierRewardUI` unlock candidates: keep Inspector arrays until Phase 2 reward tables exist, or introduce a table adapter now?
+- Relic drops: add a domain-specific `RelicDropSystem` on top of a shared weighted picker when relic content expands?
+- Completed worktrees: default to remove after clean merge and evidence capture; create fresh worktrees for the next Phase 2 split.

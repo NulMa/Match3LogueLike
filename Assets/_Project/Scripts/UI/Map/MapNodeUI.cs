@@ -27,8 +27,11 @@ namespace Match3.UI
             _bg            = bg;
             _currentMarker = currentMarker;
 
-            _button.onClick.RemoveAllListeners();
-            _button.onClick.AddListener(() => RunManager.SelectNode(_node));
+            if (_button != null)
+            {
+                _button.onClick.RemoveAllListeners();
+                _button.onClick.AddListener(() => RunManager.SelectNode(_node));
+            }
 
             Refresh();
         }
@@ -42,11 +45,14 @@ namespace Match3.UI
             int  currentRow  = RunManager.CurrentNode?.Row ?? -1;
             bool isPast      = _node.Row <= currentRow;
 
-            _button.interactable = isAvailable;
+            if (_button != null)
+                _button.interactable = isAvailable;
 
             if (_bg != null)
             {
-                var baseColor = _config.Get(_node.Type).Color;
+                var baseColor = _config != null
+                    ? _config.Get(_node.Type).Color
+                    : MapNodeConfig.GetFallbackColor(_node.Type);
                 _bg.color = isPast ? VISITED_TINT : baseColor;
             }
 

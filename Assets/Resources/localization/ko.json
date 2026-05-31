@@ -117,6 +117,9 @@
   "node.shop.potion": "HP 포션 (+{0}%)",
   "node.shop.coming_soon": "(구현 예정)",
   "map.new_run": "새 게임",
+  "map.hp": "HP {0} / {1}",
+  "map.haptics_on": "진동 켬",
+  "map.haptics_off": "진동 끔",
 
   "skill.attack_bonus": "이번 턴 공격력 +{0}",
   "skill.dmg_multi": "피해: {0} x{1}회",
@@ -141,6 +144,7 @@
   "tutorial.first.intent": "적의 의도를 확인하고, 행동을 마쳤으면 턴을 종료하세요.",
   "tutorial.first.reward": "승리 후에는 빌드에 맞는 보상을 선택하세요.",
   "tutorial.first.close": "닫기",
+  "tutorial.first.step": "{0}/4",
 
   "rarity.common": "일반",
   "rarity.rare": "희귀",

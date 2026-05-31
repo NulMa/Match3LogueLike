@@ -647,7 +647,7 @@ namespace Match3.UI
             _canvasGroup.alpha = 1f;
             _titleText.text = LocalizationManager.Get("tutorial.first.title");
             _bodyText.text = LocalizationManager.Get(BodyKey(step));
-            _stepText.text = $"{(int)step}/4";
+            _stepText.text = LocalizationManager.Get("tutorial.first.step", (int)step);
         }
 
         private void Hide()

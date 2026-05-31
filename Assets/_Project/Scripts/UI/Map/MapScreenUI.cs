@@ -390,13 +390,15 @@ namespace Match3.UI
         private void RefreshHpText()
         {
             if (_hpText == null) return;
-            _hpText.text = $"♥  {RunManager.CurrentHp} / {RunManager.MaxHp}";
+            _hpText.text = LocalizationManager.Get("map.hp", RunManager.CurrentHp, RunManager.MaxHp);
         }
 
         private void RefreshHapticsText()
         {
             if (_hapticsText == null) return;
-            _hapticsText.text = GameplaySettings.HapticsEnabled ? "VIB ON" : "VIB OFF";
+            _hapticsText.text = LocalizationManager.Get(GameplaySettings.HapticsEnabled
+                ? "map.haptics_on"
+                : "map.haptics_off");
         }
 
         private void RefreshAllNodes()

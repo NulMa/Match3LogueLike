@@ -117,6 +117,9 @@
   "node.shop.potion": "HP Potion (+{0}%)",
   "node.shop.coming_soon": "(Coming soon)",
   "map.new_run": "NEW",
+  "map.hp": "HP {0} / {1}",
+  "map.haptics_on": "VIB ON",
+  "map.haptics_off": "VIB OFF",
 
   "skill.attack_bonus": "Attack +{0} this turn",
   "skill.dmg_multi": "DMG: {0} x{1} hits",
@@ -141,6 +144,7 @@
   "tutorial.first.intent": "Watch the enemy intent, then end the turn when your plan is done.",
   "tutorial.first.reward": "After victory, pick rewards that support your build.",
   "tutorial.first.close": "Close",
+  "tutorial.first.step": "{0}/4",
 
   "rarity.common": "Common",
   "rarity.rare": "Rare",

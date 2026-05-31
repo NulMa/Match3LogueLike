@@ -45,6 +45,9 @@ namespace Match3.Board
         private bool       _hintActive;
         private int        _swapsRemaining = int.MaxValue; // SwapUsedEvent로 동기화
 
+        private readonly Collider2D[] _inputHitBuffer = new Collider2D[8];
+        private ContactFilter2D _inputContactFilter = ContactFilter2D.noFilter;
+
         private void Awake()
         {
             _spawner      = new GemSpawner(_gemColorData);
@@ -193,8 +196,24 @@ namespace Match3.Board
         private Gem GemAtScreen(Vector2 screenPos)
         {
             var world = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, 0f));
-            var hit   = Physics2D.Raycast(new Vector2(world.x, world.y), Vector2.zero);
-            return hit.collider != null ? hit.collider.GetComponent<Gem>() : null;
+            var point = new Vector2(world.x, world.y);
+            var hit   = Physics2D.Raycast(point, Vector2.zero);
+            if (hit.collider != null)
+            {
+                var gem = hit.collider.GetComponentInParent<Gem>();
+                if (gem != null)
+                    return gem;
+            }
+
+            int hitCount = Physics2D.OverlapPoint(point, _inputContactFilter, _inputHitBuffer);
+            for (int i = 0; i < hitCount; i++)
+            {
+                var gem = _inputHitBuffer[i] != null ? _inputHitBuffer[i].GetComponentInParent<Gem>() : null;
+                if (gem != null)
+                    return gem;
+            }
+
+            return null;
         }
 
         private static bool IsPressingThisFrame(out Vector2 screenPos)

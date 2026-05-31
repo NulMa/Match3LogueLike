@@ -38,6 +38,18 @@ Compile/run targeted save roundtrip coverage:
 powershell -ExecutionPolicy Bypass -File .agents/scripts/run-unity-editmode-tests.ps1 -TestFilter Match3.Tests.SaveManagerPhase1SmokeTests
 ```
 
+Run the static release gate without launching Unity test runners:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/run-release-static-gate.ps1
+```
+
+Include Unity PlayMode/EditMode runners when the Editor is closed or the current owner intentionally opts in:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/run-release-static-gate.ps1 -IncludeUnityTests
+```
+
 Current suites:
 
 - `node-overlay`: PlayMode raycast-click smoke for generated Rest, Event, and Shop overlay completion buttons.

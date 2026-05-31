@@ -23,8 +23,6 @@ namespace Match3.Board
         private float          _shinePhase;
         private float          _highlightPhase;
 
-        private const float SHINE_PERIOD   = 2.8f;
-        private const float SHINE_DURATION = 0.55f;
         private const float HIGHLIGHT_PULSE_SPEED = 5.5f;
 
         public BoardTileType TileType    { get; private set; }
@@ -38,7 +36,7 @@ namespace Match3.Board
             CreateHighlight();
             CreateShine();
             CreateTileOverlay();
-            _shinePhase = Random.Range(0f, SHINE_PERIOD);
+            _shinePhase = Random.Range(0f, Mathf.PI * 2f);
         }
 
         private void Update()
@@ -65,15 +63,14 @@ namespace Match3.Board
         {
             var go = new GameObject("Shine");
             go.transform.SetParent(transform, false);
-            go.transform.localPosition    = Vector3.zero;
-            go.transform.localRotation    = Quaternion.Euler(0f, 0f, -32f);
-            go.transform.localScale       = new Vector3(0.16f, 1.15f, 1f);
+            go.transform.localPosition    = new Vector3(-0.16f, 0.18f, 0f);
+            go.transform.localScale       = new Vector3(0.22f, 0.12f, 1f);
 
             _shineRenderer              = go.AddComponent<SpriteRenderer>();
-            _shineRenderer.sprite       = FallbackSprite;
-            _shineRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0f);
+            _shineRenderer.sprite       = ShineSprite;
+            _shineRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0.14f);
             _shineRenderer.sortingOrder = _spriteRenderer.sortingOrder + 2;
-            go.SetActive(false);
+            go.SetActive(true);
         }
 
         // ── Initialize / Special ─────────────────────────────────────────
@@ -189,7 +186,7 @@ namespace Match3.Board
         {
             _isDestroying        = false;
             transform.localScale = _originalScale;
-            _shinePhase          = Random.Range(0f, SHINE_PERIOD);
+            _shinePhase          = Random.Range(0f, Mathf.PI * 2f);
             SetShineVisible(false);
         }
 
@@ -214,22 +211,14 @@ namespace Match3.Board
                 return;
             }
 
-            _shinePhase += Time.deltaTime;
-            if (_shinePhase >= SHINE_PERIOD)
-                _shinePhase -= SHINE_PERIOD;
-
-            if (_shinePhase > SHINE_DURATION)
-            {
-                SetShineVisible(false);
-                return;
-            }
-
-            float t     = _shinePhase / SHINE_DURATION;
-            float alpha = Mathf.Sin(t * Mathf.PI) * 0.38f;
-            _shineRenderer.transform.localPosition = new Vector3(Mathf.Lerp(-0.34f, 0.34f, t), 0f, 0f);
-            _shineRenderer.color = new UnityEngine.Color(1f, 1f, 1f, alpha);
             if (!_shineRenderer.gameObject.activeSelf)
                 _shineRenderer.gameObject.SetActive(true);
+
+            float pulse = (Mathf.Sin(Time.time * 1.6f + _shinePhase) + 1f) * 0.5f;
+            float alpha = Mathf.Lerp(0.08f, 0.15f, pulse);
+            float scale = Mathf.Lerp(0.96f, 1.04f, pulse);
+            _shineRenderer.transform.localScale = new Vector3(0.22f * scale, 0.12f * scale, 1f);
+            _shineRenderer.color = new UnityEngine.Color(1f, 1f, 1f, alpha);
         }
 
         private void UpdateHighlight()
@@ -303,6 +292,9 @@ namespace Match3.Board
                 _spriteRenderer.sprite = FallbackSprite;
                 _spriteRenderer.color  = SpecialTint(GemType, GetDebugColor(Color));
             }
+
+            if (!_isDestroying)
+                SetShineVisible(true);
         }
 
         private static UnityEngine.Color SpecialTint(GemType type, UnityEngine.Color base_) =>
@@ -317,6 +309,7 @@ namespace Match3.Board
         // ── Fallback sprite ───────────────────────────────────────────────
 
         private static Sprite _fallbackSprite;
+        private static Sprite _shineSprite;
         private static ObjectPool<GemBurstParticle> _burstPool;
         private static GameObject _burstPoolRoot;
 
@@ -332,6 +325,32 @@ namespace Match3.Board
                 tex.Apply();
                 _fallbackSprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), Vector2.one * 0.5f, 32f);
                 return _fallbackSprite;
+            }
+        }
+
+        private static Sprite ShineSprite
+        {
+            get
+            {
+                if (_shineSprite != null) return _shineSprite;
+                var tex = new Texture2D(32, 32) { filterMode = FilterMode.Bilinear };
+                var pixels = new Color32[32 * 32];
+                for (int y = 0; y < 32; y++)
+                {
+                    for (int x = 0; x < 32; x++)
+                    {
+                        float nx = (x - 15.5f) / 15.5f;
+                        float ny = (y - 15.5f) / 15.5f;
+                        float d = Mathf.Sqrt(nx * nx * 0.7f + ny * ny * 2.8f);
+                        float a = Mathf.Clamp01(1f - d);
+                        byte alpha = (byte)Mathf.RoundToInt(a * a * 255f);
+                        pixels[y * 32 + x] = new Color32(255, 255, 255, alpha);
+                    }
+                }
+                tex.SetPixels32(pixels);
+                tex.Apply();
+                _shineSprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), Vector2.one * 0.5f, 32f);
+                return _shineSprite;
             }
         }
 

@@ -26,7 +26,6 @@ namespace Match3.UI
         private RectTransform            _mapContent;
         private ScrollRect               _scrollRect;
         private readonly List<MapNodeUI> _allNodeUIs   = new List<MapNodeUI>();
-        private static bool              _eventSystemCreated;
         private TextMeshProUGUI          _hpText;
         private TextMeshProUGUI          _hapticsText;
 
@@ -79,12 +78,10 @@ namespace Match3.UI
             canvasGO.AddComponent<GraphicRaycaster>();
             var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", canvasGO.transform);
 
-            // EventSystem이 없으면 버튼 클릭이 동작하지 않음 (한 번만 생성)
-            if (!_eventSystemCreated)
+            // MapScreen has no scene-owned EventSystem. Keep this scene-local so BattleScreen's EventSystem remains unique after scene loads.
+            if (EventSystem.current == null)
             {
-                _eventSystemCreated = true;
-                var esGO = new GameObject("EventSystem");
-                DontDestroyOnLoad(esGO);
+                var esGO = new GameObject("MapEventSystem");
                 esGO.AddComponent<EventSystem>();
                 esGO.AddComponent<InputSystemUIInputModule>();
             }

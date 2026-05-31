@@ -19,6 +19,9 @@ namespace Match3.UI
         [SerializeField] private TMP_Text _costText;
 
         private const float HOLD_THRESHOLD = 0.5f;
+        private const float CardWidth = 220f;
+        private const float CardHeight = 156f;
+        private const float TouchTargetSize = 96f;
 
         private SkillInstance                _skill;
         private System.Action<SkillInstance> _onClicked;
@@ -38,6 +41,7 @@ namespace Match3.UI
 
         public void Initialize(SkillInstance skill, System.Action<SkillInstance> onClicked, SkillInfoPopupUI infoPopup, System.Func<int> getRelicCostDelta = null)
         {
+            ConfigureLayout();
             _skill             = skill;
             _onClicked         = onClicked;
             _infoPopup         = infoPopup;
@@ -58,6 +62,27 @@ namespace Match3.UI
             RegisterHoldTriggers(_button.gameObject);
 
             RefreshCostText();
+        }
+
+        private void OnDisable()
+        {
+            if (_holdCoroutine != null)
+            {
+                StopCoroutine(_holdCoroutine);
+                _holdCoroutine = null;
+            }
+
+            if (_readyPulseCoroutine != null)
+            {
+                StopCoroutine(_readyPulseCoroutine);
+                _readyPulseCoroutine = null;
+            }
+
+            _holdTriggered = false;
+            if (_baseScale != Vector3.zero)
+                transform.localScale = _baseScale;
+            if (_infoPopup != null)
+                _infoPopup.Hide();
         }
 
         public void RefreshUsable(bool usable, IReadOnlyDictionary<GemColor, int> resources)
@@ -82,7 +107,8 @@ namespace Match3.UI
 
         private void RegisterHoldTriggers(GameObject target)
         {
-            var trigger = target.GetComponent<EventTrigger>() ?? target.AddComponent<EventTrigger>();
+            var trigger = target.GetComponent<EventTrigger>();
+            if (trigger == null) trigger = target.AddComponent<EventTrigger>();
             trigger.triggers.Clear();
 
             var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
@@ -92,6 +118,14 @@ namespace Match3.UI
             var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
             up.callback.AddListener(_ => OnHoldUp());
             trigger.triggers.Add(up);
+
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => CancelHold());
+            trigger.triggers.Add(exit);
+
+            var cancel = new EventTrigger.Entry { eventID = EventTriggerType.Cancel };
+            cancel.callback.AddListener(_ => CancelHold());
+            trigger.triggers.Add(cancel);
         }
 
         private void OnHoldDown()
@@ -103,13 +137,19 @@ namespace Match3.UI
 
         private void OnHoldUp()
         {
+            CancelHold();
+        }
+
+        private void CancelHold()
+        {
             if (_holdCoroutine != null)
             {
                 StopCoroutine(_holdCoroutine);
                 _holdCoroutine = null;
             }
-            if (_holdTriggered)
-                _infoPopup?.Hide();
+
+            if (_holdTriggered && _infoPopup != null)
+                _infoPopup.Hide();
         }
 
         private IEnumerator HoldRoutine()
@@ -122,7 +162,8 @@ namespace Match3.UI
         private void OnButtonClick()
         {
             if (_holdTriggered) return;
-            _onClicked?.Invoke(_skill);
+            if (_onClicked != null)
+                _onClicked.Invoke(_skill);
         }
 
         private void ShowInfo()
@@ -134,7 +175,7 @@ namespace Match3.UI
 
         private void RefreshCostText(IReadOnlyDictionary<GemColor, int> resources = null)
         {
-            if (_costText == null || _skill?.Base.Costs == null || _skill.Base.Costs.Length == 0)
+            if (_costText == null || _skill == null || _skill.Base.Costs == null || _skill.Base.Costs.Length == 0)
             {
                 if (_costText != null) _costText.text = string.Empty;
                 return;
@@ -142,11 +183,11 @@ namespace Match3.UI
 
             var computed   = _skill.Compute();
             var cost       = _skill.Base.Costs[0];
-            int relicDelta = _getRelicCostDelta?.Invoke() ?? 0;
+            int relicDelta = _getRelicCostDelta != null ? _getRelicCostDelta.Invoke() : 0;
             int required   = SkillExecutor.ScaleCost(cost.Amount, computed.CostScale, computed.CostFlatDelta + relicDelta);
             bool hasResourceSnapshot = resources != null;
             int have       = hasResourceSnapshot && resources.TryGetValue(cost.Color, out int v) ? v : 0;
-            _costText.text = $"{required}/{have}";
+            _costText.SetText("{0}/{1}", required, have);
             _costText.color = !hasResourceSnapshot || have >= required
                 ? _baseCostColor
                 : new Color(1f, 0.42f, 0.32f, 1f);
@@ -209,10 +250,15 @@ namespace Match3.UI
 
             _fallbackLabel = go.AddComponent<TextMeshProUGUI>();
             _fallbackLabel.alignment = TextAlignmentOptions.Center;
+            _fallbackLabel.enableAutoSizing = true;
+            _fallbackLabel.fontSizeMin = 16f;
+            _fallbackLabel.fontSizeMax = 28f;
             _fallbackLabel.fontSize = 28f;
             _fallbackLabel.fontStyle = FontStyles.Bold;
             _fallbackLabel.color = Color.white;
             _fallbackLabel.raycastTarget = false;
+            _fallbackLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _fallbackLabel.overflowMode = TextOverflowModes.Ellipsis;
         }
 
         private static string ShortSkillLabel(SkillData data)
@@ -270,6 +316,56 @@ namespace Match3.UI
 
             transform.localScale = _baseScale;
             _readyPulseCoroutine = null;
+        }
+
+        private void ConfigureLayout()
+        {
+            var rect = GetComponent<RectTransform>();
+            if (rect != null && (rect.sizeDelta.x < CardWidth || rect.sizeDelta.y < CardHeight))
+                rect.sizeDelta = new Vector2(Mathf.Max(rect.sizeDelta.x, CardWidth), Mathf.Max(rect.sizeDelta.y, CardHeight));
+
+            var layout = GetComponent<LayoutElement>();
+            if (layout == null) layout = gameObject.AddComponent<LayoutElement>();
+            layout.minWidth = Mathf.Max(layout.minWidth, CardWidth);
+            layout.preferredWidth = Mathf.Max(layout.preferredWidth, CardWidth);
+            layout.minHeight = Mathf.Max(layout.minHeight, CardHeight);
+            layout.preferredHeight = Mathf.Max(layout.preferredHeight, CardHeight);
+            layout.flexibleWidth = 0f;
+            layout.flexibleHeight = 0f;
+
+            ConfigureButtonTarget();
+            ConfigureCostLabel();
+            ConfigureDimOverlay();
+        }
+
+        private void ConfigureButtonTarget()
+        {
+            if (_button == null) return;
+
+            var rect = _button.GetComponent<RectTransform>();
+            if (rect != null && (rect.sizeDelta.x < TouchTargetSize || rect.sizeDelta.y < TouchTargetSize))
+                rect.sizeDelta = new Vector2(Mathf.Max(rect.sizeDelta.x, TouchTargetSize), Mathf.Max(rect.sizeDelta.y, TouchTargetSize));
+
+            var layout = _button.GetComponent<LayoutElement>();
+            if (layout == null) layout = _button.gameObject.AddComponent<LayoutElement>();
+            layout.minWidth = Mathf.Max(layout.minWidth, TouchTargetSize);
+            layout.minHeight = Mathf.Max(layout.minHeight, TouchTargetSize);
+        }
+
+        private void ConfigureCostLabel()
+        {
+            if (_costText == null) return;
+            _costText.textWrappingMode = TextWrappingModes.NoWrap;
+            _costText.overflowMode = TextOverflowModes.Ellipsis;
+            _costText.fontSize = Mathf.Max(_costText.fontSize, 20f);
+            _costText.fontStyle |= FontStyles.Bold;
+        }
+
+        private void ConfigureDimOverlay()
+        {
+            if (_dimOverlay == null) return;
+            _dimOverlay.raycastTarget = false;
+            _dimOverlay.color = new Color(0f, 0f, 0f, 0.46f);
         }
     }
 }

@@ -28,6 +28,9 @@ namespace Match3.UI
 
         private EnemySpecialBehavior _currentTraits;
         private static Sprite _defaultSprite;
+        private const float IntentIconSize = 56f;
+        private const float TraitIconSize = 48f;
+        private const float IconSpacing = 6f;
 
         private void Awake()
         {
@@ -36,6 +39,8 @@ namespace Match3.UI
                     Texture2D.whiteTexture,
                     new Rect(0, 0, Texture2D.whiteTexture.width, Texture2D.whiteTexture.height),
                     new Vector2(0.5f, 0.5f));
+
+            ConfigureLayout();
         }
 
         // ── 이벤트 구독 ───────────────────────────────────────────────────
@@ -60,7 +65,8 @@ namespace Match3.UI
 
         private void OnCombatStarted(CombatStartedEvent evt)
         {
-            _hpBar.maxValue = evt.EnemyMaxHp;
+            if (_hpBar != null)
+                _hpBar.maxValue = evt.EnemyMaxHp;
             RefreshHp(evt.EnemyCurrentHp, evt.EnemyMaxHp);
             if (_nameText != null) _nameText.text = evt.EnemyName;
             _currentTraits = evt.EnemyTraits;
@@ -79,8 +85,14 @@ namespace Match3.UI
 
         private void RefreshHp(int current, int max)
         {
-            _hpBar.value = current;
-            if (_hpText != null) _hpText.text = $"{current}/{max}";
+            if (_hpBar != null)
+            {
+                _hpBar.maxValue = max;
+                _hpBar.value = current;
+            }
+
+            if (_hpText != null)
+                _hpText.SetText("{0}/{1}", current, max);
         }
 
         // ── 인텐트 아이콘 빌드 ───────────────────────────────────────────
@@ -103,7 +115,11 @@ namespace Match3.UI
 
                 string title = ActionTitle(action.ActionType);
                 string body  = ActionBody(action.ActionType, action.Value, action.SecondaryValue);
-                RegisterHoverTrigger(go, () => _tooltip?.Show(title, body));
+                RegisterHoverTrigger(go, () =>
+                {
+                    if (_tooltip != null)
+                        _tooltip.Show(title, body);
+                });
             }
 
             if (_intentValueText != null && displayAttackValue > 0)
@@ -115,10 +131,12 @@ namespace Match3.UI
             var go  = new GameObject(name);
             go.transform.SetParent(_intentIconsRoot, false);
             var rt  = go.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(48f, 48f);
+            rt.sizeDelta = new Vector2(IntentIconSize, IntentIconSize);
             var le = go.AddComponent<LayoutElement>();
-            le.preferredWidth  = 48f;
-            le.preferredHeight = 48f;
+            le.minWidth = IntentIconSize;
+            le.minHeight = IntentIconSize;
+            le.preferredWidth  = IntentIconSize;
+            le.preferredHeight = IntentIconSize;
 
             var bg = go.AddComponent<Image>();
             bg.sprite = _defaultSprite;
@@ -132,9 +150,16 @@ namespace Match3.UI
             iconRt.offsetMin = new Vector2(5f, 5f);
             iconRt.offsetMax = new Vector2(-5f, -5f);
             var img = iconGo.AddComponent<Image>();
-            img.sprite         = icon != null ? icon : _defaultSprite;
+            img.sprite         = icon;
             img.preserveAspect = true;
             img.raycastTarget  = false;
+
+            if (icon == null)
+            {
+                img.enabled = false;
+                var label = CreateCenteredLabel(iconGo.transform, "FallbackLabel", L.Get(ShortActionLabelKey(type)), 15);
+                label.fontStyle = FontStyles.Bold;
+            }
 
             if (value > 0)
                 CreateBadge(go.transform, value.ToString());
@@ -187,14 +212,18 @@ namespace Match3.UI
                 Destroy(_traitsRoot.GetChild(i).gameObject);
 
             // 고유 특성 아이콘 (registry 순서대로)
-            if (_registry?.Traits != null && _currentTraits != EnemySpecialBehavior.None)
+            if (_registry != null && _registry.Traits != null && _currentTraits != EnemySpecialBehavior.None)
             {
                 foreach (var data in _registry.Traits)
                 {
                     if (data == null || !_currentTraits.HasFlag(data.Flag)) continue;
                     var d = data;
-                    CreateStatusIcon(_traitsRoot, data.Flag.ToString(), data.Icon, 0,
-                        () => _tooltip?.Show(L.Get(d.TitleKey), L.Get(d.BodyKey)));
+                    CreateStatusIcon(_traitsRoot, data.Flag.ToString(), data.Icon, 0, ShortLocalizedLabel(d.TitleKey, data.Flag.ToString()),
+                        () =>
+                        {
+                            if (_tooltip != null)
+                                _tooltip.Show(L.Get(d.TitleKey), L.Get(d.BodyKey));
+                        });
                 }
             }
 
@@ -209,8 +238,12 @@ namespace Match3.UI
                     int count = effect.Type == StatusEffectType.Weakness ? effect.Duration : effect.Stacks;
                     var captured = effect;
                     var d = data;
-                    CreateStatusIcon(_traitsRoot, effect.Type.ToString(), data.Icon, count,
-                        () => _tooltip?.Show(L.Get(d.TitleKey), FormatStatusBody(d.BodyKey, captured)));
+                    CreateStatusIcon(_traitsRoot, effect.Type.ToString(), data.Icon, count, ShortLocalizedLabel(d.TitleKey, effect.Type.ToString()),
+                        () =>
+                        {
+                            if (_tooltip != null)
+                                _tooltip.Show(L.Get(d.TitleKey), FormatStatusBody(d.BodyKey, captured));
+                        });
                 }
             }
         }
@@ -224,18 +257,28 @@ namespace Match3.UI
             _                          => L.Get(bodyKey),
         };
 
-        private void CreateStatusIcon(Transform parent, string name, Sprite icon, int count, Action onEnter)
+        private void CreateStatusIcon(Transform parent, string name, Sprite icon, int count, string fallbackLabel, Action onEnter)
         {
             var go  = new GameObject(name);
             go.transform.SetParent(parent, false);
             var rt  = go.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(40f, 40f);
+            rt.sizeDelta = new Vector2(TraitIconSize, TraitIconSize);
             var le  = go.AddComponent<LayoutElement>();
-            le.preferredWidth  = 40f;
-            le.preferredHeight = 40f;
+            le.minWidth = TraitIconSize;
+            le.minHeight = TraitIconSize;
+            le.preferredWidth  = TraitIconSize;
+            le.preferredHeight = TraitIconSize;
             var img = go.AddComponent<Image>();
-            img.sprite         = icon != null ? icon : _defaultSprite;
+            img.sprite         = icon;
             img.preserveAspect = true;
+
+            if (icon == null)
+            {
+                img.sprite = _defaultSprite;
+                img.color = new Color(0.18f, 0.18f, 0.24f, 0.92f);
+                var label = CreateCenteredLabel(go.transform, "FallbackLabel", fallbackLabel, 18);
+                label.fontStyle = FontStyles.Bold;
+            }
 
             if (count > 1)
             {
@@ -274,22 +317,122 @@ namespace Match3.UI
             tmp.alignment     = TextAlignmentOptions.Center;
             tmp.color         = Color.white;
             tmp.raycastTarget = false;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
         }
 
         // ── 호버 감지 ────────────────────────────────────────────────────
 
         private void RegisterHoverTrigger(GameObject target, Action onEnter)
         {
-            var trigger = target.GetComponent<EventTrigger>() ?? target.AddComponent<EventTrigger>();
+            var trigger = target.GetComponent<EventTrigger>();
+            if (trigger == null) trigger = target.AddComponent<EventTrigger>();
             trigger.triggers.Clear();
 
             var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-            enter.callback.AddListener(_ => onEnter?.Invoke());
+            enter.callback.AddListener(_ =>
+            {
+                if (onEnter != null)
+                    onEnter.Invoke();
+            });
             trigger.triggers.Add(enter);
 
+            var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            click.callback.AddListener(_ =>
+            {
+                if (onEnter != null)
+                    onEnter.Invoke();
+            });
+            trigger.triggers.Add(click);
+
             var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            exit.callback.AddListener(_ => _tooltip?.Hide());
+            exit.callback.AddListener(_ =>
+            {
+                if (_tooltip != null)
+                    _tooltip.Hide();
+            });
             trigger.triggers.Add(exit);
+        }
+
+        private void ConfigureLayout()
+        {
+            ConfigureValueLabel(_hpText);
+            ConfigureValueLabel(_nameText);
+            ConfigureValueLabel(_intentValueText);
+            ConfigureIconRow(_intentIconsRoot, IconSpacing);
+            ConfigureIconRow(_traitsRoot, IconSpacing);
+        }
+
+        private static void ConfigureValueLabel(TMP_Text text)
+        {
+            if (text == null) return;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        private static void ConfigureIconRow(Transform root, float spacing)
+        {
+            if (root == null) return;
+            var layout = root.GetComponent<HorizontalLayoutGroup>();
+            if (layout == null) layout = root.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+        }
+
+        private static TextMeshProUGUI CreateCenteredLabel(Transform parent, string name, string text, int fontSize)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(4f, 4f);
+            rt.offsetMax = new Vector2(-4f, -4f);
+
+            var tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.text = text;
+            tmp.fontSize = fontSize;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            tmp.raycastTarget = false;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            return tmp;
+        }
+
+        private static string ShortActionLabelKey(EnemyActionType type) => type switch
+        {
+            EnemyActionType.Attack            => "enemy.action.short.attack",
+            EnemyActionType.Defense           => "enemy.action.short.defense",
+            EnemyActionType.Buff              => "enemy.action.short.buff",
+            EnemyActionType.Debuff            => "enemy.action.short.debuff",
+            EnemyActionType.HealSelf          => "enemy.action.short.heal",
+            EnemyActionType.PoisonAttack      => "enemy.action.short.poison",
+            EnemyActionType.WeakenPlayer      => "enemy.action.short.weaken",
+            EnemyActionType.IncreaseSkillCost => "enemy.action.short.cost",
+            EnemyActionType.ShieldSelf        => "enemy.action.short.shield",
+            EnemyActionType.SealGemColor      => "enemy.action.short.seal",
+            EnemyActionType.SpawnCursedTile   => "enemy.action.short.spawn",
+            EnemyActionType.SpawnRockTile     => "enemy.action.short.spawn",
+            EnemyActionType.SpawnDecayTile    => "enemy.action.short.spawn",
+            EnemyActionType.SpawnIceTile      => "enemy.action.short.spawn",
+            EnemyActionType.WeakenAttack      => "enemy.action.short.weaken_attack",
+            EnemyActionType.MirrorAttack      => "enemy.action.short.mirror",
+            EnemyActionType.MirrorDefense     => "enemy.action.short.mirror",
+            EnemyActionType.DemonKingCombo    => "enemy.action.short.combo",
+            _                                 => "enemy.action.short.default",
+        };
+
+        private static string ShortLocalizedLabel(string key, string fallbackName)
+        {
+            string localized = L.Get(key);
+            if (!string.IsNullOrEmpty(localized) && localized != key)
+                return localized.Substring(0, 1);
+            return !string.IsNullOrEmpty(fallbackName) ? fallbackName.Substring(0, 1) : L.Get("enemy.action.short.default");
         }
 
         // ── 인텐트 텍스트 ────────────────────────────────────────────────

@@ -25,7 +25,8 @@ namespace Match3.UI
         private PlayerStatusChangedEvent _lastStatus;
         private readonly StatusEffectProjection[] _eventStatusProjections = new StatusEffectProjection[StatusEffectCount];
         private static Sprite _defaultSprite;
-        private const float StatusIconSize = 48f;
+        private const float StatusIconSize = 52f;
+        private const float StatusIconSpacing = 6f;
 
         private void Awake()
         {
@@ -34,6 +35,8 @@ namespace Match3.UI
                     Texture2D.whiteTexture,
                     new Rect(0, 0, Texture2D.whiteTexture.width, Texture2D.whiteTexture.height),
                     new Vector2(0.5f, 0.5f));
+
+            ConfigureLayout();
         }
 
         private void OnEnable()
@@ -94,9 +97,22 @@ namespace Match3.UI
 
         private void Refresh(int current, int max, int shield)
         {
-            _hpBar.value     = current;
-            _hpText.text     = $"{current}/{max}";
-            _shieldText.text = shield > 0 ? $"[{shield}]" : string.Empty;
+            if (_hpBar != null)
+            {
+                _hpBar.maxValue = max;
+                _hpBar.value = current;
+            }
+
+            if (_hpText != null)
+                _hpText.SetText("{0}/{1}", current, max);
+
+            if (_shieldText != null)
+            {
+                if (shield > 0)
+                    _shieldText.SetText("[{0}]", shield);
+                else
+                    _shieldText.text = string.Empty;
+            }
         }
 
         // ── 상태이상 아이콘 ───────────────────────────────────────────────
@@ -198,6 +214,8 @@ namespace Match3.UI
             var rt  = go.AddComponent<RectTransform>();
             rt.sizeDelta = new Vector2(StatusIconSize, StatusIconSize);
             var le  = go.AddComponent<LayoutElement>();
+            le.minWidth = StatusIconSize;
+            le.minHeight = StatusIconSize;
             le.preferredWidth  = StatusIconSize;
             le.preferredHeight = StatusIconSize;
 
@@ -233,14 +251,24 @@ namespace Match3.UI
                 var tmp = MakeLabel(badge.transform, "Count", count.ToString(), 16,
                                     TextAlignmentOptions.Center, Vector2.zero, Vector2.one);
                 tmp.fontStyle = FontStyles.Bold;
+                tmp.textWrappingMode = TextWrappingModes.NoWrap;
+                tmp.overflowMode = TextOverflowModes.Ellipsis;
             }
 
             var trigger = go.AddComponent<EventTrigger>();
             var enter   = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-            enter.callback.AddListener(_ => onEnter?.Invoke());
+            enter.callback.AddListener(_ =>
+            {
+                if (onEnter != null)
+                    onEnter.Invoke();
+            });
             trigger.triggers.Add(enter);
             var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-            click.callback.AddListener(_ => onEnter?.Invoke());
+            click.callback.AddListener(_ =>
+            {
+                if (onEnter != null)
+                    onEnter.Invoke();
+            });
             trigger.triggers.Add(click);
             var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
             exit.callback.AddListener(_ =>
@@ -265,7 +293,34 @@ namespace Match3.UI
             tmp.alignment     = alignment;
             tmp.color         = Color.white;
             tmp.raycastTarget = false;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
             return tmp;
+        }
+
+        private void ConfigureLayout()
+        {
+            ConfigureValueLabel(_hpText);
+            ConfigureValueLabel(_shieldText);
+
+            if (_statusRoot != null)
+            {
+                var layout = _statusRoot.GetComponent<HorizontalLayoutGroup>();
+                if (layout == null) layout = _statusRoot.gameObject.AddComponent<HorizontalLayoutGroup>();
+                layout.spacing = StatusIconSpacing;
+                layout.childAlignment = TextAnchor.MiddleLeft;
+                layout.childControlWidth = false;
+                layout.childControlHeight = false;
+                layout.childForceExpandWidth = false;
+                layout.childForceExpandHeight = false;
+            }
+        }
+
+        private static void ConfigureValueLabel(TMP_Text text)
+        {
+            if (text == null) return;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
         }
 
         private static string DefaultTitleKey(StatusEffectType type) => type switch

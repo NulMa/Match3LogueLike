@@ -15,7 +15,9 @@ namespace Match3.Board
         private SpriteRenderer _spriteRenderer;
         private SpriteRenderer _highlightRenderer;
         private SpriteRenderer _shineRenderer;
+        private SpriteRenderer _specialMarkerRenderer;
         private SpriteRenderer _tileRenderer;
+        private SpriteRenderer _tileGlyphRenderer;
         private Vector3        _originalScale;
         private Sprite         _overrideIcon;
         private bool           _isDestroying;
@@ -35,6 +37,7 @@ namespace Match3.Board
             _originalScale  = transform.localScale;
             CreateHighlight();
             CreateShine();
+            CreateSpecialMarker();
             CreateTileOverlay();
             _shinePhase = Random.Range(0f, Mathf.PI * 2f);
         }
@@ -53,9 +56,9 @@ namespace Match3.Board
             go.transform.localPosition = Vector3.zero;
 
             _highlightRenderer              = go.AddComponent<SpriteRenderer>();
-            _highlightRenderer.sprite       = FallbackSprite;
-            _highlightRenderer.color        = new UnityEngine.Color(1f, 0.9f, 0f, 0.7f);
-            _highlightRenderer.sortingOrder = _spriteRenderer.sortingOrder - 1;
+            _highlightRenderer.sprite       = RingSprite;
+            _highlightRenderer.color        = new UnityEngine.Color(1f, 0.88f, 0.12f, 0.78f);
+            _highlightRenderer.sortingOrder = _spriteRenderer.sortingOrder + 4;
             go.SetActive(false);
         }
 
@@ -71,6 +74,19 @@ namespace Match3.Board
             _shineRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0.14f);
             _shineRenderer.sortingOrder = _spriteRenderer.sortingOrder + 2;
             go.SetActive(true);
+        }
+
+        private void CreateSpecialMarker()
+        {
+            var go = new GameObject("SpecialMarker");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = Vector3.zero;
+
+            _specialMarkerRenderer              = go.AddComponent<SpriteRenderer>();
+            _specialMarkerRenderer.sprite       = SpecialCrossSprite;
+            _specialMarkerRenderer.color        = new UnityEngine.Color(1f, 0.94f, 0.28f, 0.92f);
+            _specialMarkerRenderer.sortingOrder = _spriteRenderer.sortingOrder + 3;
+            go.SetActive(false);
         }
 
         // ── Initialize / Special ─────────────────────────────────────────
@@ -95,10 +111,20 @@ namespace Match3.Board
             var go = new GameObject("TileOverlay");
             go.transform.SetParent(transform, false);
             go.transform.localPosition = Vector3.zero;
+            go.transform.localScale    = Vector3.one * 1.06f;
             _tileRenderer              = go.AddComponent<SpriteRenderer>();
-            _tileRenderer.sprite       = FallbackSprite;
+            _tileRenderer.sprite       = TileFrameSprite;
             _tileRenderer.sortingOrder = _spriteRenderer.sortingOrder + 1;
             go.SetActive(false);
+
+            var glyph = new GameObject("TileGlyph");
+            glyph.transform.SetParent(transform, false);
+            glyph.transform.localPosition = new Vector3(0.28f, -0.28f, 0f);
+            glyph.transform.localScale    = Vector3.one * 0.3f;
+            _tileGlyphRenderer              = glyph.AddComponent<SpriteRenderer>();
+            _tileGlyphRenderer.sprite       = TileRockGlyphSprite;
+            _tileGlyphRenderer.sortingOrder = _spriteRenderer.sortingOrder + 5;
+            glyph.SetActive(false);
         }
 
         public void SetTile(BoardTileType type, int counter = 0)
@@ -111,12 +137,21 @@ namespace Match3.Board
                 _tileRenderer.color = TileColor(type);
                 _tileRenderer.gameObject.SetActive(true);
             }
+            if (_tileGlyphRenderer != null)
+            {
+                _tileGlyphRenderer.sprite = TileGlyphSprite(type);
+                _tileGlyphRenderer.color = TileGlyphColor(type);
+                _tileGlyphRenderer.gameObject.SetActive(true);
+            }
         }
 
         public void ClearTile()
         {
             HasTile = false;
-            _tileRenderer?.gameObject.SetActive(false);
+            if (_tileRenderer != null)
+                _tileRenderer.gameObject.SetActive(false);
+            if (_tileGlyphRenderer != null)
+                _tileGlyphRenderer.gameObject.SetActive(false);
         }
 
         public bool TickDecay()
@@ -128,10 +163,19 @@ namespace Match3.Board
 
         private static UnityEngine.Color TileColor(BoardTileType type) => type switch
         {
-            BoardTileType.Rock   => new UnityEngine.Color(0.45f, 0.45f, 0.45f, 0.65f),
-            BoardTileType.Ice    => new UnityEngine.Color(0.55f, 0.88f, 1.00f, 0.55f),
-            BoardTileType.Cursed => new UnityEngine.Color(0.75f, 0.10f, 0.85f, 0.60f),
-            BoardTileType.Decay  => new UnityEngine.Color(0.90f, 0.55f, 0.10f, 0.60f),
+            BoardTileType.Rock   => new UnityEngine.Color(0.42f, 0.42f, 0.42f, 0.86f),
+            BoardTileType.Ice    => new UnityEngine.Color(0.46f, 0.86f, 1.00f, 0.82f),
+            BoardTileType.Cursed => new UnityEngine.Color(0.78f, 0.18f, 0.95f, 0.84f),
+            BoardTileType.Decay  => new UnityEngine.Color(1.00f, 0.58f, 0.12f, 0.86f),
+            _                    => UnityEngine.Color.clear,
+        };
+
+        private static UnityEngine.Color TileGlyphColor(BoardTileType type) => type switch
+        {
+            BoardTileType.Rock   => new UnityEngine.Color(0.18f, 0.18f, 0.18f, 0.95f),
+            BoardTileType.Ice    => new UnityEngine.Color(0.82f, 0.98f, 1.00f, 0.95f),
+            BoardTileType.Cursed => new UnityEngine.Color(1.00f, 0.76f, 1.00f, 0.95f),
+            BoardTileType.Decay  => new UnityEngine.Color(1.00f, 0.88f, 0.24f, 0.95f),
             _                    => UnityEngine.Color.clear,
         };
 
@@ -188,6 +232,7 @@ namespace Match3.Board
             transform.localScale = _originalScale;
             _shinePhase          = Random.Range(0f, Mathf.PI * 2f);
             SetShineVisible(false);
+            SetSpecialMarkerVisible(false);
         }
 
         public void OnDespawn()
@@ -197,6 +242,7 @@ namespace Match3.Board
             _overrideIcon = null;
             SetHighlight(false);
             SetShineVisible(false);
+            SetSpecialMarkerVisible(false);
             ClearTile();
             transform.localScale = _originalScale;
         }
@@ -227,8 +273,8 @@ namespace Match3.Board
 
             _highlightPhase += Time.deltaTime * HIGHLIGHT_PULSE_SPEED;
             float pulse = (Mathf.Sin(_highlightPhase) + 1f) * 0.5f;
-            _highlightRenderer.transform.localScale = Vector3.one * Mathf.Lerp(1.15f, 1.34f, pulse);
-            _highlightRenderer.color = new UnityEngine.Color(1f, 0.92f, 0.18f, Mathf.Lerp(0.35f, 0.78f, pulse));
+            _highlightRenderer.transform.localScale = Vector3.one * Mathf.Lerp(1.08f, 1.2f, pulse);
+            _highlightRenderer.color = new UnityEngine.Color(1f, 0.9f, 0.16f, Mathf.Lerp(0.48f, 0.9f, pulse));
         }
 
         private void SetShineVisible(bool visible)
@@ -255,10 +301,10 @@ namespace Match3.Board
                 var dir = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
                 var particle = BurstPool.Get();
                 particle.Initialize(
-                    transform.position + dir * Random.Range(0.02f, 0.07f),
-                    Vector3.one * size * Random.Range(0.75f, 1.25f),
+                    transform.position + Random.Range(0.02f, 0.07f) * dir,
+                    (size * Random.Range(0.75f, 1.25f)) * Vector3.one,
                     _spriteRenderer.sortingOrder + 6,
-                    dir * distance * Random.Range(0.7f, 1.25f),
+                    (distance * Random.Range(0.7f, 1.25f)) * dir,
                     duration,
                     burstColor);
             }
@@ -281,7 +327,7 @@ namespace Match3.Board
         {
             if (Data == null) return;
 
-            var icon = _overrideIcon ?? Data.Icon;
+            Sprite icon = _overrideIcon != null ? _overrideIcon : Data.Icon;
             if (icon != null)
             {
                 _spriteRenderer.sprite = icon;
@@ -295,6 +341,8 @@ namespace Match3.Board
 
             if (!_isDestroying)
                 SetShineVisible(true);
+
+            ConfigureSpecialMarker();
         }
 
         private static UnityEngine.Color SpecialTint(GemType type, UnityEngine.Color base_) =>
@@ -306,10 +354,60 @@ namespace Match3.Board
                 _               => base_,
             };
 
+        private void ConfigureSpecialMarker()
+        {
+            if (_specialMarkerRenderer == null) return;
+
+            switch (GemType)
+            {
+                case GemType.CrossH:
+                    _specialMarkerRenderer.sprite = SpecialCrossSprite;
+                    _specialMarkerRenderer.transform.localRotation = Quaternion.identity;
+                    _specialMarkerRenderer.transform.localScale = new Vector3(0.82f, 0.2f, 1f);
+                    _specialMarkerRenderer.color = new UnityEngine.Color(1f, 0.96f, 0.34f, 0.9f);
+                    _specialMarkerRenderer.gameObject.SetActive(true);
+                    break;
+
+                case GemType.CrossV:
+                    _specialMarkerRenderer.sprite = SpecialCrossSprite;
+                    _specialMarkerRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    _specialMarkerRenderer.transform.localScale = new Vector3(0.82f, 0.2f, 1f);
+                    _specialMarkerRenderer.color = new UnityEngine.Color(1f, 0.96f, 0.34f, 0.9f);
+                    _specialMarkerRenderer.gameObject.SetActive(true);
+                    break;
+
+                case GemType.Rainbow:
+                    _specialMarkerRenderer.sprite = RainbowRingSprite;
+                    _specialMarkerRenderer.transform.localRotation = Quaternion.identity;
+                    _specialMarkerRenderer.transform.localScale = Vector3.one * 0.92f;
+                    _specialMarkerRenderer.color = new UnityEngine.Color(0.88f, 0.95f, 1f, 0.95f);
+                    _specialMarkerRenderer.gameObject.SetActive(true);
+                    break;
+
+                default:
+                    SetSpecialMarkerVisible(false);
+                    break;
+            }
+        }
+
+        private void SetSpecialMarkerVisible(bool visible)
+        {
+            if (_specialMarkerRenderer != null)
+                _specialMarkerRenderer.gameObject.SetActive(visible);
+        }
+
         // ── Fallback sprite ───────────────────────────────────────────────
 
         private static Sprite _fallbackSprite;
         private static Sprite _shineSprite;
+        private static Sprite _ringSprite;
+        private static Sprite _tileFrameSprite;
+        private static Sprite _specialCrossSprite;
+        private static Sprite _rainbowRingSprite;
+        private static Sprite _tileRockGlyphSprite;
+        private static Sprite _tileIceGlyphSprite;
+        private static Sprite _tileCursedGlyphSprite;
+        private static Sprite _tileDecayGlyphSprite;
         private static ObjectPool<GemBurstParticle> _burstPool;
         private static GameObject _burstPoolRoot;
 
@@ -319,12 +417,22 @@ namespace Match3.Board
             {
                 if (_fallbackSprite != null) return _fallbackSprite;
                 var tex    = new Texture2D(32, 32) { filterMode = FilterMode.Point };
-                var pixels = new UnityEngine.Color[32 * 32];
-                System.Array.Fill(pixels, UnityEngine.Color.white);
-                tex.SetPixels(pixels);
+                var pixels = new Color32[32 * 32];
+                System.Array.Fill(pixels, new Color32(255, 255, 255, 255));
+                tex.SetPixels32(pixels);
                 tex.Apply();
                 _fallbackSprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), Vector2.one * 0.5f, 32f);
                 return _fallbackSprite;
+            }
+        }
+
+        private static Sprite RingSprite
+        {
+            get
+            {
+                if (_ringSprite != null) return _ringSprite;
+                _ringSprite = CreateRingSprite(40, 0.72f, 0.94f);
+                return _ringSprite;
             }
         }
 
@@ -351,6 +459,242 @@ namespace Match3.Board
                 tex.Apply();
                 _shineSprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), Vector2.one * 0.5f, 32f);
                 return _shineSprite;
+            }
+        }
+
+        private static Sprite TileFrameSprite
+        {
+            get
+            {
+                if (_tileFrameSprite != null) return _tileFrameSprite;
+                _tileFrameSprite = CreateFrameSprite(36, 3);
+                return _tileFrameSprite;
+            }
+        }
+
+        private static Sprite SpecialCrossSprite
+        {
+            get
+            {
+                if (_specialCrossSprite != null) return _specialCrossSprite;
+                _specialCrossSprite = CreateRoundedBarSprite(32, 12);
+                return _specialCrossSprite;
+            }
+        }
+
+        private static Sprite RainbowRingSprite
+        {
+            get
+            {
+                if (_rainbowRingSprite != null) return _rainbowRingSprite;
+                _rainbowRingSprite = CreateRingSprite(36, 0.56f, 0.78f);
+                return _rainbowRingSprite;
+            }
+        }
+
+        private static Sprite TileGlyphSprite(BoardTileType type) => type switch
+        {
+            BoardTileType.Ice    => TileIceGlyphSprite,
+            BoardTileType.Cursed => TileCursedGlyphSprite,
+            BoardTileType.Decay  => TileDecayGlyphSprite,
+            _                    => TileRockGlyphSprite,
+        };
+
+        private static Sprite TileRockGlyphSprite
+        {
+            get
+            {
+                if (_tileRockGlyphSprite != null) return _tileRockGlyphSprite;
+                _tileRockGlyphSprite = CreateRockGlyphSprite();
+                return _tileRockGlyphSprite;
+            }
+        }
+
+        private static Sprite TileIceGlyphSprite
+        {
+            get
+            {
+                if (_tileIceGlyphSprite != null) return _tileIceGlyphSprite;
+                _tileIceGlyphSprite = CreateIceGlyphSprite();
+                return _tileIceGlyphSprite;
+            }
+        }
+
+        private static Sprite TileCursedGlyphSprite
+        {
+            get
+            {
+                if (_tileCursedGlyphSprite != null) return _tileCursedGlyphSprite;
+                _tileCursedGlyphSprite = CreateCursedGlyphSprite();
+                return _tileCursedGlyphSprite;
+            }
+        }
+
+        private static Sprite TileDecayGlyphSprite
+        {
+            get
+            {
+                if (_tileDecayGlyphSprite != null) return _tileDecayGlyphSprite;
+                _tileDecayGlyphSprite = CreateDecayGlyphSprite();
+                return _tileDecayGlyphSprite;
+            }
+        }
+
+        private static Sprite CreateFrameSprite(int size, int thickness)
+        {
+            var tex = new Texture2D(size, size) { filterMode = FilterMode.Point };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    bool edge = x < thickness || x >= size - thickness || y < thickness || y >= size - thickness;
+                    bool cornerCut = (x < thickness * 2 || x >= size - thickness * 2)
+                        && (y < thickness * 2 || y >= size - thickness * 2);
+                    byte alpha = (byte)(edge && !cornerCut ? 255 : 0);
+                    pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, size);
+        }
+
+        private static Sprite CreateRingSprite(int size, float inner, float outer)
+        {
+            var tex = new Texture2D(size, size) { filterMode = FilterMode.Bilinear };
+            var pixels = new Color32[size * size];
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x - half) / half;
+                    float ny = (y - half) / half;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    float fadeIn = Mathf.Clamp01((d - inner) / 0.05f);
+                    float fadeOut = Mathf.Clamp01((outer - d) / 0.05f);
+                    byte alpha = (byte)Mathf.RoundToInt(fadeIn * fadeOut * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, size);
+        }
+
+        private static Sprite CreateRoundedBarSprite(int width, int height)
+        {
+            var tex = new Texture2D(width, height) { filterMode = FilterMode.Bilinear };
+            var pixels = new Color32[width * height];
+            float radius = height * 0.5f;
+            float left = radius - 0.5f;
+            float right = width - radius - 0.5f;
+            float cy = (height - 1) * 0.5f;
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float cx = Mathf.Clamp(x, left, right);
+                    float dx = x - cx;
+                    float dy = y - cy;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(radius - d) * 255f);
+                    pixels[y * width + x] = new Color32(255, 255, 255, alpha);
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, width, height), Vector2.one * 0.5f, 32f);
+        }
+
+        private static Sprite CreateRockGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            FillRect(pixels, 24, 4, 5, 7, 7);
+            FillRect(pixels, 24, 11, 4, 8, 8);
+            FillRect(pixels, 24, 7, 13, 10, 7);
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreateIceGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            DrawLine(pixels, 24, 12, 3, 12, 20, 2);
+            DrawLine(pixels, 24, 4, 12, 20, 12, 2);
+            DrawLine(pixels, 24, 6, 6, 18, 18, 1);
+            DrawLine(pixels, 24, 18, 6, 6, 18, 1);
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreateCursedGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            DrawLine(pixels, 24, 12, 3, 20, 12, 2);
+            DrawLine(pixels, 24, 20, 12, 12, 20, 2);
+            DrawLine(pixels, 24, 12, 20, 4, 12, 2);
+            DrawLine(pixels, 24, 4, 12, 12, 3, 2);
+            DrawLine(pixels, 24, 8, 8, 16, 16, 1);
+            DrawLine(pixels, 24, 16, 8, 8, 16, 1);
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreateDecayGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            FillRect(pixels, 24, 6, 4, 12, 3);
+            FillRect(pixels, 24, 6, 17, 12, 3);
+            DrawLine(pixels, 24, 8, 7, 16, 17, 2);
+            DrawLine(pixels, 24, 16, 7, 8, 17, 2);
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreateGlyphSprite(Texture2D tex, Color32[] pixels, int size)
+        {
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, size);
+        }
+
+        private static void FillRect(Color32[] pixels, int size, int x, int y, int width, int height)
+        {
+            for (int iy = y; iy < y + height; iy++)
+            {
+                for (int ix = x; ix < x + width; ix++)
+                {
+                    if (ix < 0 || ix >= size || iy < 0 || iy >= size) continue;
+                    pixels[iy * size + ix] = new Color32(255, 255, 255, 255);
+                }
+            }
+        }
+
+        private static void DrawLine(Color32[] pixels, int size, int x0, int y0, int x1, int y1, int thickness)
+        {
+            int dx = Mathf.Abs(x1 - x0);
+            int sx = x0 < x1 ? 1 : -1;
+            int dy = -Mathf.Abs(y1 - y0);
+            int sy = y0 < y1 ? 1 : -1;
+            int err = dx + dy;
+
+            while (true)
+            {
+                FillRect(pixels, size, x0 - thickness / 2, y0 - thickness / 2, thickness, thickness);
+                if (x0 == x1 && y0 == y1) break;
+                int e2 = 2 * err;
+                if (e2 >= dy)
+                {
+                    err += dy;
+                    x0 += sx;
+                }
+                if (e2 <= dx)
+                {
+                    err += dx;
+                    y0 += sy;
+                }
             }
         }
 

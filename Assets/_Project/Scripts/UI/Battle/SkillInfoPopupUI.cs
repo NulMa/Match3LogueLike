@@ -20,11 +20,18 @@ namespace Match3.UI
         {
             _canvasGroup = GetComponent<CanvasGroup>();
             if (_canvasGroup == null) _canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            ConfigureText();
             Hide();
         }
 
         public void Show(SkillInstance skill)
         {
+            if (skill == null)
+            {
+                Hide();
+                return;
+            }
+
             var data    = skill.Base;
             var comp    = skill.Compute();
 
@@ -34,12 +41,14 @@ namespace Match3.UI
             if (_modifiersText != null) _modifiersText.text = BuildModifierString(skill);
 
             _canvasGroup.alpha          = 1f;
+            _canvasGroup.interactable   = false;
             _canvasGroup.blocksRaycasts = true;
         }
 
         public void Hide()
         {
             _canvasGroup.alpha          = 0f;
+            _canvasGroup.interactable   = false;
             _canvasGroup.blocksRaycasts = false;
         }
 
@@ -48,7 +57,10 @@ namespace Match3.UI
             if (skill.Base.Costs == null || skill.Base.Costs.Length == 0) return string.Empty;
             var sb = new System.Text.StringBuilder();
             foreach (var cost in skill.Base.Costs)
-                sb.Append($"{cost.Color} x{cost.Amount}  ");
+            {
+                if (sb.Length > 0) sb.Append("  ");
+                sb.Append(L.Get("skill.cost_item", cost.Color, cost.Amount));
+            }
             return sb.ToString().TrimEnd();
         }
 
@@ -78,6 +90,34 @@ namespace Match3.UI
             foreach (var mod in skill.Modifiers)
                 sb.AppendLine(L.Get("skill.modifier_bonus", mod.Description));
             return sb.ToString().TrimEnd();
+        }
+
+        private void ConfigureText()
+        {
+            ConfigureHeading(_nameText);
+            ConfigureBody(_costText, false);
+            ConfigureBody(_descText, true);
+            ConfigureBody(_modifiersText, true);
+        }
+
+        private static void ConfigureHeading(TMP_Text text)
+        {
+            if (text == null) return;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 18f;
+            text.fontSizeMax = Mathf.Max(text.fontSize, 24f);
+        }
+
+        private static void ConfigureBody(TMP_Text text, bool wrap)
+        {
+            if (text == null) return;
+            text.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            text.overflowMode = wrap ? TextOverflowModes.Truncate : TextOverflowModes.Ellipsis;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 14f;
+            text.fontSizeMax = Mathf.Max(text.fontSize, 20f);
         }
     }
 }

@@ -49,6 +49,15 @@ namespace Match3.Tests
             ExecuteEvents.ExecuteHierarchy(target, eventData, ExecuteEvents.pointerClickHandler);
         }
 
+        public static void ClickThroughEventSystem(Button button)
+        {
+            var target = RaycastButtonThroughEventSystem(button);
+            var eventData = LastPointerEventData;
+            ExecuteEvents.ExecuteHierarchy(target, eventData, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(target, eventData, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.ExecuteHierarchy(target, eventData, ExecuteEvents.pointerClickHandler);
+        }
+
         public static GameObject RaycastButton(GameObject canvasObject, Button button)
         {
             var eventSystem = EventSystem.current;
@@ -73,6 +82,35 @@ namespace Match3.Tests
 
             Assert.That(results, Has.Some.Matches<RaycastResult>(
                 hit => hit.gameObject == button.gameObject || hit.gameObject.transform.IsChildOf(button.transform)));
+
+            LastPointerEventData = eventData;
+            return results[0].gameObject;
+        }
+
+        public static GameObject RaycastButtonThroughEventSystem(Button button)
+        {
+            var eventSystem = EventSystem.current;
+            Assert.NotNull(eventSystem);
+            Assert.NotNull(button);
+
+            var rect = button.GetComponent<RectTransform>();
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var center = (corners[0] + corners[2]) * 0.5f;
+            var screenPosition = RectTransformUtility.WorldToScreenPoint(null, center);
+
+            var eventData = new PointerEventData(eventSystem)
+            {
+                position = screenPosition,
+                button = PointerEventData.InputButton.Left,
+            };
+            var results = new List<RaycastResult>();
+            eventSystem.RaycastAll(eventData, results);
+
+            Assert.That(results, Is.Not.Empty);
+            Assert.That(results[0].gameObject == button.gameObject ||
+                        results[0].gameObject.transform.IsChildOf(button.transform),
+                        $"Expected {button.name} to be the top global raycast target, but hit {results[0].gameObject.name}.");
 
             LastPointerEventData = eventData;
             return results[0].gameObject;

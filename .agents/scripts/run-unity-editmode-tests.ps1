@@ -68,6 +68,7 @@ $process = Start-Process -FilePath $unityExe -ArgumentList $args -Wait -PassThru
 Write-Output "Unity exit code: $($process.ExitCode)"
 
 $missingResults = -not (Test-Path -LiteralPath $resultsFullPath)
+$criticalLogMatches = @()
 if (Test-Path -LiteralPath $resultsFullPath) {
     Write-Output "Test results written: $resultsFullPath"
 }
@@ -81,12 +82,31 @@ if (Test-Path -LiteralPath $logFullPath) {
         Write-Output "Potential errors in Unity log:"
         $errors | Select-Object -First 20 | ForEach-Object { Write-Output $_.Line }
     }
+
+    $criticalPatterns = @(
+        "NullReferenceException",
+        "MissingReferenceException",
+        "AssertionException",
+        "Scripts have compiler errors",
+        "Script compilation failed",
+        "Compilation failed",
+        "Native Crash Reporting",
+        "fatal error in the mono runtime"
+    )
+    $criticalLogMatches = @(
+        Select-String -LiteralPath $logFullPath -Pattern $criticalPatterns -CaseSensitive:$false -ErrorAction SilentlyContinue
+    )
+    if ($criticalLogMatches.Count -gt 0) {
+        Write-Output "Critical Unity log matches:"
+        $criticalLogMatches | Select-Object -First 20 | ForEach-Object { Write-Output $_.Line }
+    }
 }
 
 New-Item -ItemType Directory -Force -Path $EvidenceDir | Out-Null
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $evidencePath = Join-Path $EvidenceDir "$timestamp-unity-editmode.md"
-$effectiveExitCode = if ($process.ExitCode -ne 0) { $process.ExitCode } elseif ($missingResults) { 3 } else { 0 }
+$criticalLogFailure = $criticalLogMatches.Count -gt 0
+$effectiveExitCode = if ($process.ExitCode -ne 0) { $process.ExitCode } elseif ($criticalLogFailure) { 4 } elseif ($missingResults) { 3 } else { 0 }
 $evidence = @(
     "# Unity EditMode Evidence",
     "",
@@ -97,6 +117,7 @@ $evidence = @(
     "ExitCode: $effectiveExitCode",
     "UnityProcessExitCode: $($process.ExitCode)",
     "ResultsMissing: $missingResults",
+    "CriticalLogFailure: $criticalLogFailure",
     "Results: $resultsFullPath",
     "Log: $logFullPath",
     "",
@@ -106,6 +127,11 @@ $evidence = @(
     "$unityExe $($args -join ' ')",
     '```'
 )
+if ($criticalLogFailure) {
+    $evidence += @("", "## Critical Log Matches", "", '```text')
+    $evidence += $criticalLogMatches | Select-Object -First 20 | ForEach-Object { $_.Line }
+    $evidence += '```'
+}
 if ($effectiveExitCode -ne 0 -and (Test-Path -LiteralPath $logFullPath)) {
     $evidence += @("", "## Log Tail", "", '```text')
     $evidence += Get-Content -LiteralPath $logFullPath -Tail 80

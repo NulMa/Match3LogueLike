@@ -79,9 +79,12 @@ namespace Match3.Roguelike
             var   weights = new float[pool.Count];
             for (int i = 0; i < pool.Count; i++)
             {
-                weights[i] = BaseWeight(pool[i].Rarity, config) + TagBonus(pool[i], config);
+                weights[i] = GetModifierWeight(pool[i], config);
                 total += weights[i];
             }
+            if (total <= 0f)
+                return pool[0];
+
             float roll = Random.Range(0f, total);
             float acc  = 0f;
             for (int i = 0; i < pool.Count; i++)
@@ -90,6 +93,13 @@ namespace Match3.Roguelike
                 if (roll <= acc) return pool[i];
             }
             return pool[pool.Count - 1];
+        }
+
+        public static float GetModifierWeight(SkillModifierData mod, ModifierDropConfig config)
+        {
+            if (mod == null) return 0f;
+            float weight = BaseWeight(mod.Rarity, config) + TagBonus(mod, config);
+            return Mathf.Max(0f, weight);
         }
 
         private static float BaseWeight(ModifierRarity rarity, ModifierDropConfig config) => rarity switch

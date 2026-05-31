@@ -108,6 +108,7 @@ namespace Match3.Tests
             var player = host.AddComponent<PlayerEntity>();
             var enemy = host.AddComponent<EnemyEntity>();
             var combat = host.AddComponent<CombatManager>();
+            player.InitFromRun(80, 80);
 
             var enemyAction = ScriptableObject.CreateInstance<EnemyActionData>();
             enemyAction.ActionType = EnemyActionType.Defense;
@@ -134,6 +135,10 @@ namespace Match3.Tests
             var canvas = canvasObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvasObject.AddComponent<GraphicRaycaster>();
+
+            var listenerObject = new GameObject("CombatTurnTransitionSmokeAudioListener");
+            listenerObject.transform.SetParent(canvasObject.transform, false);
+            listenerObject.AddComponent<AudioListener>();
 
             var textObject = new GameObject("SwapCountText");
             textObject.transform.SetParent(canvasObject.transform, false);

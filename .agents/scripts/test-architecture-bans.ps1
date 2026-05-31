@@ -27,6 +27,11 @@ try {
             Name = "Data MonoBehaviour"
             Pattern = ':\s*MonoBehaviour\b'
             Path = "Assets/_Project/Scripts/Data"
+        },
+        @{
+            Name = "Debug flag default enabled"
+            Pattern = 'Debug[A-Za-z0-9_]*\s*=\s*true'
+            Path = "Assets/_Project/Scripts"
         }
     )
 

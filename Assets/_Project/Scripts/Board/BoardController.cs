@@ -9,7 +9,7 @@ namespace Match3.Board
 {
     public class BoardController : MonoBehaviour
     {
-        private const bool DebugBoardInput = true;
+        private static readonly bool DebugBoardInput = false;
 
         public const int COLS = 7;
         public const int ROWS = 6;

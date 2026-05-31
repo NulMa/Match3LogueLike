@@ -10,7 +10,7 @@ namespace Match3.UI
     // 패배: RunEndEvent 즉시 표시 / 승리: ModifierSelectedEvent 후 표시
     public class CombatResultUI : MonoBehaviour
     {
-        private const bool DebugCombatResultUi = true;
+        private static readonly bool DebugCombatResultUi = false;
 
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _goldText;

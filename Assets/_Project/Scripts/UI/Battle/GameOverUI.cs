@@ -13,7 +13,7 @@ namespace Match3.UI
     // GameFlowController.Instance.RestartRun()으로 런 재시작.
     public class GameOverUI : MonoBehaviour
     {
-        private const bool DebugGameOverUi = true;
+        private static readonly bool DebugGameOverUi = false;
 
         private Canvas    _canvas;
         private TMP_Text  _titleText;

@@ -8,7 +8,7 @@ namespace Match3.Combat
 {
     public class CombatManager : MonoBehaviour
     {
-        private const bool DebugTurnFlow = true;
+        private static readonly bool DebugTurnFlow = false;
 
         [SerializeField] private PlayerEntity _player;
         [SerializeField] private EnemyEntity  _enemy;

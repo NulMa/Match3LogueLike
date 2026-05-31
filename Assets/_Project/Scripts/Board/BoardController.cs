@@ -36,6 +36,7 @@ namespace Match3.Board
         private BoardSolver  _solver;
         private ComboTracker _comboTracker;
         private ObjectPool<Gem> _gemPool;
+        private Camera _mainCamera;
 
         private bool       _isProcessing;
         private Gem        _dragGem;
@@ -158,6 +159,9 @@ namespace Match3.Board
 
         private void Start()
         {
+            if (_mainCamera == null)
+                _mainCamera = Camera.main;
+
             // 유물 보석 가중치 적용 (CombatSetup 브릿지)
             if (CombatSetup.GemWeights != null)
             {
@@ -238,7 +242,12 @@ namespace Match3.Board
 
         private Gem GemAtScreen(Vector2 screenPos)
         {
-            var world = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, 0f));
+            if (_mainCamera == null)
+                _mainCamera = Camera.main;
+            if (_mainCamera == null)
+                return null;
+
+            var world = _mainCamera.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, 0f));
             var point = new Vector2(world.x, world.y);
             var hit   = Physics2D.Raycast(point, Vector2.zero);
             if (hit.collider != null)

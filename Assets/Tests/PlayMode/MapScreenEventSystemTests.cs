@@ -1,4 +1,5 @@
 using System.Collections;
+using Match3.Core;
 using Match3.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -53,6 +54,31 @@ namespace Match3.Tests
 
             Assert.AreEqual(1, systems.Length);
             Assert.AreSame(existing, systems[0].gameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator MapScreenNewRunButtonReceivesGlobalRaycastClick()
+        {
+            LocalizationManager.SetLanguage("en");
+            CreateMapScreenHost();
+
+            yield return null;
+
+            var canvas = UiSmokeTestDriver.FindByName("MapCanvas");
+            Assert.NotNull(canvas);
+
+            var newRunButton = UiSmokeTestDriver.FindButtonByText(
+                canvas,
+                LocalizationManager.Get("map.new_run"));
+            Assert.NotNull(newRunButton);
+            Assert.IsTrue(newRunButton.interactable);
+
+            int clickCount = 0;
+            newRunButton.onClick.AddListener(() => clickCount++);
+
+            UiSmokeTestDriver.ClickThroughEventSystem(newRunButton);
+
+            Assert.AreEqual(1, clickCount);
         }
 
         private static void CreateMapScreenHost()

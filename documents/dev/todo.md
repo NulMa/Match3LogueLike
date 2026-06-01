@@ -25,6 +25,20 @@ Current recommended next lanes:
 - Rewards: unlock candidate producer now exists for `SaveCatalog` skills and reward-unlocked skills now survive save/load; reward count and catalog composition remain balance/content follow-up.
 - Verify/Playtest: batchmode run-loop smoke now covers the core MapScreen -> BattleScreen -> reward -> MapScreen path; keep using Unity MCP stdio for open-Editor console/state evidence and batchmode for repeatable PlayMode evidence.
 
+## 2026-06-01 dashboard report follow-up
+
+Reviewed dashboard report `2026-06-01t13-53-13z`.
+
+Applied:
+- Reward unlock candidate filtering was changed to use `HashSet<SkillData>` membership for owned, unlocked, and duplicate candidates.
+- `ModifierRewardUI` now suppresses duplicate unlock buttons with a per-display `HashSet<SkillData>`.
+
+Deferred and recorded in `documents/dev/dashboard-report-followups.md`:
+- Split `DamageNumberUI` runtime feedback responsibilities.
+- Extract procedural gem rendering from `Gem.cs`.
+- Document and test runtime singleton lifetime policy.
+- Convert AI collaboration hook setup away from global-only onboarding.
+
 ## 현재 우선순위
 
 문서 갱신일: 2026-05-31

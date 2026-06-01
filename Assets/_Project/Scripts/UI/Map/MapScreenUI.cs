@@ -298,6 +298,7 @@ namespace Match3.UI
             labelText.fontStyle = FontStyles.Bold;
             labelText.alignment = TextAlignmentOptions.Center;
             labelText.color = Color.white;
+            TextMeshProStyleUtility.DisableOutline(labelText);
             labelText.raycastTarget = false;
             labelText.textWrappingMode = TextWrappingModes.NoWrap;
             labelText.overflowMode = TextOverflowModes.Ellipsis;

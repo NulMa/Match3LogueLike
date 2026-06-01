@@ -470,6 +470,7 @@ namespace Match3.UI
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
+            TextMeshProStyleUtility.DisableOutline(tmp);
             tmp.enableAutoSizing = true;
             tmp.fontSizeMin = Mathf.Max(18, readableFontSize - 12);
             tmp.fontSizeMax = readableFontSize;
@@ -525,6 +526,7 @@ namespace Match3.UI
             tmp.fontStyle          = FontStyles.Bold;
             tmp.alignment          = TextAlignmentOptions.Center;
             tmp.color              = Color.white;
+            TextMeshProStyleUtility.DisableOutline(tmp);
             tmp.raycastTarget      = false;
             tmp.enableAutoSizing   = true;
             tmp.fontSizeMin        = 22f;

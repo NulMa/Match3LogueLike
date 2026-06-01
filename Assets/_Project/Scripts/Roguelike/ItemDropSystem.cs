@@ -252,26 +252,29 @@ namespace Match3.Roguelike
             var result = new List<SkillData>();
             if (pool == null) return result;
 
+            var excluded = new HashSet<SkillData>();
+            AddAll(excluded, ownedSkills);
+            AddAll(excluded, unlockedSkills);
+            var seen = new HashSet<SkillData>();
+
             for (int i = 0; i < pool.Count; i++)
             {
                 var skill = pool[i];
                 if (skill == null) continue;
-                if (Contains(result, skill)) continue;
-                if (Contains(ownedSkills, skill)) continue;
-                if (Contains(unlockedSkills, skill)) continue;
+                if (!seen.Add(skill)) continue;
+                if (excluded.Contains(skill)) continue;
                 result.Add(skill);
             }
 
             return result;
         }
 
-        private static bool Contains(IReadOnlyList<SkillData> skills, SkillData target)
+        private static void AddAll(HashSet<SkillData> target, IReadOnlyList<SkillData> source)
         {
-            if (skills == null) return false;
-            for (int i = 0; i < skills.Count; i++)
-                if (skills[i] == target)
-                    return true;
-            return false;
+            if (target == null || source == null) return;
+            for (int i = 0; i < source.Count; i++)
+                if (source[i] != null)
+                    target.Add(source[i]);
         }
     }
 }

@@ -293,7 +293,7 @@ namespace Match3.Tests
             availableSkill.SkillName = "Available";
 
             RunState.UnlockSkill(unlockedSkill);
-            SetPrivateField(ui, "_unlockableSkills", new[] { ownedSkill, unlockedSkill, availableSkill });
+            SetPrivateField(ui, "_unlockableSkills", new[] { ownedSkill, unlockedSkill, availableSkill, availableSkill });
 
             EventBus.Emit(new SkillsReadyEvent
             {
@@ -308,6 +308,7 @@ namespace Match3.Tests
                 label => label.text == LocalizationManager.Get("modifier_reward.upgrade_skill", "Owned")));
             Assert.That(labels, Has.Some.Matches<TextMeshProUGUI>(
                 label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Available")));
+            Assert.AreEqual(1, CountLabels(labels, LocalizationManager.Get("modifier_reward.unlock_skill", "Available")));
             Assert.That(labels, Has.None.Matches<TextMeshProUGUI>(
                 label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Owned")));
             Assert.That(labels, Has.None.Matches<TextMeshProUGUI>(
@@ -543,6 +544,15 @@ namespace Match3.Tests
                 BindingFlags.Static | BindingFlags.NonPublic);
             Assert.NotNull(field);
             field.SetValue(null, instance);
+        }
+
+        private static int CountLabels(TextMeshProUGUI[] labels, string text)
+        {
+            int count = 0;
+            for (int i = 0; i < labels.Length; i++)
+                if (labels[i] != null && labels[i].text == text)
+                    count++;
+            return count;
         }
 
         private static void DestroyIfFound(string name)

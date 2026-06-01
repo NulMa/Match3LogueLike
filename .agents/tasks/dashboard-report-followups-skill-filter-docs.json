@@ -1,0 +1,36 @@
+{
+  "id": "dashboard-report-followups-skill-filter-docs",
+  "lane": "roguelike-ui-docs",
+  "task": "dashboard-report-followups-skill-filter-docs",
+  "goal": "Apply immediately safe dashboard report follow-ups and document larger deferred work.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Roguelike/**",
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/Tests/**",
+    "documents/dev/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task dashboard-report-followups-skill-filter-docs",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "dotnet build Match3.Roguelike.csproj --no-restore",
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-dashboard-report-followups-skill-filter-docs.md",
+  "open_questions": []
+}

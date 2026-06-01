@@ -255,6 +255,7 @@ namespace Match3.UI
             _fallbackLabel.fontSize = 36f;
             _fallbackLabel.fontStyle = FontStyles.Bold;
             _fallbackLabel.color = Color.white;
+            TextMeshProStyleUtility.DisableOutline(_fallbackLabel);
             _fallbackLabel.raycastTarget = false;
             _fallbackLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _fallbackLabel.overflowMode = TextOverflowModes.Ellipsis;

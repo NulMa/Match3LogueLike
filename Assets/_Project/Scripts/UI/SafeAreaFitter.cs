@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 namespace Match3.UI
 {
@@ -95,6 +96,23 @@ namespace Match3.UI
             var graphics = root.GetComponentsInChildren<Graphic>(true);
             for (int i = 0; i < graphics.Length; i++)
                 graphics[i].enabled = enabled;
+        }
+    }
+
+    internal static class TextMeshProStyleUtility
+    {
+        public static void DisableOutline(TMP_Text text)
+        {
+            if (text == null) return;
+
+            if (text.fontMaterial != null)
+                text.fontMaterial = new Material(text.fontMaterial);
+
+            text.outlineWidth = 0f;
+            text.outlineColor = Color.clear;
+
+            if (text.fontMaterial != null)
+                text.fontMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
         }
     }
 }

@@ -856,6 +856,7 @@ namespace Match3.UI
             text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.Normal;
             text.overflowMode = TextOverflowModes.Ellipsis;
+            TextMeshProStyleUtility.DisableOutline(text);
             return text;
         }
 

@@ -110,9 +110,14 @@ namespace Match3.UI
             var candidates = UnlockCandidates;
             if (candidates == null) return false;
 
+            var blocked = BuildBlockedUnlockChoiceSet();
+            var shown = new HashSet<SkillData>();
+
             foreach (var data in candidates)
             {
-                if (!CanShowUnlockChoice(data)) continue;
+                if (data == null) continue;
+                if (blocked.Contains(data)) continue;
+                if (!shown.Add(data)) continue;
 
                 var captured = data;
                 hasChoices = true;
@@ -125,18 +130,24 @@ namespace Match3.UI
         private SkillData[] UnlockCandidates =>
             _injectedUnlockableSkills != null ? _injectedUnlockableSkills : _unlockableSkills;
 
-        private bool CanShowUnlockChoice(SkillData data)
+        private HashSet<SkillData> BuildBlockedUnlockChoiceSet()
         {
-            if (data == null || RunState.IsUnlocked(data)) return false;
-            if (_skills == null) return true;
+            var blocked = new HashSet<SkillData>();
+
+            foreach (var skill in RunState.UnlockedSkills)
+                if (skill != null)
+                    blocked.Add(skill);
+
+            if (_skills == null) return blocked;
 
             foreach (var skill in _skills)
             {
-                if (skill?.Base == data)
-                    return false;
+                var data = skill != null ? skill.Base : null;
+                if (data != null)
+                    blocked.Add(data);
             }
 
-            return true;
+            return blocked;
         }
 
         // Modifier selection (upgrade path).

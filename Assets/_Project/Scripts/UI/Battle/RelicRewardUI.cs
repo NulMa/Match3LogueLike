@@ -265,6 +265,7 @@ namespace Match3.UI
             tmp.textWrappingMode = wrapping;
             tmp.overflowMode = TextOverflowModes.Ellipsis;
             tmp.margin = new Vector4(8f, 4f, 8f, 4f);
+            TextMeshProStyleUtility.DisableOutline(tmp);
         }
 
         private static Color RarityColor(RelicData relic)

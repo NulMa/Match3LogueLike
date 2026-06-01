@@ -1,0 +1,32 @@
+{
+  "id": "phase2-board-intervention-smoke-tests",
+  "lane": "board-tests",
+  "task": "phase2-board-intervention-smoke-tests",
+  "goal": "Add focused PlayMode smoke coverage for Phase 2 board intervention events before expanding enemy-created tile content.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/**",
+    "documents/**",
+    ".agents/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-board-intervention-smoke-tests",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/run-mcp-playmode-tests.ps1 -TestNames Match3.Tests.BoardInterventionSmokeTests"
+  ],
+  "handoff": ".agents/handoffs/20260601-phase2-board-intervention-smoke-tests.md",
+  "open_questions": [
+    "New enemy-created tile types beyond current Cursed/Rock/Decay/Ice still need separate board-rule tests."
+  ]
+}

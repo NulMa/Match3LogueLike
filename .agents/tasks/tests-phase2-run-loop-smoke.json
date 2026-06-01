@@ -1,0 +1,31 @@
+﻿{
+    "id":  "tests-phase2-run-loop-smoke",
+    "lane":  "tests",
+    "task":  "phase2-run-loop-smoke",
+    "goal":  "Add a PlayMode scene-level smoke test for MapScreen to BattleScreen to reward completion back to MapScreen.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/Tests/**",
+                          "documents/**",
+                          ".agents/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task tests-phase2-run-loop-smoke",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-tests-phase2-run-loop-smoke.md",
+    "open_questions":  [
+
+                       ]
+}

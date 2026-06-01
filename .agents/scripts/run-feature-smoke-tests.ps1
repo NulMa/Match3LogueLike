@@ -1,6 +1,6 @@
 param(
     [string]$ProjectPath = "",
-    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "board-special-combos", "combat-turn-transition-ui", "skill-executor-effects", "skill-slot-ui", "battle-generated-ui", "reward-overlay", "overlay-interactions", "map-event-system", "player-status-panel", "damage-number-pooling", "game-over-actions"),
+    [string[]]$Suites = @("node-overlay", "shop-flow", "board-input-recovery", "board-special-combos", "combat-turn-transition-ui", "skill-executor-effects", "skill-slot-ui", "battle-generated-ui", "reward-overlay", "overlay-interactions", "map-event-system", "run-loop-scene", "player-status-panel", "damage-number-pooling", "game-over-actions"),
     [switch]$ForceWhenEditorOpen,
     [switch]$ListSuites,
     [switch]$ContinueOnFailure
@@ -27,6 +27,7 @@ $filters = [ordered]@{
     "reward-overlay"         = "Match3.Tests.RewardOverlayTests"
     "overlay-interactions"   = "Match3.Tests.OverlayInteractionRegressionSmokeTests"
     "map-event-system"       = "Match3.Tests.MapScreenEventSystemTests"
+    "run-loop-scene"         = "Match3.Tests.RunLoopSceneSmokeTests"
     "player-status-panel"    = "Match3.Tests.PlayerStatusPanelTests"
     "damage-number-pooling"  = "Match3.Tests.DamageNumberPoolingTests"
     "game-over-actions"      = "Match3.Tests.GameOverButtonActionSmokeTests"

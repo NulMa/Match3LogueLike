@@ -15,6 +15,7 @@ Completed kickoff work:
 - `6bd749e`: added `ModifierRewardCandidatesEvent` so reward-table producers can inject unlock candidates without UI knowing table details.
 - `agent/phase2-reward-candidate-producer`: added deterministic catalog-driven unlock candidate generation and `GameFlowController` emission before the reward overlay displays choices.
 - `agent/phase2-unlocked-skill-save`: persisted reward-unlocked skills and modifiers attached to those skills across SaveManager save/load.
+- `agent/phase2-run-loop-smoke`: added a scene-level PlayMode smoke for MapScreen combat node selection, BattleScreen victory reward, return to MapScreen, HP carryover, visited node state, and save creation.
 - Existing `ItemDropWeightTests` already cover deterministic tag-bonus weight behavior for `ItemDropSystem`.
 
 Current recommended next lanes:
@@ -22,7 +23,7 @@ Current recommended next lanes:
 - Board/Combat: add new blocker, color seal, countdown, or enemy-created special tile variants only after a small rule/test plan.
 - UI/Localization: define localization table ownership before broad key/table edits; current intent/status key coverage is in place.
 - Rewards: unlock candidate producer now exists for `SaveCatalog` skills and reward-unlocked skills now survive save/load; reward count and catalog composition remain balance/content follow-up.
-- Verify/Playtest: keep using Unity MCP stdio evidence from the clean merge workspace.
+- Verify/Playtest: batchmode run-loop smoke now covers the core MapScreen -> BattleScreen -> reward -> MapScreen path; keep using Unity MCP stdio for open-Editor console/state evidence and batchmode for repeatable PlayMode evidence.
 
 ## 현재 우선순위
 

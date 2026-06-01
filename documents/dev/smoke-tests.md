@@ -71,6 +71,7 @@ Current suites:
 - `reward-overlay`: PlayMode reward overlay lifecycle, completion, modifier candidate filtering, and injected unlock-candidate checks.
 - `overlay-interactions`: PlayMode regression smoke for overlay dismissal leaving later generated UI buttons reachable.
 - `map-event-system`: PlayMode EventSystem uniqueness checks for MapScreen.
+- `run-loop-scene`: PlayMode scene-level smoke for MapScreen node selection, BattleScreen victory reward, MapScreen return, visited node state, HP carryover, and save creation.
 - `player-status-panel`: PlayMode HUD status, tooltip, HP/shield, and enemy fallback projection checks.
 - `damage-number-pooling`: PlayMode damage number ObjectPool reuse smoke.
 - `game-over-actions`: PlayMode game-over restart/quit button action smoke.

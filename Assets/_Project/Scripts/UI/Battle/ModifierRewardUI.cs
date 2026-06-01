@@ -61,42 +61,12 @@ namespace Match3.UI
         private void ShowSkillChoice()
         {
             ClearChildren(_skillRoot);
-            bool hasChoices = false;
+            bool hasChoices = CreateUpgradeChoiceButtons();
 
             // Existing skills → upgrade
-            if (_skills != null)
-            {
-                foreach (var skill in _skills)
-                {
-                    if (skill?.Base == null) continue;
-
-                    var captured = skill;
-                    hasChoices = true;
-                    CreateButton(_skillRoot, L.Get("modifier_reward.upgrade_skill", skill.Base.SkillName), () => OnSkillPicked(captured));
-                }
-            }
+            hasChoices = CreateUnlockChoiceButtons() || hasChoices;
 
             // Unlockable skills not yet in deck → unlock
-            if (_unlockableSkills != null)
-            {
-                foreach (var data in _unlockableSkills)
-                {
-                    if (data == null || RunState.IsUnlocked(data)) continue;
-                    // also skip if already a starting skill
-                    bool alreadyOwned = false;
-                    if (_skills != null)
-                    {
-                        foreach (var s in _skills)
-                            if (s?.Base == data) { alreadyOwned = true; break; }
-                    }
-                    if (alreadyOwned) continue;
-
-                    var captured = data;
-                    hasChoices = true;
-                    CreateButton(_skillRoot, L.Get("modifier_reward.unlock_skill", data.SkillName), () => OnSkillUnlockPicked(captured));
-                }
-            }
-
             if (!hasChoices)
             {
                 EventBus.Emit(new ModifierSelectedEvent());
@@ -112,6 +82,55 @@ namespace Match3.UI
 
         // ── Step 2a: modifier selection (upgrade path) ───────────────────
 
+        private bool CreateUpgradeChoiceButtons()
+        {
+            bool hasChoices = false;
+            if (_skills == null) return false;
+
+            foreach (var skill in _skills)
+            {
+                if (skill?.Base == null) continue;
+
+                var captured = skill;
+                hasChoices = true;
+                CreateButton(_skillRoot, L.Get("modifier_reward.upgrade_skill", skill.Base.SkillName), () => OnSkillPicked(captured));
+            }
+
+            return hasChoices;
+        }
+
+        private bool CreateUnlockChoiceButtons()
+        {
+            bool hasChoices = false;
+            if (_unlockableSkills == null) return false;
+
+            foreach (var data in _unlockableSkills)
+            {
+                if (!CanShowUnlockChoice(data)) continue;
+
+                var captured = data;
+                hasChoices = true;
+                CreateButton(_skillRoot, L.Get("modifier_reward.unlock_skill", data.SkillName), () => OnSkillUnlockPicked(captured));
+            }
+
+            return hasChoices;
+        }
+
+        private bool CanShowUnlockChoice(SkillData data)
+        {
+            if (data == null || RunState.IsUnlocked(data)) return false;
+            if (_skills == null) return true;
+
+            foreach (var skill in _skills)
+            {
+                if (skill?.Base == data)
+                    return false;
+            }
+
+            return true;
+        }
+
+        // Modifier selection (upgrade path).
         private void OnSkillPicked(SkillInstance skill)
         {
             _pendingSkill = skill;

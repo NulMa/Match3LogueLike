@@ -247,6 +247,48 @@ namespace Match3.Tests
         }
 
         [UnityTest]
+        public IEnumerator ModifierRewardUnlockChoicesSkipOwnedAndAlreadyUnlockedSkills()
+        {
+            EventBus.Clear();
+            RunState.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+
+            var ui = CreateModifierRewardUi(out _, out _, out var skillRoot);
+            var ownedSkill = ScriptableObject.CreateInstance<SkillData>();
+            ownedSkill.SkillName = "Owned";
+            var unlockedSkill = ScriptableObject.CreateInstance<SkillData>();
+            unlockedSkill.SkillName = "Unlocked";
+            var availableSkill = ScriptableObject.CreateInstance<SkillData>();
+            availableSkill.SkillName = "Available";
+
+            RunState.UnlockSkill(unlockedSkill);
+            SetPrivateField(ui, "_unlockableSkills", new[] { ownedSkill, unlockedSkill, availableSkill });
+
+            EventBus.Emit(new SkillsReadyEvent
+            {
+                Skills = new List<SkillInstance> { new SkillInstance(ownedSkill) },
+            });
+            EventBus.Emit(new RunEndEvent { IsVictory = true, GoldEarned = 4, PlayerHpRemaining = 30 });
+
+            yield return null;
+
+            var labels = skillRoot.GetComponentsInChildren<TextMeshProUGUI>(true);
+            Assert.That(labels, Has.Some.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.upgrade_skill", "Owned")));
+            Assert.That(labels, Has.Some.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Available")));
+            Assert.That(labels, Has.None.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Owned")));
+            Assert.That(labels, Has.None.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Unlocked")));
+
+            Object.Destroy(availableSkill);
+            Object.Destroy(unlockedSkill);
+            Object.Destroy(ownedSkill);
+        }
+
+        [UnityTest]
         public IEnumerator ModifierRewardUpgradeChoiceAddsModifierToSkillAndRunState()
         {
             EventBus.Clear();

@@ -1,0 +1,29 @@
+{
+  "id": "phase2-docs-reward-filter-status",
+  "lane": "docs",
+  "task": "phase2-docs-reward-filter-status",
+  "goal": "Refresh TODO and agent board after ModifierRewardUI candidate filtering coverage.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "documents/**",
+    ".agents/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/Tests/**",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-docs-reward-filter-status"
+  ],
+  "handoff": ".agents/handoffs/20260601-phase2-docs-reward-filter-status.md",
+  "open_questions": [
+    "Reward table injection remains a later Data/Roguelike/UI design task."
+  ]
+}

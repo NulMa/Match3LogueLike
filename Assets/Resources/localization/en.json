@@ -119,6 +119,13 @@
   "node.shop.coming_soon": "(Coming soon)",
   "map.new_run": "NEW",
   "map.hp": "HP {0} / {1}",
+  "map.node.combat": "C",
+  "map.node.elite": "EL",
+  "map.node.shop": "$",
+  "map.node.rest": "+",
+  "map.node.event": "?",
+  "map.node.boss": "B",
+  "map.node.unknown": "?",
   "map.haptics_on": "VIB ON",
   "map.haptics_off": "VIB OFF",
 

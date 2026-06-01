@@ -119,6 +119,13 @@
   "node.shop.coming_soon": "(구현 예정)",
   "map.new_run": "새 게임",
   "map.hp": "HP {0} / {1}",
+  "map.node.combat": "C",
+  "map.node.elite": "EL",
+  "map.node.shop": "$",
+  "map.node.rest": "+",
+  "map.node.event": "?",
+  "map.node.boss": "B",
+  "map.node.unknown": "?",
   "map.haptics_on": "진동 켬",
   "map.haptics_off": "진동 끔",
 

@@ -61,11 +61,11 @@ namespace Match3.UI
             var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", go.transform);
 
             // 반투명 딤
-            var dim = MakePanel("Dim", go.transform, new Color(0f, 0f, 0f, 0.6f));
+            var dim = MakePanel("Dim", go.transform, new Color(0f, 0f, 0f, 0.42f));
             FillParent(dim);
 
             // 콘텐츠 카드
-            var card = MakePanel("Content", safeRoot, new Color(0.12f, 0.12f, 0.18f, 1f));
+            var card = MakePanel("Content", safeRoot, new Color(0.1f, 0.11f, 0.16f, 1f));
             var rt   = card.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.05f, 0.2f);
             rt.anchorMax = new Vector2(0.95f, 0.82f);
@@ -466,8 +466,16 @@ namespace Match3.UI
             var tmp = go.AddComponent<TextMeshProUGUI>();
             tmp.text      = text;
             tmp.fontSize  = fontSize;
+            tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
+            tmp.outlineWidth = 0.12f;
+            tmp.outlineColor = new Color32(0, 0, 0, 220);
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = Mathf.Max(16, fontSize - 12);
+            tmp.fontSizeMax = fontSize;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
             tmp.raycastTarget = false;
         }
 
@@ -483,12 +491,26 @@ namespace Match3.UI
             rt.offsetMax = Vector2.zero;
 
             var img = go.AddComponent<Image>();
-            img.color    = onClick != null ? bgColor : new Color(0.25f, 0.25f, 0.25f);
+            img.color    = onClick != null ? SaturateButtonColor(bgColor) : new Color(0.3f, 0.31f, 0.35f);
             img.material = _uiMaterial;
 
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = onClick != null
+                ? new Color(1f, 1f, 1f, 0.32f)
+                : new Color(0.55f, 0.55f, 0.6f, 0.18f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
             var btn = go.AddComponent<Button>();
+            btn.targetGraphic = img;
             btn.interactable = onClick != null;
             if (onClick != null) btn.onClick.AddListener(() => onClick());
+            var colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.12f, 1.12f, 1.12f, 1f);
+            colors.pressedColor = new Color(0.82f, 0.82f, 0.88f, 1f);
+            colors.disabledColor = Color.white;
+            colors.colorMultiplier = 1f;
+            btn.colors = colors;
 
             var txtGO = new GameObject("Text");
             txtGO.transform.SetParent(go.transform, false);
@@ -496,16 +518,30 @@ namespace Match3.UI
             var trt = txtGO.AddComponent<RectTransform>();
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
-            trt.offsetMin = Vector2.zero;
-            trt.offsetMax = Vector2.zero;
+            trt.offsetMin = new Vector2(24f, 6f);
+            trt.offsetMax = new Vector2(-24f, -6f);
             var tmp = txtGO.AddComponent<TextMeshProUGUI>();
             tmp.text               = label;
-            tmp.fontSize           = 26;
+            tmp.fontSize           = 30;
+            tmp.fontStyle          = FontStyles.Bold;
             tmp.alignment          = TextAlignmentOptions.Center;
             tmp.color              = Color.white;
+            tmp.outlineWidth       = 0.12f;
+            tmp.outlineColor       = new Color32(0, 0, 0, 220);
             tmp.raycastTarget      = false;
-            tmp.textWrappingMode   = TextWrappingModes.NoWrap;
+            tmp.enableAutoSizing   = true;
+            tmp.fontSizeMin        = 18f;
+            tmp.fontSizeMax        = 30f;
+            tmp.textWrappingMode   = TextWrappingModes.Normal;
             tmp.overflowMode       = TextOverflowModes.Ellipsis;
+        }
+
+        private static Color SaturateButtonColor(Color color)
+        {
+            Color.RGBToHSV(color, out float h, out float s, out float v);
+            s = Mathf.Clamp01(s + 0.12f);
+            v = Mathf.Clamp(v + 0.08f, 0.22f, 0.78f);
+            return Color.HSVToRGB(h, s, v);
         }
     }
 

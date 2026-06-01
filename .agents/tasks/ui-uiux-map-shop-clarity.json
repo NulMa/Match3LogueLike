@@ -1,0 +1,35 @@
+﻿{
+    "id":  "ui-uiux-map-shop-clarity",
+    "lane":  "ui",
+    "task":  "uiux-map-shop-clarity",
+    "goal":  "Improve Map node affordance and shop overlay readability without scene, prefab, ScriptableObject, or localization asset edits.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/_Project/Scripts/UI/**",
+                          "Assets/_Project/Scripts/Core/Events/**",
+                          "Assets/Resources/localization/*.json",
+                          "Assets/Tests/**",
+                          ".agents/tasks/**",
+                          ".agents/handoffs/**",
+                          ".agents/evidence/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task ui-uiux-map-shop-clarity",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-ui-uiux-map-shop-clarity.md",
+    "open_questions":  [
+
+                       ]
+}

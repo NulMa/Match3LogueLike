@@ -106,6 +106,12 @@ namespace Match3.Tests
             Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, LocalizationManager.Get("node.shop.potion", 25) + "  [40G]"));
 
             var buyBlink = UiSmokeTestDriver.FindButtonByText(canvas, "Blink  [70G]");
+            var buyBlinkLabel = buyBlink.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+            Assert.NotNull(buyBlinkLabel);
+            Assert.IsTrue(buyBlinkLabel.enableAutoSizing);
+            Assert.AreEqual(TMPro.TextWrappingModes.Normal, buyBlinkLabel.textWrappingMode);
+            Assert.NotNull(buyBlink.GetComponent<Outline>());
+
             UiSmokeTestDriver.ClickThroughGraphicRaycaster(canvas, buyBlink);
             yield return null;
 

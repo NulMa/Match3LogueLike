@@ -1,7 +1,11 @@
 using System.Collections;
+using Match3.Combat;
 using Match3.Core;
+using Match3.Data;
+using Match3.Roguelike;
 using Match3.UI;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -98,10 +102,56 @@ namespace Match3.Tests
             Assert.AreEqual(1, clickCount);
         }
 
-        private static void CreateMapScreenHost()
+        [UnityTest]
+        public IEnumerator MapNodesExposeReadableTypeLabelsAndAvailableOutline()
+        {
+            EventBus.Clear();
+            SaveManager.DeleteSave();
+            LocalizationManager.SetLanguage("en");
+            RunManager.StartRun(maxHp: 80, seed: 20260601);
+
+            var node = FirstAvailableNode();
+            node.Type = NodeType.Shop;
+
+            var map = CreateMapScreenHost();
+            map.Show();
+
+            yield return null;
+
+            var nodeObject = UiSmokeTestDriver.FindByName($"Node_{node.Row}_{node.Col}");
+            Assert.NotNull(nodeObject);
+
+            var label = FindChildText(nodeObject, "TypeLabel");
+            Assert.NotNull(label);
+            Assert.AreEqual(LocalizationManager.Get("map.node.shop"), label.text);
+            Assert.AreEqual(TextAlignmentOptions.Center, label.alignment);
+            Assert.IsFalse(label.raycastTarget);
+
+            var outline = nodeObject.GetComponent<UnityEngine.UI.Outline>();
+            Assert.NotNull(outline);
+            Assert.IsTrue(outline.enabled);
+        }
+
+        private static MapScreenUI CreateMapScreenHost()
         {
             var host = new GameObject("MapScreenEventSystemTestHost");
-            host.AddComponent<MapScreenUI>();
+            return host.AddComponent<MapScreenUI>();
+        }
+
+        private static MapNode FirstAvailableNode()
+        {
+            foreach (var node in RunManager.AvailableNodes)
+                return node;
+            Assert.Fail("Run has no available node.");
+            return null;
+        }
+
+        private static TMP_Text FindChildText(GameObject root, string name)
+        {
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+                if (text.gameObject.name == name)
+                    return text;
+            return null;
         }
 
         private static void DestroyByName(string objectName)
@@ -147,6 +197,8 @@ namespace Match3.Tests
             DestroyByName("MapEventSystem");
             DestroyByName("ExistingEventSystem");
             DestroyEventSystems();
+            SaveManager.DeleteSave();
+            RunState.Clear();
         }
     }
 }

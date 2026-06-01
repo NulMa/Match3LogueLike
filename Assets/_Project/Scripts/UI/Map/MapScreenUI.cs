@@ -279,11 +279,30 @@ namespace Match3.UI
 
             var bg  = go.AddComponent<Image>();
             SetImg(go, Color.white);
+            bg.raycastTarget = true;
 
             var btn    = go.AddComponent<Button>();
+            btn.targetGraphic = bg;
             var colors = btn.colors;
             colors.disabledColor = Color.white; // interactable=false여도 색상 변경 없음
             btn.colors = colors;
+
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(1f, 1f, 1f, 0.82f);
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var label = MakeRT("TypeLabel", go.transform);
+            FillParent(label);
+            var labelText = label.AddComponent<TextMeshProUGUI>();
+            labelText.fontSize = 34;
+            labelText.fontStyle = FontStyles.Bold;
+            labelText.alignment = TextAlignmentOptions.Center;
+            labelText.color = Color.white;
+            labelText.outlineWidth = 0.18f;
+            labelText.outlineColor = new Color32(0, 0, 0, 220);
+            labelText.raycastTarget = false;
+            labelText.textWrappingMode = TextWrappingModes.NoWrap;
+            labelText.overflowMode = TextOverflowModes.Ellipsis;
 
             var marker = MakeRT("Marker", go.transform);
             var mRT    = marker.GetComponent<RectTransform>();
@@ -293,10 +312,11 @@ namespace Match3.UI
             mRT.sizeDelta        = new Vector2(16f, 16f);
             mRT.anchoredPosition = new Vector2(0f, 6f);
             SetImg(marker, Color.yellow);
+            marker.GetComponent<Image>().raycastTarget = false;
             marker.SetActive(false);
 
             var nodeUI = go.AddComponent<MapNodeUI>();
-            nodeUI.Init(node, _nodeConfig, btn, bg, marker);
+            nodeUI.Init(node, _nodeConfig, btn, bg, marker, labelText, outline);
             return nodeUI;
         }
 

@@ -56,7 +56,7 @@ flowchart LR
 | `phase2-modifier-reward-choice-filter` | ui-tests | Merged to `main`; `ModifierRewardUI` choice filtering isolated and owned/unlocked candidate exclusion covered through MCP PlayMode. |
 | `phase2-modifier-reward-injected-candidates` | ui-tests | Merged to `main`; EventBus adapter added for reward-table-driven unlock candidates with Inspector fallback. |
 | `ui-phase2-reward-candidate-producer` | ui/roguelike-tests | Merged to `main`; `SaveCatalog` unlock candidate producer wired through `GameFlowController`, MCP EditMode/PlayMode passing. |
-| `data-phase2-unlocked-skill-save` | data/roguelike-tests | In progress; reward-unlocked skills and their modifiers persist across SaveManager save/load, MCP EditMode passing. |
+| `data-phase2-unlocked-skill-save` | data/roguelike-tests | Merged to `main`; reward-unlocked skills and their modifiers persist across SaveManager save/load, MCP EditMode passing. |
 
 ## Next Operating Step
 

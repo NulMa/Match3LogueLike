@@ -49,6 +49,8 @@ flowchart LR
 | `docs-docs-poc` | docs | Process POC only; abandoned as stale, no gameplay value. |
 | `phase2-computed-skill-smoke-tests` | tests-combat | Merged to `main`; representative Phase 2 computed skill smoke coverage added, 11/11 PlayMode passed. |
 | `phase2-board-special-combo-coverage` | board-tests | Merged to `main`; special combo regression coverage added, 6/6 PlayMode passed. |
+| `phase2-board-intervention-smoke-tests` | board-tests | Merged to `main`; color seal duration/spawn exclusion and tile placement caps covered through MCP PlayMode. |
+| `phase2-combat-board-intervention-event-tests` | combat-tests | Merged to `main`; enemy board-intervention actions covered as EventBus contract tests through MCP PlayMode. |
 
 ## Next Operating Step
 
@@ -63,7 +65,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-m
 Recommended Phase 2 entry lanes:
 
 - Content/Data: Act 2 enemies, skills, relics, or special tile schema. Assign one owner before `.asset` edits.
-- Board/Combat: enemy-created blockers, seals, countdown tiles, or board interventions, preceded by focused rule tests.
+- Board/Combat: new enemy-created blockers, seals, countdown tiles, or composite board interventions, preceded by focused rule tests.
 - UI/Localization: `LocalizationManager` and key/table ownership workflow.
 - Verify/Playtest: Act 1 runtime, gold/shop economy, swap count, and run-length measurement.
 

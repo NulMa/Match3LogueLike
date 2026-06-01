@@ -1,0 +1,29 @@
+{
+  "id": "phase2-docs-board-intervention-status",
+  "lane": "docs",
+  "task": "phase2-docs-board-intervention-status",
+  "goal": "Refresh the TODO and agent board after Phase 2 board/combat intervention smoke test merges.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "documents/**",
+    ".agents/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/Tests/**",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-docs-board-intervention-status"
+  ],
+  "handoff": ".agents/handoffs/20260601-phase2-docs-board-intervention-status.md",
+  "open_questions": [
+    "Choose whether the next Phase 2 implementation should be data/content authoring, UI/localization ownership, or composite enemy pattern tests."
+  ]
+}

@@ -56,6 +56,7 @@ flowchart LR
 | `phase2-modifier-reward-choice-filter` | ui-tests | Merged to `main`; `ModifierRewardUI` choice filtering isolated and owned/unlocked candidate exclusion covered through MCP PlayMode. |
 | `phase2-modifier-reward-injected-candidates` | ui-tests | Merged to `main`; EventBus adapter added for reward-table-driven unlock candidates with Inspector fallback. |
 | `ui-phase2-reward-candidate-producer` | ui/roguelike-tests | Merged to `main`; `SaveCatalog` unlock candidate producer wired through `GameFlowController`, MCP EditMode/PlayMode passing. |
+| `data-phase2-unlocked-skill-save` | data/roguelike-tests | In progress; reward-unlocked skills and their modifiers persist across SaveManager save/load, MCP EditMode passing. |
 
 ## Next Operating Step
 
@@ -72,7 +73,7 @@ Recommended Phase 2 entry lanes:
 - Content/Data: Act 2 enemies, skills, relics, or special tile schema. Assign one owner before `.asset` edits.
 - Board/Combat: new enemy-created blockers, seals, countdown tiles, or composite board interventions, preceded by focused rule tests.
 - UI/Localization: `LocalizationManager` table ownership workflow and later Unity Localization Package migration.
-- Rewards/UI: reward count and catalog composition tuning; `SaveCatalog` unlock candidate producer is now wired and covered.
+- Rewards/UI: reward count and catalog composition tuning; `SaveCatalog` unlock candidate producer and unlocked skill save/load are now wired and covered.
 - Verify/Playtest: Act 1 runtime, gold/shop economy, swap count, and run-length measurement.
 
 ## Open Questions

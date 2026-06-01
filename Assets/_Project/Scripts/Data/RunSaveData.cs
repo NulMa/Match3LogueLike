@@ -21,6 +21,7 @@ namespace Match3.Data
 
         // 보유 스킬 (SO name)
         public List<string> SkillNames = new List<string>();
+        public List<string> UnlockedSkillNames = new List<string>();
 
         // 스킬별 모디파이어 (SO name)
         public List<SkillModEntry> SkillModifiers = new List<SkillModEntry>();

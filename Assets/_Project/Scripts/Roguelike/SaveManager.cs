@@ -54,9 +54,12 @@ namespace Match3.Roguelike
             // 스킬
             foreach (var skill in RunManager.PlayerSkills)
                 if (skill != null) data.SkillNames.Add(skill.name);
+            foreach (var skill in RunState.UnlockedSkills)
+                if (skill != null && !ContainsName(data.SkillNames, skill.name))
+                    data.UnlockedSkillNames.Add(skill.name);
 
             // 모디파이어
-            foreach (var skill in RunManager.PlayerSkills)
+            foreach (var skill in EnumerateSavedSkills())
             {
                 if (skill == null) continue;
                 var mods = RunState.GetModifiers(skill);
@@ -123,6 +126,14 @@ namespace Match3.Roguelike
                 var skill = catalog != null ? catalog.FindSkill(skillName) : null;
                 if (skill != null) RunManager.AddSkill(skill);
             }
+            if (data.UnlockedSkillNames != null)
+            {
+                foreach (var skillName in data.UnlockedSkillNames)
+                {
+                    var skill = catalog != null ? catalog.FindSkill(skillName) : null;
+                    if (skill != null) RunState.UnlockSkill(skill);
+                }
+            }
 
             // 모디파이어 복원
             foreach (var entry in data.SkillModifiers)
@@ -147,5 +158,28 @@ namespace Match3.Roguelike
         }
 
         public static void DeleteSave() => PlayerPrefs.DeleteKey(SAVE_KEY);
+
+        private static System.Collections.Generic.List<SkillData> EnumerateSavedSkills()
+        {
+            var skills = new System.Collections.Generic.List<SkillData>();
+            foreach (var skill in RunManager.PlayerSkills)
+                if (skill != null && !skills.Contains(skill))
+                    skills.Add(skill);
+
+            foreach (var skill in RunState.UnlockedSkills)
+                if (skill != null && !skills.Contains(skill))
+                    skills.Add(skill);
+
+            return skills;
+        }
+
+        private static bool ContainsName(System.Collections.Generic.IReadOnlyList<string> names, string target)
+        {
+            if (names == null) return false;
+            for (int i = 0; i < names.Count; i++)
+                if (names[i] == target)
+                    return true;
+            return false;
+        }
     }
 }

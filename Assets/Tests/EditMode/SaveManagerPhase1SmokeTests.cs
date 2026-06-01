@@ -122,6 +122,41 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void LoadRestoresUnlockedRewardSkillsAndTheirModifiers()
+        {
+            var catalog = Resources.Load<SaveCatalog>("SaveCatalog");
+            Assert.NotNull(catalog, "SaveCatalog must be present in Resources for SaveManager.Load.");
+
+            var startingSkill = catalog.FindSkill("Skill_Attack_Strike");
+            var unlockedSkill = catalog.FindSkill("Skill_Defense_Guard");
+            var modifier = Resources.Load<SkillModifierData>("Modifiers/Mod_ShieldFlat_4");
+            Assert.NotNull(startingSkill);
+            Assert.NotNull(unlockedSkill);
+            Assert.NotNull(modifier);
+
+            RunManager.StartRun(maxHp: 88, seed: 112233, startingSkills: new[] { startingSkill });
+            RunState.UnlockSkill(unlockedSkill);
+            RunState.AddModifier(unlockedSkill, modifier);
+            SaveManager.Save();
+
+            var data = JsonUtility.FromJson<RunSaveData>(PlayerPrefs.GetString(SaveKey));
+            Assert.IsTrue(Contains(data.SkillNames, startingSkill.name));
+            Assert.IsFalse(Contains(data.SkillNames, unlockedSkill.name));
+            Assert.IsTrue(Contains(data.UnlockedSkillNames, unlockedSkill.name));
+            Assert.IsTrue(ContainsSkillModifier(data, unlockedSkill.name, modifier.name));
+
+            RunState.Clear();
+            RunManager.StartRun(maxHp: 10, seed: 1);
+
+            Assert.IsTrue(SaveManager.Load());
+
+            Assert.That(RunManager.PlayerSkills, Has.Some.SameAs(startingSkill));
+            Assert.That(RunManager.PlayerSkills, Has.None.SameAs(unlockedSkill));
+            Assert.IsTrue(RunState.IsUnlocked(unlockedSkill));
+            Assert.That(RunState.GetModifiers(unlockedSkill), Has.Some.SameAs(modifier));
+        }
+
+        [Test]
         public void LoadRestoresCompletedCurrentNodeAndAvailableNextNodes()
         {
             RunManager.StartRun(maxHp: 80, seed: 97531);

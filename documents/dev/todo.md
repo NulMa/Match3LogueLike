@@ -9,12 +9,14 @@ Completed kickoff work:
 - `d0aa966`: covered Phase 2 board special combos and removed stale board TODO wording.
 - `fd6219e`: added board-side smoke coverage for color seals and enemy-created tile placement caps.
 - `a7d2e6a`: added Combat EventBus contract coverage for enemy board-intervention actions.
+- `b38e34a`: extended Combat coverage to pre-turn and composite board-intervention patterns.
+- `ef93471`: added EditMode coverage for Phase 2 combat intent/status localization keys in `en` and `ko`.
 - Existing `ItemDropWeightTests` already cover deterministic tag-bonus weight behavior for `ItemDropSystem`.
 
 Current recommended next lanes:
 - Content/Data: design and data path for Act 2 enemies or enemy-created tile rules. Avoid `.asset` edits unless a single owner is assigned.
 - Board/Combat: add new blocker, color seal, countdown, or enemy-created special tile variants only after a small rule/test plan.
-- UI/Localization: define localization table ownership before broad key/table edits.
+- UI/Localization: define localization table ownership before broad key/table edits; current intent/status key coverage is in place.
 - Verify/Playtest: keep using Unity MCP stdio evidence from the clean merge workspace.
 
 ## 현재 우선순위

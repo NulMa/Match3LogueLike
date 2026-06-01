@@ -51,6 +51,8 @@ flowchart LR
 | `phase2-board-special-combo-coverage` | board-tests | Merged to `main`; special combo regression coverage added, 6/6 PlayMode passed. |
 | `phase2-board-intervention-smoke-tests` | board-tests | Merged to `main`; color seal duration/spawn exclusion and tile placement caps covered through MCP PlayMode. |
 | `phase2-combat-board-intervention-event-tests` | combat-tests | Merged to `main`; enemy board-intervention actions covered as EventBus contract tests through MCP PlayMode. |
+| `phase2-combat-composite-board-pattern-tests` | combat-tests | Merged to `main`; pre-turn and composite board-intervention patterns covered through MCP PlayMode. |
+| `phase2-localization-key-coverage` | tests-ui | Merged to `main`; Phase 2 enemy intent/status localization keys covered through MCP EditMode. |
 
 ## Next Operating Step
 
@@ -66,7 +68,7 @@ Recommended Phase 2 entry lanes:
 
 - Content/Data: Act 2 enemies, skills, relics, or special tile schema. Assign one owner before `.asset` edits.
 - Board/Combat: new enemy-created blockers, seals, countdown tiles, or composite board interventions, preceded by focused rule tests.
-- UI/Localization: `LocalizationManager` and key/table ownership workflow.
+- UI/Localization: `LocalizationManager` table ownership workflow and later Unity Localization Package migration.
 - Verify/Playtest: Act 1 runtime, gold/shop economy, swap count, and run-length measurement.
 
 ## Open Questions

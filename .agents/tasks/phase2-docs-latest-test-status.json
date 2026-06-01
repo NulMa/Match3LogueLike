@@ -1,0 +1,29 @@
+{
+  "id": "phase2-docs-latest-test-status",
+  "lane": "docs",
+  "task": "phase2-docs-latest-test-status",
+  "goal": "Refresh TODO and agent board after composite board-pattern and localization key coverage merges.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "documents/**",
+    ".agents/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/Tests/**",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-docs-latest-test-status"
+  ],
+  "handoff": ".agents/handoffs/20260601-phase2-docs-latest-test-status.md",
+  "open_questions": [
+    "Next implementation lane should likely be content/data planning or reward-table adapter tests."
+  ]
+}

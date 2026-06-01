@@ -289,6 +289,39 @@ namespace Match3.Tests
         }
 
         [UnityTest]
+        public IEnumerator ModifierRewardUsesInjectedUnlockCandidatesOverInspectorCandidates()
+        {
+            EventBus.Clear();
+            RunState.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+
+            var ui = CreateModifierRewardUi(out _, out _, out var skillRoot);
+            var inspectorSkill = ScriptableObject.CreateInstance<SkillData>();
+            inspectorSkill.SkillName = "Inspector";
+            var injectedSkill = ScriptableObject.CreateInstance<SkillData>();
+            injectedSkill.SkillName = "Injected";
+            SetPrivateField(ui, "_unlockableSkills", new[] { inspectorSkill });
+
+            EventBus.Emit(new ModifierRewardCandidatesEvent
+            {
+                UnlockableSkills = new[] { injectedSkill },
+            });
+            EventBus.Emit(new RunEndEvent { IsVictory = true, GoldEarned = 4, PlayerHpRemaining = 30 });
+
+            yield return null;
+
+            var labels = skillRoot.GetComponentsInChildren<TextMeshProUGUI>(true);
+            Assert.That(labels, Has.Some.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Injected")));
+            Assert.That(labels, Has.None.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Inspector")));
+
+            Object.Destroy(injectedSkill);
+            Object.Destroy(inspectorSkill);
+        }
+
+        [UnityTest]
         public IEnumerator ModifierRewardUpgradeChoiceAddsModifierToSkillAndRunState()
         {
             EventBus.Clear();

@@ -24,6 +24,7 @@ namespace Match3.UI
 
         private CanvasGroup         _canvasGroup;
         private List<SkillInstance> _skills;
+        private SkillData[]         _injectedUnlockableSkills;
         private SkillInstance       _pendingSkill;
         private bool                _isInputBlocking;
 
@@ -40,15 +41,19 @@ namespace Match3.UI
         {
             EventBus.Subscribe<RunEndEvent>(OnRunEnd);
             EventBus.Subscribe<SkillsReadyEvent>(OnSkillsReady);
+            EventBus.Subscribe<ModifierRewardCandidatesEvent>(OnRewardCandidates);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<RunEndEvent>(OnRunEnd);
             EventBus.Unsubscribe<SkillsReadyEvent>(OnSkillsReady);
+            EventBus.Unsubscribe<ModifierRewardCandidatesEvent>(OnRewardCandidates);
         }
 
         private void OnSkillsReady(SkillsReadyEvent evt) => _skills = evt.Skills;
+        private void OnRewardCandidates(ModifierRewardCandidatesEvent evt) =>
+            _injectedUnlockableSkills = evt.UnlockableSkills;
 
         private void OnRunEnd(RunEndEvent evt)
         {
@@ -102,9 +107,10 @@ namespace Match3.UI
         private bool CreateUnlockChoiceButtons()
         {
             bool hasChoices = false;
-            if (_unlockableSkills == null) return false;
+            var candidates = UnlockCandidates;
+            if (candidates == null) return false;
 
-            foreach (var data in _unlockableSkills)
+            foreach (var data in candidates)
             {
                 if (!CanShowUnlockChoice(data)) continue;
 
@@ -115,6 +121,9 @@ namespace Match3.UI
 
             return hasChoices;
         }
+
+        private SkillData[] UnlockCandidates =>
+            _injectedUnlockableSkills != null ? _injectedUnlockableSkills : _unlockableSkills;
 
         private bool CanShowUnlockChoice(SkillData data)
         {

@@ -68,7 +68,7 @@ Current suites:
 - `skill-executor-effects`: PlayMode smoke for representative Phase 2 `ComputedSkill` executor effects.
 - `skill-slot-ui`: PlayMode skill slot readability smoke for iconless fallback labels, cost display, usable/unusable visual state, and non-blocking skill info popups.
 - `battle-generated-ui`: PlayMode raycast smoke for generated game-over buttons and first-combat tutorial close.
-- `reward-overlay`: PlayMode reward overlay lifecycle and completion checks.
+- `reward-overlay`: PlayMode reward overlay lifecycle, completion, modifier candidate filtering, and injected unlock-candidate checks.
 - `overlay-interactions`: PlayMode regression smoke for overlay dismissal leaving later generated UI buttons reachable.
 - `map-event-system`: PlayMode EventSystem uniqueness checks for MapScreen.
 - `player-status-panel`: PlayMode HUD status, tooltip, HP/shield, and enemy fallback projection checks.

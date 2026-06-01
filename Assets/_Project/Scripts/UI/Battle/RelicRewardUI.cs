@@ -56,12 +56,15 @@ namespace Match3.UI
             go.AddComponent<GraphicRaycaster>();
             var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", go.transform);
 
-            var dim = MakeImg("Dim", go.transform, new Color(0, 0, 0, 0.7f));
+            var dim = MakeImg("Dim", go.transform, new Color(0, 0, 0, 0.62f));
             dim.GetComponent<Image>().raycastTarget = false;
             Fill(dim);
 
-            var card = MakeImg("Card", safeRoot, new Color(0.1f, 0.1f, 0.15f, 1f));
+            var card = MakeImg("Card", safeRoot, new Color(0.10f, 0.11f, 0.16f, 1f));
             card.GetComponent<Image>().raycastTarget = false;
+            var cardOutline = card.AddComponent<Outline>();
+            cardOutline.effectColor = new Color(0.55f, 0.70f, 0.95f, 0.55f);
+            cardOutline.effectDistance = new Vector2(2f, -2f);
             var rt   = card.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.05f, 0.15f);
             rt.anchorMax = new Vector2(0.95f, 0.88f);
@@ -151,6 +154,11 @@ namespace Match3.UI
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
             tmp.raycastTarget = false;
+            ApplyTextReadability(tmp, 18f, 28f, TextWrappingModes.Normal);
+
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(0.78f, 0.90f, 1f, 0.85f);
+            outline.effectDistance = new Vector2(2f, -2f);
 
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = go.GetComponent<Image>();
@@ -217,6 +225,7 @@ namespace Match3.UI
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
             tmp.raycastTarget = false;
+            ApplyTextReadability(tmp, Mathf.Max(16f, fontSize * 0.68f), fontSize, TextWrappingModes.Normal);
         }
 
         private TextMeshProUGUI MakeText(Transform parent, string name, string text, int fontSize, Vector2 anchorMin,
@@ -237,7 +246,24 @@ namespace Match3.UI
             tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode     = TextOverflowModes.Ellipsis;
             tmp.raycastTarget     = false;
+            ApplyTextReadability(tmp, Mathf.Max(14f, fontSize * 0.72f), fontSize, TextWrappingModes.Normal);
             return tmp;
+        }
+
+        private static void ApplyTextReadability(
+            TextMeshProUGUI tmp,
+            float minSize,
+            float maxSize,
+            TextWrappingModes wrapping)
+        {
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = minSize;
+            tmp.fontSizeMax = maxSize;
+            tmp.textWrappingMode = wrapping;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.margin = new Vector4(8f, 4f, 8f, 4f);
+            tmp.outlineWidth = 0.12f;
+            tmp.outlineColor = Color.black;
         }
 
         private static Color RarityColor(RelicData relic)

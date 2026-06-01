@@ -68,8 +68,11 @@ namespace Match3.UI
 
             // 카드
             var card = MakeImage("Card", safeRoot,
-                new Color(0.1f, 0.08f, 0.12f, 1f),
+                new Color(0.10f, 0.09f, 0.14f, 1f),
                 new Vector2(0.1f, 0.3f), new Vector2(0.9f, 0.75f));
+            var cardOutline = card.AddComponent<Outline>();
+            cardOutline.effectColor = new Color(0.95f, 0.45f, 0.45f, 0.65f);
+            cardOutline.effectDistance = new Vector2(2f, -2f);
 
             // 제목
             _titleText = MakeLabel(card.transform, L.Get("gameover.title"), 72,
@@ -169,6 +172,7 @@ namespace Match3.UI
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
             tmp.raycastTarget = false;
+            ApplyReadableText(tmp, Mathf.Max(18f, fontSize * 0.65f), fontSize, TextWrappingModes.Normal);
             return tmp;
         }
 
@@ -184,6 +188,9 @@ namespace Match3.UI
             rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
             var img = go.AddComponent<Image>();
             img.color = bgColor;
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(0.88f, 0.94f, 1f, 0.75f);
+            outline.effectDistance = new Vector2(2f, -2f);
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = img;
             btn.onClick.AddListener(() => onClick());
@@ -200,6 +207,23 @@ namespace Match3.UI
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
             tmp.raycastTarget = false;
+            ApplyReadableText(tmp, 22f, 36f, TextWrappingModes.Normal);
+        }
+
+        private static void ApplyReadableText(
+            TMP_Text tmp,
+            float minSize,
+            float maxSize,
+            TextWrappingModes wrapping)
+        {
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = minSize;
+            tmp.fontSizeMax = maxSize;
+            tmp.textWrappingMode = wrapping;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.margin = new Vector4(8f, 4f, 8f, 4f);
+            tmp.outlineWidth = 0.12f;
+            tmp.outlineColor = Color.black;
         }
     }
 }

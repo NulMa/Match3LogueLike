@@ -59,6 +59,26 @@ namespace Match3.Tests
             Assert.IsTrue(canvas.activeInHierarchy);
             Assert.Greater(canvas.GetComponent<Canvas>().sortingOrder, 28);
 
+            var card = FindChildByName(canvas.transform, "Card");
+            Assert.NotNull(card);
+            Assert.NotNull(card.GetComponent<Outline>());
+
+            var descObject = FindChildByName(canvas.transform, "Desc");
+            Assert.NotNull(descObject);
+            var desc = descObject.GetComponent<TextMeshProUGUI>();
+            Assert.NotNull(desc);
+            Assert.IsTrue(desc.enableAutoSizing);
+            Assert.AreEqual(TextWrappingModes.Normal, desc.textWrappingMode);
+            Assert.Greater(desc.outlineWidth, 0f);
+
+            var continueButton = FindChildByName(canvas.transform, "ContinueBtn");
+            Assert.NotNull(continueButton);
+            Assert.NotNull(continueButton.GetComponent<Outline>());
+            var continueLabel = continueButton.GetComponentInChildren<TextMeshProUGUI>(true);
+            Assert.NotNull(continueLabel);
+            Assert.IsTrue(continueLabel.enableAutoSizing);
+            Assert.Greater(continueLabel.outlineWidth, 0f);
+
             Object.DestroyImmediate(host);
             yield return null;
 
@@ -458,6 +478,17 @@ namespace Match3.Tests
             {
                 if (candidate.gameObject.name == "RelicRewardCanvas")
                     return candidate.gameObject;
+            }
+
+            return null;
+        }
+
+        private static GameObject FindChildByName(Transform root, string name)
+        {
+            foreach (var transform in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (transform.name == name)
+                    return transform.gameObject;
             }
 
             return null;

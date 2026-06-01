@@ -63,6 +63,13 @@ namespace Match3.Tests
 
             Assert.AreSame(restart.gameObject, UiSmokeTestDriver.RaycastButton(canvas, restart));
             Assert.AreSame(quit.gameObject, UiSmokeTestDriver.RaycastButton(canvas, quit));
+
+            Assert.NotNull(restart.GetComponent<Outline>());
+            var restartLabel = restart.GetComponentInChildren<TextMeshProUGUI>(true);
+            Assert.NotNull(restartLabel);
+            Assert.IsTrue(restartLabel.enableAutoSizing);
+            Assert.AreEqual(TextWrappingModes.Normal, restartLabel.textWrappingMode);
+            Assert.Greater(restartLabel.outlineWidth, 0f);
         }
 
         [UnityTest]
@@ -145,6 +152,15 @@ namespace Match3.Tests
             Assert.NotNull(closeLabel);
             Assert.IsFalse(string.IsNullOrWhiteSpace(closeLabel.text));
             Assert.AreNotEqual("tutorial.first.close", closeLabel.text);
+
+            var bodyObject = FindChildByName(canvas.transform, "Body");
+            Assert.NotNull(bodyObject);
+            var body = bodyObject.GetComponent<TextMeshProUGUI>();
+            Assert.NotNull(body);
+            Assert.IsTrue(body.enableAutoSizing);
+            Assert.GreaterOrEqual(body.fontSizeMin, 18f);
+            Assert.AreEqual(TextWrappingModes.Normal, body.textWrappingMode);
+            Assert.Greater(body.outlineWidth, 0f);
 
             var step = FindChildByName(canvas.transform, "Step");
             Assert.NotNull(step);

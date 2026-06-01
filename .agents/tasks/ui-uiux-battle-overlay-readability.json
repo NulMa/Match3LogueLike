@@ -1,0 +1,33 @@
+{
+  "id": "ui-uiux-battle-overlay-readability",
+  "lane": "ui",
+  "task": "uiux-battle-overlay-readability",
+  "goal": "Improve first-combat tutorial, relic reward, and game-over overlay readability without scene, prefab, ScriptableObject, or project setting edits.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/_Project/Scripts/Core/Events/**",
+    "Assets/Tests/**",
+    ".agents/tasks/**",
+    ".agents/handoffs/**",
+    ".agents/evidence/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/Resources/localization/*.json",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task ui-uiux-battle-overlay-readability",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-ui-uiux-battle-overlay-readability.md",
+  "open_questions": []
+}

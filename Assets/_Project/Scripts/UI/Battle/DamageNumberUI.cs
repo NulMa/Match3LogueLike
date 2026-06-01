@@ -780,7 +780,7 @@ namespace Match3.UI
             var panel = new GameObject("Panel");
             panel.transform.SetParent(safeRoot, false);
             var panelRt = panel.AddComponent<RectTransform>();
-            panelRt.anchorMin = new Vector2(0.06f, 0.70f);
+            panelRt.anchorMin = new Vector2(0.06f, 0.62f);
             panelRt.anchorMax = new Vector2(0.94f, 0.91f);
             panelRt.offsetMin = panelRt.offsetMax = Vector2.zero;
             var image = panel.AddComponent<Image>();
@@ -790,11 +790,11 @@ namespace Match3.UI
             outline.effectColor = new Color(0.45f, 0.72f, 1f, 0.75f);
             outline.effectDistance = new Vector2(2f, -2f);
 
-            _titleText = MakeText(panel.transform, "Title", 30, FontStyles.Bold,
-                                  new Vector2(0.05f, 0.66f), new Vector2(0.72f, 0.91f),
+            _titleText = MakeText(panel.transform, "Title", 32, FontStyles.Bold,
+                                  new Vector2(0.05f, 0.69f), new Vector2(0.72f, 0.91f),
                                   TextAlignmentOptions.Left);
-            _bodyText = MakeText(panel.transform, "Body", 25, FontStyles.Normal,
-                                 new Vector2(0.05f, 0.18f), new Vector2(0.90f, 0.62f),
+            _bodyText = MakeText(panel.transform, "Body", 28, FontStyles.Normal,
+                                 new Vector2(0.05f, 0.22f), new Vector2(0.90f, 0.66f),
                                  TextAlignmentOptions.Left);
             _stepText = MakeText(panel.transform, "Step", 24, FontStyles.Bold,
                                  new Vector2(0.05f, 0.05f), new Vector2(0.42f, 0.18f),
@@ -833,6 +833,8 @@ namespace Match3.UI
             text.fontSizeMin = 14f;
             text.fontSizeMax = 20f;
             text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.outlineWidth = 0.12f;
+            text.outlineColor = Color.black;
         }
 
         private static TextMeshProUGUI MakeText(Transform parent, string name, int fontSize, FontStyles style,
@@ -847,12 +849,17 @@ namespace Match3.UI
             var text = go.AddComponent<TextMeshProUGUI>();
             text.fontSize = fontSize;
             text.fontStyle = style;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = Mathf.Max(14f, fontSize * 0.68f);
+            text.fontSizeMax = fontSize;
             text.alignment = alignment;
             text.color = Color.white;
             text.margin = new Vector4(6f, 4f, 6f, 4f);
             text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.Normal;
             text.overflowMode = TextOverflowModes.Ellipsis;
+            text.outlineWidth = 0.12f;
+            text.outlineColor = Color.black;
             return text;
         }
 

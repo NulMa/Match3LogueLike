@@ -152,8 +152,54 @@ namespace Match3.Tests
             Assert.AreEqual(2, received.Count);
         }
 
+        [Test]
+        public void EnemyActionSubActionExecutesPrimaryAndSecondaryWithoutSkippingNextSequenceAction()
+        {
+            EventBus.Clear();
+            var primary = CreateAction(EnemyActionType.Attack, 7, 0);
+            primary.SubAction = CreateAction(EnemyActionType.WeakenPlayer, 30, 3);
+            var next = CreateAction(EnemyActionType.Defense, 0, 0);
+            var combat = CreateCombatManager(new[] { primary, next });
+            var player = GetPrivateField<PlayerEntity>(combat, "_player");
+            var enemy = GetPrivateField<EnemyEntity>(combat, "_enemy");
+
+            InvokePrivate(combat, "ExecuteEnemyAction");
+
+            Assert.AreEqual(73, player.CurrentHp);
+            Assert.AreEqual(30, player.EnemyWeaknessPercent);
+            Assert.AreEqual(3, player.WeaknessDuration);
+            Assert.AreSame(next, enemy.CurrentAction);
+        }
+
+        [Test]
+        public void EnemyActionSubActionUsesPrimaryBuffForFollowUpAttack()
+        {
+            EventBus.Clear();
+            var primary = CreateAction(EnemyActionType.Buff, 0, 50);
+            primary.SubAction = CreateAction(EnemyActionType.Attack, 10, 0);
+            var combat = CreateCombatManager(primary);
+            var player = GetPrivateField<PlayerEntity>(combat, "_player");
+
+            InvokePrivate(combat, "ExecuteEnemyAction");
+
+            Assert.AreEqual(65, player.CurrentHp);
+        }
+
         private CombatManager CreateCombatManager(
             EnemyActionData action,
+            EnemySpecialBehavior specialBehavior = EnemySpecialBehavior.None,
+            BoardTileType spawnTileType = BoardTileType.Rock,
+            int spawnTileCount = 2)
+        {
+            return CreateCombatManager(
+                new[] { action },
+                specialBehavior,
+                spawnTileType,
+                spawnTileCount);
+        }
+
+        private CombatManager CreateCombatManager(
+            EnemyActionData[] actions,
             EnemySpecialBehavior specialBehavior = EnemySpecialBehavior.None,
             BoardTileType spawnTileType = BoardTileType.Rock,
             int spawnTileCount = 2)
@@ -168,7 +214,7 @@ namespace Match3.Tests
             var enemyData = ScriptableObject.CreateInstance<EnemyData>();
             enemyData.EnemyName = "Board Intervener";
             enemyData.BaseHp = 30;
-            enemyData.ActionSequence = new[] { action };
+            enemyData.ActionSequence = actions;
             enemyData.SpecialBehavior = specialBehavior;
             enemyData.SpawnTileType = spawnTileType;
             enemyData.SpawnTileCount = spawnTileCount;

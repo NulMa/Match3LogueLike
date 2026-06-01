@@ -482,7 +482,17 @@ namespace Match3.Combat
             if (action == null) return;
 
             var sb = _enemy.Data?.SpecialBehavior ?? EnemySpecialBehavior.None;
+            ExecuteEnemyActionPayload(action, sb);
+            if (action.SubAction != null)
+                ExecuteEnemyActionPayload(action.SubAction, sb);
 
+            _enemy.AdvanceAction();
+            EmitEnemyStatusChanged();
+            EmitEnemyNextAction();
+        }
+
+        private void ExecuteEnemyActionPayload(EnemyActionData action, EnemySpecialBehavior sb)
+        {
             switch (action.ActionType)
             {
                 case EnemyActionType.Attack:
@@ -628,10 +638,6 @@ namespace Match3.Combat
                 case EnemyActionType.Special:
                     break;
             }
-
-            _enemy.AdvanceAction();
-            EmitEnemyStatusChanged();
-            EmitEnemyNextAction();
         }
 
         // 적의 단일 타격 (공통 처리)

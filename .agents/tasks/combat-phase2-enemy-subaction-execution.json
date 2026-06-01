@@ -1,0 +1,34 @@
+﻿{
+    "id":  "combat-phase2-enemy-subaction-execution",
+    "lane":  "combat",
+    "task":  "phase2-enemy-subaction-execution",
+    "goal":  "Execute EnemyActionData SubAction payloads once per enemy turn and cover attack/debuff combo behavior before Act 2 content authoring.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/_Project/Scripts/Combat/**",
+                          "Assets/_Project/Scripts/Core/Events/**",
+                          "Assets/Tests/**",
+                          ".agents/tasks/**",
+                          ".agents/handoffs/**",
+                          ".agents/evidence/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task combat-phase2-enemy-subaction-execution",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-combat-phase2-enemy-subaction-execution.md",
+    "open_questions":  [
+
+                       ]
+}

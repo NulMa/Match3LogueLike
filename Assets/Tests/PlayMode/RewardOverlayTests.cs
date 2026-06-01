@@ -4,6 +4,7 @@ using System.Reflection;
 using Match3.Combat;
 using Match3.Core;
 using Match3.Data;
+using Match3.Roguelike;
 using Match3.UI;
 using NUnit.Framework;
 using TMPro;
@@ -18,11 +19,14 @@ namespace Match3.Tests
         [TearDown]
         public void TearDown()
         {
+            SetGameFlowControllerInstance(null);
             EventBus.Clear();
+            SaveManager.DeleteSave();
             RunState.Clear();
             DestroyIfFound("RelicRewardUITestHost");
             DestroyIfFound("RelicRewardCanvas");
             DestroyIfFound("ModifierRewardUITestHost");
+            DestroyIfFound("GameFlowRewardCandidateHost");
             DestroyIfFound("RewardOverlayTestAudioListener");
             DestroyIfFound("RewardOverlayTestEventSystem");
         }
@@ -322,6 +326,58 @@ namespace Match3.Tests
         }
 
         [UnityTest]
+        public IEnumerator GameFlowEmitsCatalogUnlockCandidatesBeforeModifierRewardShows()
+        {
+            EventBus.Clear();
+            SaveManager.DeleteSave();
+            RunState.Clear();
+            LocalizationManager.SetLanguage("en");
+            EnsureAudioListener();
+            SetGameFlowControllerInstance(null);
+
+            var ownedSkill = ScriptableObject.CreateInstance<SkillData>();
+            ownedSkill.SkillName = "Owned";
+            var unlockedSkill = ScriptableObject.CreateInstance<SkillData>();
+            unlockedSkill.SkillName = "Unlocked";
+            var firstCandidate = ScriptableObject.CreateInstance<SkillData>();
+            firstCandidate.SkillName = "First Candidate";
+            var secondCandidate = ScriptableObject.CreateInstance<SkillData>();
+            secondCandidate.SkillName = "Second Candidate";
+            var catalog = ScriptableObject.CreateInstance<SaveCatalog>();
+            catalog.Skills = new[] { ownedSkill, unlockedSkill, firstCandidate, secondCandidate };
+
+            var gameFlowHost = new GameObject("GameFlowRewardCandidateHost");
+            var gameFlow = gameFlowHost.AddComponent<GameFlowController>();
+            SetPrivateField(gameFlow, "_saveCatalog", catalog);
+
+            RunManager.StartRun(maxHp: 80, seed: 97531, startingSkills: new[] { ownedSkill });
+            RunState.UnlockSkill(unlockedSkill);
+
+            var ui = CreateModifierRewardUi(out _, out _, out var skillRoot);
+            SetPrivateField(ui, "_unlockableSkills", System.Array.Empty<SkillData>());
+
+            EventBus.Emit(new RunEndEvent { IsVictory = true, GoldEarned = 4, PlayerHpRemaining = 30 });
+
+            yield return null;
+
+            var labels = skillRoot.GetComponentsInChildren<TextMeshProUGUI>(true);
+            Assert.That(labels, Has.Some.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "First Candidate")));
+            Assert.That(labels, Has.Some.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Second Candidate")));
+            Assert.That(labels, Has.None.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Owned")));
+            Assert.That(labels, Has.None.Matches<TextMeshProUGUI>(
+                label => label.text == LocalizationManager.Get("modifier_reward.unlock_skill", "Unlocked")));
+
+            Object.Destroy(catalog);
+            Object.Destroy(secondCandidate);
+            Object.Destroy(firstCandidate);
+            Object.Destroy(unlockedSkill);
+            Object.Destroy(ownedSkill);
+        }
+
+        [UnityTest]
         public IEnumerator ModifierRewardUpgradeChoiceAddsModifierToSkillAndRunState()
         {
             EventBus.Clear();
@@ -439,6 +495,15 @@ namespace Match3.Tests
             var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(field, $"Missing private field {name}");
             field.SetValue(target, value);
+        }
+
+        private static void SetGameFlowControllerInstance(GameFlowController instance)
+        {
+            var field = typeof(GameFlowController).GetField(
+                "<Instance>k__BackingField",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(field);
+            field.SetValue(null, instance);
         }
 
         private static void DestroyIfFound(string name)

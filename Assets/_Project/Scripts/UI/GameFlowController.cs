@@ -15,6 +15,7 @@ namespace Match3.UI
         [SerializeField] private SkillData[]    _startingSkills;
         [SerializeField] private ActEnemyPool[] _enemyPools;
         [SerializeField] private RelicDropConfig _relicDropConfig;
+        [SerializeField] private SaveCatalog _saveCatalog;
 
         public static GameFlowController Instance { get; private set; }
 
@@ -106,6 +107,7 @@ namespace Match3.UI
             if (evt.IsVictory)
             {
                 // 스킬강화(ModifierRewardUI) 완료 후 유물 보상 표시 → OnModifierSelected에서 처리
+                EmitModifierRewardCandidates();
                 _pendingRelicChoices = PickRelics(3, RunManager.CurrentNode?.NodeSeed ?? 0);
                 _pendingGoldEarned   = evt.GoldEarned;
                 _pendingPlayerHp     = evt.PlayerHpRemaining;
@@ -152,6 +154,22 @@ namespace Match3.UI
         {
             var all = UnityEngine.Resources.LoadAll<RelicData>("Relics");
             return RelicDropSystem.PickRelicsSeeded(all, count, seed ^ 0x7E1F_A3B2, _relicDropConfig);
+        }
+
+        private void EmitModifierRewardCandidates()
+        {
+            var catalog = _saveCatalog != null ? _saveCatalog : Resources.Load<SaveCatalog>("SaveCatalog");
+            if (catalog == null || catalog.Skills == null)
+                return;
+
+            var candidates = SkillRewardSystem.PickUnlockCandidatesSeeded(
+                catalog.Skills,
+                RunManager.PlayerSkills,
+                RunState.UnlockedSkills,
+                3,
+                (RunManager.CurrentNode?.NodeSeed ?? RunManager.Seed) ^ 0x51A7_2D3C);
+
+            EventBus.Emit(new ModifierRewardCandidatesEvent { UnlockableSkills = candidates });
         }
     }
 }

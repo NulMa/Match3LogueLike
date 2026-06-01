@@ -13,13 +13,14 @@ Completed kickoff work:
 - `ef93471`: added EditMode coverage for Phase 2 combat intent/status localization keys in `en` and `ko`.
 - `afd2c06`: isolated `ModifierRewardUI` skill-choice filtering and covered owned/unlocked candidate exclusion.
 - `6bd749e`: added `ModifierRewardCandidatesEvent` so reward-table producers can inject unlock candidates without UI knowing table details.
+- `agent/phase2-reward-candidate-producer`: added deterministic catalog-driven unlock candidate generation and `GameFlowController` emission before the reward overlay displays choices.
 - Existing `ItemDropWeightTests` already cover deterministic tag-bonus weight behavior for `ItemDropSystem`.
 
 Current recommended next lanes:
 - Content/Data: design and data path for Act 2 enemies or enemy-created tile rules. Avoid `.asset` edits unless a single owner is assigned.
 - Board/Combat: add new blocker, color seal, countdown, or enemy-created special tile variants only after a small rule/test plan.
 - UI/Localization: define localization table ownership before broad key/table edits; current intent/status key coverage is in place.
-- Rewards: reward-table producer remains open, but UI now supports injected unlock candidates with Inspector fallback.
+- Rewards: unlock candidate producer now exists for `SaveCatalog` skills; reward count and catalog composition remain balance/content follow-up.
 - Verify/Playtest: keep using Unity MCP stdio evidence from the clean merge workspace.
 
 ## 현재 우선순위

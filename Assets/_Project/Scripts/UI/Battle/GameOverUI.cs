@@ -75,12 +75,12 @@ namespace Match3.UI
             cardOutline.effectDistance = new Vector2(2f, -2f);
 
             // 제목
-            _titleText = MakeLabel(card.transform, L.Get("gameover.title"), 72,
+            _titleText = MakeLabel(card.transform, L.Get("gameover.title"), 80,
                 new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.95f));
             _titleText.color = new Color(0.9f, 0.3f, 0.3f);
 
             // 부제 (골드 등)
-            _subText = MakeLabel(card.transform, "", 32,
+            _subText = MakeLabel(card.transform, "", 38,
                 new Vector2(0.05f, 0.52f), new Vector2(0.95f, 0.70f));
             _subText.color = new Color(0.8f, 0.8f, 0.8f);
 
@@ -169,6 +169,7 @@ namespace Match3.UI
             var tmp = go.AddComponent<TextMeshProUGUI>();
             tmp.text      = text;
             tmp.fontSize  = fontSize;
+            tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
             tmp.raycastTarget = false;
@@ -203,11 +204,12 @@ namespace Match3.UI
             trt.offsetMin = Vector2.zero; trt.offsetMax = Vector2.zero;
             var tmp   = txtGO.AddComponent<TextMeshProUGUI>();
             tmp.text      = label;
-            tmp.fontSize  = 36;
+            tmp.fontSize  = 42;
+            tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
             tmp.raycastTarget = false;
-            ApplyReadableText(tmp, 22f, 36f, TextWrappingModes.Normal);
+            ApplyReadableText(tmp, 26f, 42f, TextWrappingModes.Normal);
         }
 
         private static void ApplyReadableText(
@@ -222,8 +224,6 @@ namespace Match3.UI
             tmp.textWrappingMode = wrapping;
             tmp.overflowMode = TextOverflowModes.Ellipsis;
             tmp.margin = new Vector4(8f, 4f, 8f, 4f);
-            tmp.outlineWidth = 0.12f;
-            tmp.outlineColor = Color.black;
         }
     }
 }

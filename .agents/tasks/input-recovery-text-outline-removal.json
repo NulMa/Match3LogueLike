@@ -1,0 +1,32 @@
+{
+  "id": "input-recovery-text-outline-removal",
+  "lane": "board-ui",
+  "task": "input-recovery-text-outline-removal",
+  "goal": "Recover board input when full swaps are restored after stale modal blockers, and replace TMP text outlines with larger bold text.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/Tests/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task input-recovery-text-outline-removal",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/run-mcp-playmode-tests.ps1 -TestNames Match3.Tests.BoardInputRecoverySmokeTests,Match3.Tests.GeneratedBattleUiSmokeTests,Match3.Tests.RewardOverlayTests,Match3.Tests.SkillSlotUiSmokeTests"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-input-recovery-text-outline-removal.md",
+  "open_questions": []
+}

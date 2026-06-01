@@ -250,13 +250,11 @@ namespace Match3.UI
             _fallbackLabel = go.AddComponent<TextMeshProUGUI>();
             _fallbackLabel.alignment = TextAlignmentOptions.Center;
             _fallbackLabel.enableAutoSizing = true;
-            _fallbackLabel.fontSizeMin = 16f;
-            _fallbackLabel.fontSizeMax = 30f;
-            _fallbackLabel.fontSize = 30f;
+            _fallbackLabel.fontSizeMin = 18f;
+            _fallbackLabel.fontSizeMax = 36f;
+            _fallbackLabel.fontSize = 36f;
             _fallbackLabel.fontStyle = FontStyles.Bold;
             _fallbackLabel.color = Color.white;
-            _fallbackLabel.outlineColor = new Color32(0, 0, 0, 220);
-            _fallbackLabel.outlineWidth = 0.16f;
             _fallbackLabel.raycastTarget = false;
             _fallbackLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _fallbackLabel.overflowMode = TextOverflowModes.Ellipsis;

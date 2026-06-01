@@ -50,8 +50,9 @@ namespace Match3.Tests
             Assert.NotNull(fallback);
             Assert.IsTrue(fallback.gameObject.activeSelf);
             Assert.AreEqual("FIR", fallback.text);
-            Assert.GreaterOrEqual(fallback.fontSizeMax, 30f);
-            Assert.Greater(fallback.outlineWidth, 0f);
+            Assert.GreaterOrEqual(fallback.fontSizeMax, 36f);
+            Assert.AreEqual(0f, fallback.outlineWidth);
+            Assert.AreEqual(FontStyles.Bold, fallback.fontStyle);
             Assert.IsFalse(fallback.raycastTarget);
 
             Assert.AreEqual("3", costText.text);

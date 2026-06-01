@@ -69,7 +69,9 @@ namespace Match3.Tests
             Assert.NotNull(restartLabel);
             Assert.IsTrue(restartLabel.enableAutoSizing);
             Assert.AreEqual(TextWrappingModes.Normal, restartLabel.textWrappingMode);
-            Assert.Greater(restartLabel.outlineWidth, 0f);
+            Assert.AreEqual(0f, restartLabel.outlineWidth);
+            Assert.AreEqual(FontStyles.Bold, restartLabel.fontStyle);
+            Assert.GreaterOrEqual(restartLabel.fontSizeMax, 42f);
         }
 
         [UnityTest]
@@ -160,7 +162,9 @@ namespace Match3.Tests
             Assert.IsTrue(body.enableAutoSizing);
             Assert.GreaterOrEqual(body.fontSizeMin, 18f);
             Assert.AreEqual(TextWrappingModes.Normal, body.textWrappingMode);
-            Assert.Greater(body.outlineWidth, 0f);
+            Assert.AreEqual(0f, body.outlineWidth);
+            Assert.AreEqual(FontStyles.Bold, body.fontStyle);
+            Assert.GreaterOrEqual(body.fontSizeMax, 32f);
 
             var step = FindChildByName(canvas.transform, "Step");
             Assert.NotNull(step);

@@ -82,8 +82,8 @@ namespace Match3.UI
             _canvas.gameObject.SetActive(true);
             SetGameplayInputBlocked(true);
 
-            MakeLabel(L.Get("relic_reward.title"), 46, 0.92f);
-            MakeLabel(L.Get("relic_reward.gold", evt.GoldEarned), 30, 0.84f);
+            MakeLabel(L.Get("relic_reward.title"), 52, 0.92f);
+            MakeLabel(L.Get("relic_reward.gold", evt.GoldEarned), 36, 0.84f);
 
             var choices = evt.Choices ?? System.Array.Empty<RelicData>();
             for (int i = 0; i < choices.Length; i++)
@@ -113,9 +113,9 @@ namespace Match3.UI
             accentRt.offsetMin = accentRt.offsetMax = Vector2.zero;
 
             MakeText(go.transform, "Name", L.Get("relic_reward.rarity_label", rarityStr, relic.RelicName),
-                     26, new Vector2(0.07f, 0.56f), new Vector2(0.94f, 0.9f), Color.white, TextAlignmentOptions.Left);
+                     30, new Vector2(0.07f, 0.56f), new Vector2(0.94f, 0.9f), Color.white, TextAlignmentOptions.Left);
             MakeText(go.transform, "Desc", relic.Description,
-                     20, new Vector2(0.07f, 0.12f), new Vector2(0.94f, 0.52f), new Color(0.88f, 0.9f, 0.94f),
+                     24, new Vector2(0.07f, 0.12f), new Vector2(0.94f, 0.52f), new Color(0.88f, 0.9f, 0.94f),
                      TextAlignmentOptions.Left);
 
             var outline = go.AddComponent<Outline>();
@@ -150,11 +150,12 @@ namespace Match3.UI
             tRT.offsetMin = tRT.offsetMax = Vector2.zero;
             var tmp = txtGO.AddComponent<TextMeshProUGUI>();
             tmp.text      = label;
-            tmp.fontSize  = 28;
+            tmp.fontSize  = 34;
+            tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
             tmp.raycastTarget = false;
-            ApplyTextReadability(tmp, 18f, 28f, TextWrappingModes.Normal);
+            ApplyTextReadability(tmp, 22f, 34f, TextWrappingModes.Normal);
 
             var outline = go.AddComponent<Outline>();
             outline.effectColor = new Color(0.78f, 0.90f, 1f, 0.85f);
@@ -222,6 +223,7 @@ namespace Match3.UI
             var tmp = go.AddComponent<TextMeshProUGUI>();
             tmp.text      = text;
             tmp.fontSize  = fontSize;
+            tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color     = Color.white;
             tmp.raycastTarget = false;
@@ -241,6 +243,7 @@ namespace Match3.UI
             var tmp = go.AddComponent<TextMeshProUGUI>();
             tmp.text               = text;
             tmp.fontSize           = fontSize;
+            tmp.fontStyle          = FontStyles.Bold;
             tmp.alignment          = alignment;
             tmp.color              = color;
             tmp.textWrappingMode = TextWrappingModes.Normal;
@@ -262,8 +265,6 @@ namespace Match3.UI
             tmp.textWrappingMode = wrapping;
             tmp.overflowMode = TextOverflowModes.Ellipsis;
             tmp.margin = new Vector4(8f, 4f, 8f, 4f);
-            tmp.outlineWidth = 0.12f;
-            tmp.outlineColor = Color.black;
         }
 
         private static Color RarityColor(RelicData relic)

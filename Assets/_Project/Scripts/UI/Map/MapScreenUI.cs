@@ -294,12 +294,10 @@ namespace Match3.UI
             var label = MakeRT("TypeLabel", go.transform);
             FillParent(label);
             var labelText = label.AddComponent<TextMeshProUGUI>();
-            labelText.fontSize = 34;
+            labelText.fontSize = 42;
             labelText.fontStyle = FontStyles.Bold;
             labelText.alignment = TextAlignmentOptions.Center;
             labelText.color = Color.white;
-            labelText.outlineWidth = 0.18f;
-            labelText.outlineColor = new Color32(0, 0, 0, 220);
             labelText.raycastTarget = false;
             labelText.textWrappingMode = TextWrappingModes.NoWrap;
             labelText.overflowMode = TextOverflowModes.Ellipsis;

@@ -790,13 +790,13 @@ namespace Match3.UI
             outline.effectColor = new Color(0.45f, 0.72f, 1f, 0.75f);
             outline.effectDistance = new Vector2(2f, -2f);
 
-            _titleText = MakeText(panel.transform, "Title", 32, FontStyles.Bold,
+            _titleText = MakeText(panel.transform, "Title", 38, FontStyles.Bold,
                                   new Vector2(0.05f, 0.69f), new Vector2(0.72f, 0.91f),
                                   TextAlignmentOptions.Left);
-            _bodyText = MakeText(panel.transform, "Body", 28, FontStyles.Normal,
+            _bodyText = MakeText(panel.transform, "Body", 32, FontStyles.Bold,
                                  new Vector2(0.05f, 0.22f), new Vector2(0.90f, 0.66f),
                                  TextAlignmentOptions.Left);
-            _stepText = MakeText(panel.transform, "Step", 24, FontStyles.Bold,
+            _stepText = MakeText(panel.transform, "Step", 28, FontStyles.Bold,
                                  new Vector2(0.05f, 0.05f), new Vector2(0.42f, 0.18f),
                                  TextAlignmentOptions.Right);
             MakeCloseButton(panel.transform);
@@ -826,15 +826,13 @@ namespace Match3.UI
             button.colors = colors;
             button.onClick.AddListener(Hide);
 
-            var text = MakeText(go.transform, "Label", 20, FontStyles.Bold,
+            var text = MakeText(go.transform, "Label", 24, FontStyles.Bold,
                                 Vector2.zero, Vector2.one, TextAlignmentOptions.Center);
             text.text = LocalizationManager.Get("tutorial.first.close");
             text.enableAutoSizing = true;
-            text.fontSizeMin = 14f;
-            text.fontSizeMax = 20f;
+            text.fontSizeMin = 16f;
+            text.fontSizeMax = 24f;
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.outlineWidth = 0.12f;
-            text.outlineColor = Color.black;
         }
 
         private static TextMeshProUGUI MakeText(Transform parent, string name, int fontSize, FontStyles style,
@@ -858,8 +856,6 @@ namespace Match3.UI
             text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.Normal;
             text.overflowMode = TextOverflowModes.Ellipsis;
-            text.outlineWidth = 0.12f;
-            text.outlineColor = Color.black;
             return text;
         }
 

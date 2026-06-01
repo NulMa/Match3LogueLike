@@ -134,6 +134,7 @@ namespace Match3.Board
             {
                 _isDragging = false;
                 _isProcessing = false;
+                _inputBlockers.Clear();
             }
             if (DebugBoardInput)
                 Debug.Log($"[BoardInput] SwapUsed applied. processing={_isProcessing}, dragging={_isDragging}, swaps={_swapsRemaining}");

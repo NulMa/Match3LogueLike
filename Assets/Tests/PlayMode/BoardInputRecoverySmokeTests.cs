@@ -68,6 +68,32 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void FullSwapCountClearsStaleGameplayInputBlockers()
+        {
+            EventBus.Clear();
+
+            var board = CreateInactiveBoardController();
+            board.gameObject.SetActive(true);
+
+            EventBus.Emit(new GameplayInputBlockChangedEvent
+            {
+                Source = "DismissedOverlay",
+                IsBlocked = true,
+            });
+            SetPrivateField(board, "_isProcessing", true);
+
+            EventBus.Emit(new SwapUsedEvent
+            {
+                SwapsRemaining = 3,
+                SwapsPerTurn = 3,
+            });
+
+            Assert.AreEqual(0, GetPrivateField<HashSet<string>>(board, "_inputBlockers").Count);
+            Assert.IsFalse(GetPrivateField<bool>(board, "_isProcessing"));
+            Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
+        }
+
+        [Test]
         public void GameplayInputBlockersStackAndClearDragging()
         {
             EventBus.Clear();

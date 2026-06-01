@@ -69,7 +69,9 @@ namespace Match3.Tests
             Assert.NotNull(desc);
             Assert.IsTrue(desc.enableAutoSizing);
             Assert.AreEqual(TextWrappingModes.Normal, desc.textWrappingMode);
-            Assert.Greater(desc.outlineWidth, 0f);
+            Assert.AreEqual(0f, desc.outlineWidth);
+            Assert.AreEqual(FontStyles.Bold, desc.fontStyle);
+            Assert.GreaterOrEqual(desc.fontSizeMax, 24f);
 
             var continueButton = FindChildByName(canvas.transform, "ContinueBtn");
             Assert.NotNull(continueButton);
@@ -77,7 +79,9 @@ namespace Match3.Tests
             var continueLabel = continueButton.GetComponentInChildren<TextMeshProUGUI>(true);
             Assert.NotNull(continueLabel);
             Assert.IsTrue(continueLabel.enableAutoSizing);
-            Assert.Greater(continueLabel.outlineWidth, 0f);
+            Assert.AreEqual(0f, continueLabel.outlineWidth);
+            Assert.AreEqual(FontStyles.Bold, continueLabel.fontStyle);
+            Assert.GreaterOrEqual(continueLabel.fontSizeMax, 34f);
 
             Object.DestroyImmediate(host);
             yield return null;

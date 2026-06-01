@@ -99,7 +99,64 @@ namespace Match3.Tests
             Assert.AreEqual(3, received.Count);
         }
 
-        private CombatManager CreateCombatManager(EnemyActionData action)
+        [Test]
+        public void EnemyTurnWithHalfHpTileSpawnerEmitsConfiguredBoardTileEventBeforeAction()
+        {
+            EventBus.Clear();
+            var combat = CreateCombatManager(
+                CreateAction(EnemyActionType.Defense, 0, 0),
+                EnemySpecialBehavior.SpawnTilesAtHalfHp,
+                BoardTileType.Decay,
+                4);
+            var enemy = GetPrivateField<EnemyEntity>(combat, "_enemy");
+            enemy.TakeDamage(20);
+
+            SpawnBoardTileEvent received = default;
+            bool wasReceived = false;
+            void OnSpawn(SpawnBoardTileEvent evt)
+            {
+                received = evt;
+                wasReceived = true;
+            }
+
+            EventBus.Subscribe<SpawnBoardTileEvent>(OnSpawn);
+            InvokePrivate(combat, "EnterEnemyTurn");
+            EventBus.Unsubscribe<SpawnBoardTileEvent>(OnSpawn);
+
+            Assert.IsTrue(wasReceived);
+            Assert.AreEqual(BoardTileType.Decay, received.TileType);
+            Assert.AreEqual(4, received.Count);
+        }
+
+        [Test]
+        public void DemonKingComboThirdPatternEmitsCursedTileBoardEventDuringEnemyTurn()
+        {
+            EventBus.Clear();
+            var combat = CreateCombatManager(CreateAction(EnemyActionType.DemonKingCombo, 6, 8));
+            SetPrivateField(combat, "_demonKingComboIndex", 2);
+
+            SpawnBoardTileEvent received = default;
+            bool wasReceived = false;
+            void OnSpawn(SpawnBoardTileEvent evt)
+            {
+                received = evt;
+                wasReceived = true;
+            }
+
+            EventBus.Subscribe<SpawnBoardTileEvent>(OnSpawn);
+            InvokePrivate(combat, "EnterEnemyTurn");
+            EventBus.Unsubscribe<SpawnBoardTileEvent>(OnSpawn);
+
+            Assert.IsTrue(wasReceived);
+            Assert.AreEqual(BoardTileType.Cursed, received.TileType);
+            Assert.AreEqual(2, received.Count);
+        }
+
+        private CombatManager CreateCombatManager(
+            EnemyActionData action,
+            EnemySpecialBehavior specialBehavior = EnemySpecialBehavior.None,
+            BoardTileType spawnTileType = BoardTileType.Rock,
+            int spawnTileCount = 2)
         {
             var host = new GameObject("CombatBoardInterventionEventHost");
             _createdObjects.Add(host);
@@ -112,6 +169,9 @@ namespace Match3.Tests
             enemyData.EnemyName = "Board Intervener";
             enemyData.BaseHp = 30;
             enemyData.ActionSequence = new[] { action };
+            enemyData.SpecialBehavior = specialBehavior;
+            enemyData.SpawnTileType = spawnTileType;
+            enemyData.SpawnTileCount = spawnTileCount;
             _createdObjects.Add(enemyData);
 
             enemy.Initialize(enemyData);
@@ -144,6 +204,12 @@ namespace Match3.Tests
             var method = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(method, $"Missing private method {name}");
             method.Invoke(target, null);
+        }
+
+        private static T GetPrivateField<T>(object target, string name)
+        {
+            var field = PrivateField(target, name);
+            return (T)field.GetValue(target);
         }
 
         private static FieldInfo PrivateField(object target, string name)

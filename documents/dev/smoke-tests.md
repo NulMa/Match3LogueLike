@@ -57,7 +57,7 @@ Current suites:
 - `board-input-recovery`: PlayMode smoke for post-turn board input gate recovery, screen hit detection, swap recovery, gameplay-input blocker stacking, and UI raycastability.
 - `board-special-combos`: PlayMode special-gem matrix smoke for Rainbow, Cross, Rainbow+Rainbow, Cross+Cross, and Rainbow+Cross targeting semantics.
 - `board-intervention-events`: PlayMode smoke for color seal duration/spawn exclusion and enemy-created tile placement caps.
-- `combat-board-intervention-events`: PlayMode contract smoke for enemy actions emitting board-intervention EventBus payloads.
+- `combat-board-intervention-events`: PlayMode contract smoke for enemy actions, pre-turn specials, and composite patterns emitting board-intervention EventBus payloads.
 - `combat-turn-transition-ui`: PlayMode end-turn button smoke for `TurnEndedEvent`, full swap-count restoration, transition-bar text, and button raycastability after returning to player input.
 - `skill-executor-effects`: PlayMode smoke for representative Phase 2 `ComputedSkill` executor effects.
 - `skill-slot-ui`: PlayMode skill slot readability smoke for iconless fallback labels, cost display, usable/unusable visual state, and non-blocking skill info popups.

@@ -217,4 +217,61 @@ namespace Match3.Roguelike
             return pool[pool.Count - 1];
         }
     }
+
+    public static class SkillRewardSystem
+    {
+        public static SkillData[] PickUnlockCandidatesSeeded(
+            IReadOnlyList<SkillData> pool,
+            IReadOnlyList<SkillData> ownedSkills,
+            IReadOnlyList<SkillData> unlockedSkills,
+            int count,
+            int seed)
+        {
+            var remaining = BuildUnlockCandidatePool(pool, ownedSkills, unlockedSkills);
+            int take = Mathf.Min(Mathf.Max(0, count), remaining.Count);
+            var result = new SkillData[take];
+            var rng = new System.Random(seed);
+
+            for (int i = remaining.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (remaining[i], remaining[j]) = (remaining[j], remaining[i]);
+            }
+
+            for (int i = 0; i < take; i++)
+                result[i] = remaining[i];
+
+            return result;
+        }
+
+        private static List<SkillData> BuildUnlockCandidatePool(
+            IReadOnlyList<SkillData> pool,
+            IReadOnlyList<SkillData> ownedSkills,
+            IReadOnlyList<SkillData> unlockedSkills)
+        {
+            var result = new List<SkillData>();
+            if (pool == null) return result;
+
+            for (int i = 0; i < pool.Count; i++)
+            {
+                var skill = pool[i];
+                if (skill == null) continue;
+                if (Contains(result, skill)) continue;
+                if (Contains(ownedSkills, skill)) continue;
+                if (Contains(unlockedSkills, skill)) continue;
+                result.Add(skill);
+            }
+
+            return result;
+        }
+
+        private static bool Contains(IReadOnlyList<SkillData> skills, SkillData target)
+        {
+            if (skills == null) return false;
+            for (int i = 0; i < skills.Count; i++)
+                if (skills[i] == target)
+                    return true;
+            return false;
+        }
+    }
 }

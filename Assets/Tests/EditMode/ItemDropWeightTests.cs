@@ -113,6 +113,33 @@ namespace Match3.Tests
             Destroy(config);
         }
 
+        [Test]
+        public void PickUnlockCandidatesSeeded_ExcludesOwnedUnlockedNullAndDuplicates()
+        {
+            var owned = CreateSkill("Owned");
+            var unlocked = CreateSkill("Unlocked");
+            var first = CreateSkill("First Candidate");
+            var second = CreateSkill("Second Candidate");
+
+            var picked = SkillRewardSystem.PickUnlockCandidatesSeeded(
+                new[] { owned, null, first, unlocked, first, second },
+                new[] { owned },
+                new[] { unlocked },
+                3,
+                2468);
+
+            Assert.AreEqual(2, picked.Length);
+            Assert.That(picked, Has.Some.SameAs(first));
+            Assert.That(picked, Has.Some.SameAs(second));
+            Assert.That(picked, Has.None.SameAs(owned));
+            Assert.That(picked, Has.None.SameAs(unlocked));
+
+            Destroy(owned);
+            Destroy(unlocked);
+            Destroy(first);
+            Destroy(second);
+        }
+
         private static SkillData CreateSkill(string name)
         {
             var skill = ScriptableObject.CreateInstance<SkillData>();

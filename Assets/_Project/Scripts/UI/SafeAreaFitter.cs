@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Match3.UI
 {
@@ -70,6 +71,30 @@ namespace Match3.UI
             _rectTransform.anchorMax = anchorMax;
             _rectTransform.offsetMin = Vector2.zero;
             _rectTransform.offsetMax = Vector2.zero;
+        }
+    }
+
+    internal static class CanvasGroupVisibility
+    {
+        public static void SetVisible(CanvasGroup group, bool visible, bool blockRaycasts)
+        {
+            if (group == null)
+                return;
+
+            group.alpha = visible ? 1f : 0f;
+            group.interactable = visible && blockRaycasts;
+            group.blocksRaycasts = visible && blockRaycasts;
+            SetGraphicsEnabled(group.transform, visible);
+        }
+
+        private static void SetGraphicsEnabled(Transform root, bool enabled)
+        {
+            if (root == null)
+                return;
+
+            var graphics = root.GetComponentsInChildren<Graphic>(true);
+            for (int i = 0; i < graphics.Length; i++)
+                graphics[i].enabled = enabled;
         }
     }
 }

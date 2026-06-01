@@ -239,17 +239,13 @@ namespace Match3.UI
 
         private void Show()
         {
-            _canvasGroup.alpha          = 1f;
-            _canvasGroup.interactable   = true;
-            _canvasGroup.blocksRaycasts = true;
+            CanvasGroupVisibility.SetVisible(_canvasGroup, true, true);
             SetGameplayInputBlocked(true);
         }
 
         private void Hide()
         {
-            _canvasGroup.alpha          = 0f;
-            _canvasGroup.interactable   = false;
-            _canvasGroup.blocksRaycasts = false;
+            CanvasGroupVisibility.SetVisible(_canvasGroup, false, false);
             SetGameplayInputBlocked(false);
         }
 

@@ -24,14 +24,12 @@ namespace Match3.UI
             if (_titleText != null) _titleText.text = title;
             if (_bodyText  != null) _bodyText.text  = body;
             transform.SetAsLastSibling();
-            _cg.alpha          = 1f;
-            _cg.blocksRaycasts = false;
+            CanvasGroupVisibility.SetVisible(_cg, true, false);
         }
 
         public void Hide()
         {
-            _cg.alpha          = 0f;
-            _cg.blocksRaycasts = false;
+            CanvasGroupVisibility.SetVisible(_cg, false, false);
         }
     }
 }

@@ -73,6 +73,7 @@ namespace Match3.Tests
             UiSmokeTestDriver.EnsureEventSystem("GeneratedBattleUiSmokeEventSystem");
 
             var resultHost = new GameObject("CombatResultSmokeHost");
+            var resultImage = resultHost.AddComponent<Image>();
             var resultGroup = resultHost.AddComponent<CanvasGroup>();
             var resultUi = resultHost.AddComponent<CombatResultUI>();
             AssignCombatResultFields(resultUi, resultHost.transform);
@@ -94,6 +95,7 @@ namespace Match3.Tests
             Assert.AreEqual(0f, resultGroup.alpha);
             Assert.IsFalse(resultGroup.interactable);
             Assert.IsFalse(resultGroup.blocksRaycasts);
+            Assert.IsFalse(resultImage.enabled);
 
             var canvas = UiSmokeTestDriver.FindByName("GameOverCanvas");
             var restart = UiSmokeTestDriver.FindButtonByText(canvas, LocalizationManager.Get("gameover.restart"));

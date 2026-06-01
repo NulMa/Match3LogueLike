@@ -42,16 +42,12 @@ namespace Match3.UI
             if (_descText      != null) _descText.text      = BuildStatsString(comp);
             if (_modifiersText != null) _modifiersText.text = BuildModifierString(skill);
 
-            _canvasGroup.alpha          = 1f;
-            _canvasGroup.interactable   = false;
-            _canvasGroup.blocksRaycasts = false;
+            CanvasGroupVisibility.SetVisible(_canvasGroup, true, false);
         }
 
         public void Hide()
         {
-            _canvasGroup.alpha          = 0f;
-            _canvasGroup.interactable   = false;
-            _canvasGroup.blocksRaycasts = false;
+            CanvasGroupVisibility.SetVisible(_canvasGroup, false, false);
         }
 
         private static string BuildCostString(SkillInstance skill)

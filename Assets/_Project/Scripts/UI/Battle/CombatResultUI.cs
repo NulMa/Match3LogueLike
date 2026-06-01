@@ -71,18 +71,14 @@ namespace Match3.UI
 
         private void Show()
         {
-            _canvasGroup.alpha          = 1f;
-            _canvasGroup.interactable   = true;
-            _canvasGroup.blocksRaycasts = true;
+            CanvasGroupVisibility.SetVisible(_canvasGroup, true, true);
             if (DebugCombatResultUi)
                 Debug.Log("[CombatResultUI] Panel shown and blocking raycasts.");
         }
 
         private void Hide()
         {
-            _canvasGroup.alpha          = 0f;
-            _canvasGroup.interactable   = false;
-            _canvasGroup.blocksRaycasts = false;
+            CanvasGroupVisibility.SetVisible(_canvasGroup, false, false);
             if (DebugCombatResultUi)
                 Debug.Log("[CombatResultUI] Panel hidden and raycasts disabled.");
         }

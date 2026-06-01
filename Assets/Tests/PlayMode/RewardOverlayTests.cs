@@ -184,6 +184,7 @@ namespace Match3.Tests
             Assert.AreEqual(0f, canvasGroup.alpha);
             Assert.IsFalse(canvasGroup.interactable);
             Assert.IsFalse(canvasGroup.blocksRaycasts);
+            Assert.IsFalse(canvasGroup.GetComponent<Image>().enabled);
         }
 
         [UnityTest]
@@ -246,6 +247,7 @@ namespace Match3.Tests
             Assert.AreEqual(0f, canvasGroup.alpha);
             Assert.IsFalse(canvasGroup.interactable);
             Assert.IsFalse(canvasGroup.blocksRaycasts);
+            Assert.IsFalse(canvasGroup.GetComponent<Image>().enabled);
 
             Object.Destroy(unlockSkill);
         }
@@ -432,6 +434,7 @@ namespace Match3.Tests
             Assert.AreEqual(0f, canvasGroup.alpha);
             Assert.IsFalse(canvasGroup.interactable);
             Assert.IsFalse(canvasGroup.blocksRaycasts);
+            Assert.IsFalse(canvasGroup.GetComponent<Image>().enabled);
 
             Object.Destroy(library);
             Object.Destroy(modifier);
@@ -466,6 +469,7 @@ namespace Match3.Tests
             out Transform skillRoot)
         {
             var host = new GameObject("ModifierRewardUITestHost");
+            host.AddComponent<Image>();
             canvasGroup = host.AddComponent<CanvasGroup>();
             var ui = host.AddComponent<ModifierRewardUI>();
 

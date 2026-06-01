@@ -1,0 +1,34 @@
+﻿{
+    "id":  "ui-uiux-battle-visibility-fix",
+    "lane":  "ui",
+    "task":  "uiux-battle-visibility-fix",
+    "goal":  "Fix BattleScreen visibility/readability blockers found by visual QA without scene or prefab edits.",
+    "base_ref":  "main",
+    "allowed_paths":  [
+                          "Assets/_Project/Scripts/UI/**",
+                          "Assets/_Project/Scripts/Core/Events/**",
+                          "Assets/Tests/**",
+                          ".agents/tasks/**",
+                          ".agents/handoffs/**",
+                          ".agents/evidence/**"
+                      ],
+    "blocked_paths":  [
+                          "Assets/**/*.unity",
+                          "Assets/**/*.unity.meta",
+                          "Assets/_Project/Prefabs/**",
+                          "Assets/_Project/Scenes/**",
+                          "Assets/_Project/ScriptableObjects/**/*.asset",
+                          "Assets/Resources/**/*.asset",
+                          "Packages/**",
+                          "ProjectSettings/**"
+                      ],
+    "verification":  [
+                         "git status --short",
+                         "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task ui-uiux-battle-visibility-fix",
+                         "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+                     ],
+    "handoff":  ".agents/handoffs/\u003ctimestamp\u003e-ui-uiux-battle-visibility-fix.md",
+    "open_questions":  [
+
+                       ]
+}

@@ -202,6 +202,12 @@ namespace Match3.Tests
             Assert.AreEqual("EnemyPortrait", portrait.gameObject.name);
             Assert.Greater(portrait.color.a, 0.9f);
             Assert.NotNull(portrait.GetComponent<Outline>());
+
+            var rect = portrait.GetComponent<RectTransform>();
+            Assert.NotNull(rect);
+            Assert.AreEqual(new Vector2(144f, 144f), rect.sizeDelta);
+            Assert.AreEqual(new Vector2(0.5f, 0.5f), rect.pivot);
+            Assert.AreEqual(new Vector2(0f, -470f), rect.anchoredPosition);
         }
 
         [Test]

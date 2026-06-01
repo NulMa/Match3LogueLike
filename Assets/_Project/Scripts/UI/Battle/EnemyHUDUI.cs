@@ -31,7 +31,8 @@ namespace Match3.UI
 
         private EnemySpecialBehavior _currentTraits;
         private static Sprite _defaultSprite;
-        private const float PortraitSize = 72f;
+        private const float PortraitSize = 144f;
+        private const float PortraitGapOffsetY = -470f;
         private const float IntentIconSize = 56f;
         private const float TraitIconSize = 48f;
         private const float IconSpacing = 6f;
@@ -384,9 +385,9 @@ namespace Match3.UI
             var rt = go.AddComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 1f);
             rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(PortraitSize, PortraitSize);
-            rt.anchoredPosition = new Vector2(0f, -18f);
+            rt.anchoredPosition = new Vector2(0f, PortraitGapOffsetY);
 
             var layout = go.AddComponent<LayoutElement>();
             layout.ignoreLayout = true;

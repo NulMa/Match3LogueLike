@@ -108,6 +108,57 @@ namespace Match3.Tests
             Assert.That(result, Is.EquivalentTo(expected));
         }
 
+        [Test]
+        public void CrossRainbowComboUsesCrossColorAndPostSwapCrossLine()
+        {
+            var board = CreateBoardWithPattern();
+            var crossPostSwap = new Vector2Int(5, 4);
+            var rainbowPostSwap = new Vector2Int(2, 0);
+
+            var expected = PositionsMatching(board, gem => gem.Color == GemColor.Green);
+            AddAll(expected, Column(crossPostSwap.x));
+            expected.Add(crossPostSwap);
+            expected.Add(rainbowPostSwap);
+
+            var result = InvokePositions(
+                board,
+                "GetComboPositions",
+                GemType.CrossV,
+                GemType.Rainbow,
+                crossPostSwap,
+                rainbowPostSwap,
+                GemColor.Green,
+                GemColor.Red);
+
+            Assert.That(result, Is.EquivalentTo(expected));
+        }
+
+        [Test]
+        public void SameCrossComboStillClearsRowsAndColumnsFromBothPostSwapPositions()
+        {
+            var board = CreateBoardWithPattern();
+            var firstPostSwap = new Vector2Int(0, 6);
+            var secondPostSwap = new Vector2Int(6, 0);
+
+            var expected = new HashSet<Vector2Int>();
+            AddAll(expected, Row(firstPostSwap.y));
+            AddAll(expected, Column(firstPostSwap.x));
+            AddAll(expected, Row(secondPostSwap.y));
+            AddAll(expected, Column(secondPostSwap.x));
+
+            var result = InvokePositions(
+                board,
+                "GetComboPositions",
+                GemType.CrossH,
+                GemType.CrossH,
+                firstPostSwap,
+                secondPostSwap,
+                GemColor.Red,
+                GemColor.Blue);
+
+            Assert.That(result, Is.EquivalentTo(expected));
+        }
+
         private BoardController CreateBoardWithPattern()
         {
             var host = new GameObject("BoardSpecialComboSmokeBoard");

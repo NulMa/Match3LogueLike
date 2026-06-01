@@ -623,7 +623,7 @@ namespace Match3.Board
             };
         }
 
-        // TODO Phase 2: 모든 조합 구현
+        // Phase 2 special combinations: rainbow/rainbow, rainbow/cross, and cross/cross.
         private HashSet<Vector2Int> GetComboPositions(
             GemType a, GemType b, Vector2Int posA, Vector2Int posB,
             GemColor colorA, GemColor colorB)

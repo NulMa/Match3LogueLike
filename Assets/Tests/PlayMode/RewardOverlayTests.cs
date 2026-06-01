@@ -28,7 +28,7 @@ namespace Match3.Tests
         }
 
         [UnityTest]
-        public IEnumerator RelicRewardCanvasStaysUnderSceneOwner()
+        public IEnumerator RelicRewardCanvasIsSceneScopedAndOwnedByComponent()
         {
             EventBus.Clear();
             LocalizationManager.SetLanguage("en");
@@ -47,17 +47,18 @@ namespace Match3.Tests
 
             yield return null;
 
-            GameObject canvas = null;
-            foreach (var candidate in host.GetComponentsInChildren<Canvas>(true))
-            {
-                if (candidate.gameObject.name != "RelicRewardCanvas") continue;
-                canvas = candidate.gameObject;
-                break;
-            }
+            var canvas = FindRelicRewardCanvas(host);
 
             Assert.NotNull(canvas);
-            Assert.IsTrue(canvas.transform.IsChildOf(host.transform));
+            Assert.IsFalse(canvas.transform.IsChildOf(host.transform));
+            Assert.AreEqual(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), canvas.scene);
             Assert.IsTrue(canvas.activeInHierarchy);
+            Assert.Greater(canvas.GetComponent<Canvas>().sortingOrder, 28);
+
+            Object.DestroyImmediate(host);
+            yield return null;
+
+            Assert.IsNull(UiSmokeTestDriver.FindByName("RelicRewardCanvas"));
         }
 
         [UnityTest]
@@ -317,7 +318,9 @@ namespace Match3.Tests
 
         private static GameObject FindRelicRewardCanvas(GameObject host)
         {
-            foreach (var candidate in host.GetComponentsInChildren<Canvas>(true))
+            foreach (var candidate in Object.FindObjectsByType<Canvas>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None))
             {
                 if (candidate.gameObject.name == "RelicRewardCanvas")
                     return candidate.gameObject;

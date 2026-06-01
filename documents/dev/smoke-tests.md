@@ -68,3 +68,11 @@ Current suites:
 - `game-over-actions`: PlayMode game-over restart/quit button action smoke.
 
 If the Unity Editor is already open for this project, the runner stops by default to avoid competing Editor instances. Close the Editor, or only when intentionally validating from the current owner lane, pass `-ForceWhenEditorOpen`.
+
+When the Editor is already open and MCP stdio is connected, prefer the open-Editor MCP runner instead of launching a second batchmode Editor:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents/scripts/run-mcp-playmode-tests.ps1 -TestNames Match3.Tests.MapScreenEventSystemTests
+```
+
+Pass comma-separated fixtures to run a focused smoke subset through the same Editor session.

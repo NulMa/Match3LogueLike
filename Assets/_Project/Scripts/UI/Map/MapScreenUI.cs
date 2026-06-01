@@ -64,7 +64,6 @@ namespace Match3.UI
         private void BuildCanvasHierarchy()
         {
             var canvasGO = new GameObject("MapCanvas");
-            DontDestroyOnLoad(canvasGO);
 
             var canvas = canvasGO.AddComponent<Canvas>();
             canvas.renderMode   = RenderMode.ScreenSpaceOverlay;

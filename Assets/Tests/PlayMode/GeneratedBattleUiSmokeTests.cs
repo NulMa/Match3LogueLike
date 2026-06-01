@@ -54,6 +54,7 @@ namespace Match3.Tests
             var canvas = UiSmokeTestDriver.FindByName("GameOverCanvas");
             Assert.NotNull(canvas);
             Assert.IsTrue(canvas.activeInHierarchy);
+            Assert.Greater(canvas.GetComponent<Canvas>().sortingOrder, 28);
 
             var restart = UiSmokeTestDriver.FindButtonByText(canvas, LocalizationManager.Get("gameover.restart"));
             var quit = UiSmokeTestDriver.FindButtonByText(canvas, LocalizationManager.Get("gameover.quit"));

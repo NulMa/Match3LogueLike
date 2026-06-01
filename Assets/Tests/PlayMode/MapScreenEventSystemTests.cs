@@ -11,13 +11,18 @@ namespace Match3.Tests
 {
     public class MapScreenEventSystemTests
     {
-        [TearDown]
-        public void TearDown()
+        [UnitySetUp]
+        public IEnumerator SetUp()
         {
-            DestroyByName("MapScreenEventSystemTestHost");
-            DestroyByName("MapCanvas");
-            DestroyByName("MapEventSystem");
-            DestroyByName("ExistingEventSystem");
+            CleanupObjects();
+            yield return null;
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            CleanupObjects();
+            yield return null;
         }
 
         [UnityTest]
@@ -34,6 +39,18 @@ namespace Match3.Tests
             Assert.AreEqual(1, systems.Length);
             Assert.AreEqual("MapEventSystem", systems[0].gameObject.name);
             Assert.AreEqual(SceneManager.GetActiveScene(), systems[0].gameObject.scene);
+        }
+
+        [UnityTest]
+        public IEnumerator MapScreenCanvasIsSceneScopedWhenCreated()
+        {
+            CreateMapScreenHost();
+
+            yield return null;
+
+            var canvas = UiSmokeTestDriver.FindByName("MapCanvas");
+            Assert.NotNull(canvas);
+            Assert.AreEqual(SceneManager.GetActiveScene(), canvas.scene);
         }
 
         [UnityTest]
@@ -89,13 +106,47 @@ namespace Match3.Tests
 
         private static void DestroyByName(string objectName)
         {
+            var targets = new System.Collections.Generic.List<GameObject>();
             foreach (var transform in Object.FindObjectsByType<Transform>(
                 FindObjectsInactive.Include,
                 FindObjectsSortMode.None))
             {
                 if (transform.name == objectName)
-                    Object.DestroyImmediate(transform.gameObject);
+                    targets.Add(transform.gameObject);
             }
+
+            foreach (var target in targets)
+            {
+                if (target != null)
+                    Object.DestroyImmediate(target);
+            }
+        }
+
+        private static void DestroyEventSystems()
+        {
+            var targets = new System.Collections.Generic.List<GameObject>();
+            foreach (var eventSystem in Object.FindObjectsByType<EventSystem>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None))
+            {
+                if (eventSystem != null)
+                    targets.Add(eventSystem.gameObject);
+            }
+
+            foreach (var target in targets)
+            {
+                if (target != null)
+                    Object.DestroyImmediate(target);
+            }
+        }
+
+        private static void CleanupObjects()
+        {
+            DestroyByName("MapScreenEventSystemTestHost");
+            DestroyByName("MapCanvas");
+            DestroyByName("MapEventSystem");
+            DestroyByName("ExistingEventSystem");
+            DestroyEventSystems();
         }
     }
 }

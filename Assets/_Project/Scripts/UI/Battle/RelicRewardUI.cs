@@ -42,11 +42,11 @@ namespace Match3.UI
         private void BuildCanvas()
         {
             var go = new GameObject("RelicRewardCanvas");
-            go.transform.SetParent(transform, false);
+            // Keep the overlay at scene root so a parent RectTransform cannot clamp it.
 
             _canvas = go.AddComponent<Canvas>();
             _canvas.renderMode   = RenderMode.ScreenSpaceOverlay;
-            _canvas.sortingOrder = 20;
+            _canvas.sortingOrder = 40;
 
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode         = CanvasScaler.ScaleMode.ScaleWithScreenSize;

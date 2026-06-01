@@ -54,6 +54,7 @@ flowchart LR
 | `phase2-combat-composite-board-pattern-tests` | combat-tests | Merged to `main`; pre-turn and composite board-intervention patterns covered through MCP PlayMode. |
 | `phase2-localization-key-coverage` | tests-ui | Merged to `main`; Phase 2 enemy intent/status localization keys covered through MCP EditMode. |
 | `phase2-modifier-reward-choice-filter` | ui-tests | Merged to `main`; `ModifierRewardUI` choice filtering isolated and owned/unlocked candidate exclusion covered through MCP PlayMode. |
+| `phase2-modifier-reward-injected-candidates` | ui-tests | Merged to `main`; EventBus adapter added for reward-table-driven unlock candidates with Inspector fallback. |
 
 ## Next Operating Step
 
@@ -70,13 +71,13 @@ Recommended Phase 2 entry lanes:
 - Content/Data: Act 2 enemies, skills, relics, or special tile schema. Assign one owner before `.asset` edits.
 - Board/Combat: new enemy-created blockers, seals, countdown tiles, or composite board interventions, preceded by focused rule tests.
 - UI/Localization: `LocalizationManager` table ownership workflow and later Unity Localization Package migration.
-- Rewards/UI: reward-table injection design; current Inspector candidate filtering is isolated and covered.
+- Rewards/UI: reward-table producer design; UI adapter path for injected unlock candidates is now covered.
 - Verify/Playtest: Act 1 runtime, gold/shop economy, swap count, and run-length measurement.
 
 ## Open Questions
 
 - Phase 2 `ComputedSkill` fields: keep representative smoke tests as the default, or promote all fields to 1:1 tests?
-- `ModifierRewardUI` unlock candidates: reward-table injection is still open, but Inspector-array filtering is now isolated and covered.
+- `ModifierRewardUI` unlock candidates: reward-table producer is still open; UI/EventBus adapter and Inspector fallback are now covered.
 - Relic drops: add a domain-specific `RelicDropSystem` on top of a shared weighted picker when relic content expands?
 - Completed worktrees: default to remove after clean merge and evidence capture; create fresh worktrees for the next Phase 2 split.
 

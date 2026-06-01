@@ -1,0 +1,29 @@
+{
+  "id": "phase2-docs-injected-reward-candidates",
+  "lane": "docs",
+  "task": "phase2-docs-injected-reward-candidates",
+  "goal": "Refresh TODO and agent board after ModifierRewardUI injected candidate adapter merge.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "documents/**",
+    ".agents/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/Tests/**",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-docs-injected-reward-candidates"
+  ],
+  "handoff": ".agents/handoffs/20260601-phase2-docs-injected-reward-candidates.md",
+  "open_questions": [
+    "A concrete reward table producer still needs a Data/Roguelike owner."
+  ]
+}

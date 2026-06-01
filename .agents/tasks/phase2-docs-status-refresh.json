@@ -1,0 +1,29 @@
+{
+  "id": "phase2-docs-status-refresh",
+  "lane": "docs",
+  "task": "phase2-docs-status-refresh",
+  "goal": "Refresh the developer TODO and agent board after Phase 1 visual QA closure and Phase 2 kickoff validation commits.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "documents/**",
+    ".agents/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/Tests/**",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-docs-status-refresh"
+  ],
+  "handoff": ".agents/handoffs/20260601-phase2-docs-status-refresh.md",
+  "open_questions": [
+    "Pick the next Phase 2 implementation lane: Content/Data, Board/Combat special tiles, UI/Localization, or Verify/Playtest measurement."
+  ]
+}

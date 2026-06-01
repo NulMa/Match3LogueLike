@@ -1,5 +1,20 @@
 # TODO
 
+## 2026-06-01 Phase 2 kickoff update
+
+Phase 1 visual QA gates are closed and Phase 2 has started on `main`.
+
+Completed kickoff work:
+- `67df11a`: broadened representative Phase 2 `SkillExecutorComputedSkillTests`.
+- `d0aa966`: covered Phase 2 board special combos and removed stale board TODO wording.
+- Existing `ItemDropWeightTests` already cover deterministic tag-bonus weight behavior for `ItemDropSystem`.
+
+Current recommended next lanes:
+- Content/Data: design and data path for Act 2 enemies or enemy-created tile rules. Avoid `.asset` edits unless a single owner is assigned.
+- Board/Combat: only start blockers, color seals, or enemy-created special tiles after a small rule/test plan.
+- UI/Localization: define localization table ownership before broad key/table edits.
+- Verify/Playtest: keep using Unity MCP stdio evidence from the clean merge workspace.
+
 ## 현재 우선순위
 
 문서 갱신일: 2026-05-31

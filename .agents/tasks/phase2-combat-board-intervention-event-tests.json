@@ -1,0 +1,32 @@
+{
+  "id": "phase2-combat-board-intervention-event-tests",
+  "lane": "combat-tests",
+  "task": "phase2-combat-board-intervention-event-tests",
+  "goal": "Add focused Combat EventBus contract tests for enemy board-intervention actions before expanding Act 2 enemy content.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/**",
+    "documents/**",
+    ".agents/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-combat-board-intervention-event-tests",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/run-mcp-playmode-tests.ps1 -TestNames Match3.Tests.CombatBoardInterventionEventTests"
+  ],
+  "handoff": ".agents/handoffs/20260601-phase2-combat-board-intervention-event-tests.md",
+  "open_questions": [
+    "Future composite enemy patterns should get end-to-end turn-flow tests when they combine damage/status and board intervention in one action."
+  ]
+}

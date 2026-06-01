@@ -55,7 +55,7 @@ flowchart LR
 | `phase2-localization-key-coverage` | tests-ui | Merged to `main`; Phase 2 enemy intent/status localization keys covered through MCP EditMode. |
 | `phase2-modifier-reward-choice-filter` | ui-tests | Merged to `main`; `ModifierRewardUI` choice filtering isolated and owned/unlocked candidate exclusion covered through MCP PlayMode. |
 | `phase2-modifier-reward-injected-candidates` | ui-tests | Merged to `main`; EventBus adapter added for reward-table-driven unlock candidates with Inspector fallback. |
-| `ui-phase2-reward-candidate-producer` | ui/roguelike-tests | In progress; `SaveCatalog` unlock candidate producer wired through `GameFlowController`, MCP EditMode/PlayMode passing. |
+| `ui-phase2-reward-candidate-producer` | ui/roguelike-tests | Merged to `main`; `SaveCatalog` unlock candidate producer wired through `GameFlowController`, MCP EditMode/PlayMode passing. |
 
 ## Next Operating Step
 

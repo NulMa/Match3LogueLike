@@ -1,0 +1,32 @@
+{
+  "id": "phase2-localization-key-coverage",
+  "lane": "tests-ui",
+  "task": "phase2-localization-key-coverage",
+  "goal": "Add EditMode localization coverage for Phase 2 enemy intent and combat status keys without taking localization asset ownership.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/**",
+    "documents/**",
+    ".agents/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-localization-key-coverage",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "Unity MCP run_tests mode=EditMode test_names=Match3.Tests.LocalizationManagerRuntimeSmokeTests"
+  ],
+  "handoff": ".agents/handoffs/20260601-phase2-localization-key-coverage.md",
+  "open_questions": [
+    "Unity Localization Package/table migration remains a separate single-owner UI/localization task."
+  ]
+}

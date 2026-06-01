@@ -32,6 +32,12 @@ Validate lightweight localization JSON tables:
 powershell -ExecutionPolicy Bypass -File .agents/scripts/test-localization-json.ps1
 ```
 
+Compile/run targeted localization runtime coverage:
+
+```powershell
+dotnet build Match3.Tests.EditMode.csproj --no-restore
+```
+
 Compile/run targeted save roundtrip coverage:
 
 ```powershell
@@ -68,6 +74,7 @@ Current suites:
 - `player-status-panel`: PlayMode HUD status, tooltip, HP/shield, and enemy fallback projection checks.
 - `damage-number-pooling`: PlayMode damage number ObjectPool reuse smoke.
 - `game-over-actions`: PlayMode game-over restart/quit button action smoke.
+- `localization-runtime`: EditMode smoke for fallback behavior, formatting, and Phase 2 combat intent/status keys in `en` and `ko`.
 
 If the Unity Editor is already open for this project, the runner stops by default to avoid competing Editor instances. Close the Editor, or only when intentionally validating from the current owner lane, pass `-ForceWhenEditorOpen`.
 

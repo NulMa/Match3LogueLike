@@ -13,8 +13,10 @@ namespace Match3.Board
         public GemColorData Data { get; private set; }
 
         private SpriteRenderer _spriteRenderer;
+        private SpriteRenderer _rimRenderer;
         private SpriteRenderer _highlightRenderer;
         private SpriteRenderer _shineRenderer;
+        private SpriteRenderer _colorGlyphRenderer;
         private SpriteRenderer _specialMarkerRenderer;
         private SpriteRenderer _tileRenderer;
         private SpriteRenderer _tileGlyphRenderer;
@@ -35,8 +37,10 @@ namespace Match3.Board
         {
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _originalScale  = transform.localScale;
+            CreateRim();
             CreateHighlight();
             CreateShine();
+            CreateColorGlyph();
             CreateSpecialMarker();
             CreateTileOverlay();
             _shinePhase = Random.Range(0f, Mathf.PI * 2f);
@@ -48,17 +52,31 @@ namespace Match3.Board
             UpdateHighlight();
         }
 
+        private void CreateRim()
+        {
+            var go = new GameObject("Rim");
+            go.transform.SetParent(transform, false);
+            go.transform.localScale    = Vector3.one * 1.08f;
+            go.transform.localPosition = Vector3.zero;
+
+            _rimRenderer              = go.AddComponent<SpriteRenderer>();
+            _rimRenderer.sprite       = GemRimSprite;
+            _rimRenderer.color        = new UnityEngine.Color(0.03f, 0.04f, 0.06f, 0.72f);
+            _rimRenderer.sortingOrder = _spriteRenderer.sortingOrder - 1;
+            go.SetActive(true);
+        }
+
         private void CreateHighlight()
         {
             var go = new GameObject("Highlight");
             go.transform.SetParent(transform, false);
-            go.transform.localScale    = Vector3.one * 1.2f;
+            go.transform.localScale    = Vector3.one * 1.28f;
             go.transform.localPosition = Vector3.zero;
 
             _highlightRenderer              = go.AddComponent<SpriteRenderer>();
             _highlightRenderer.sprite       = RingSprite;
-            _highlightRenderer.color        = new UnityEngine.Color(1f, 0.88f, 0.12f, 0.78f);
-            _highlightRenderer.sortingOrder = _spriteRenderer.sortingOrder + 4;
+            _highlightRenderer.color        = new UnityEngine.Color(0.26f, 0.92f, 1f, 0.88f);
+            _highlightRenderer.sortingOrder = _spriteRenderer.sortingOrder + 6;
             go.SetActive(false);
         }
 
@@ -72,8 +90,22 @@ namespace Match3.Board
             _shineRenderer              = go.AddComponent<SpriteRenderer>();
             _shineRenderer.sprite       = ShineSprite;
             _shineRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0.14f);
-            _shineRenderer.sortingOrder = _spriteRenderer.sortingOrder + 2;
+            _shineRenderer.sortingOrder = _spriteRenderer.sortingOrder + 3;
             go.SetActive(true);
+        }
+
+        private void CreateColorGlyph()
+        {
+            var go = new GameObject("ColorGlyph");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(-0.25f, -0.24f, 0f);
+            go.transform.localScale    = Vector3.one * 0.36f;
+
+            _colorGlyphRenderer              = go.AddComponent<SpriteRenderer>();
+            _colorGlyphRenderer.sprite       = RedGlyphSprite;
+            _colorGlyphRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0.92f);
+            _colorGlyphRenderer.sortingOrder = _spriteRenderer.sortingOrder + 4;
+            go.SetActive(false);
         }
 
         private void CreateSpecialMarker()
@@ -85,7 +117,7 @@ namespace Match3.Board
             _specialMarkerRenderer              = go.AddComponent<SpriteRenderer>();
             _specialMarkerRenderer.sprite       = SpecialCrossSprite;
             _specialMarkerRenderer.color        = new UnityEngine.Color(1f, 0.94f, 0.28f, 0.92f);
-            _specialMarkerRenderer.sortingOrder = _spriteRenderer.sortingOrder + 3;
+            _specialMarkerRenderer.sortingOrder = _spriteRenderer.sortingOrder + 5;
             go.SetActive(false);
         }
 
@@ -114,7 +146,7 @@ namespace Match3.Board
             go.transform.localScale    = Vector3.one * 1.06f;
             _tileRenderer              = go.AddComponent<SpriteRenderer>();
             _tileRenderer.sprite       = TileFrameSprite;
-            _tileRenderer.sortingOrder = _spriteRenderer.sortingOrder + 1;
+            _tileRenderer.sortingOrder = _spriteRenderer.sortingOrder + 2;
             go.SetActive(false);
 
             var glyph = new GameObject("TileGlyph");
@@ -123,7 +155,7 @@ namespace Match3.Board
             glyph.transform.localScale    = Vector3.one * 0.3f;
             _tileGlyphRenderer              = glyph.AddComponent<SpriteRenderer>();
             _tileGlyphRenderer.sprite       = TileRockGlyphSprite;
-            _tileGlyphRenderer.sortingOrder = _spriteRenderer.sortingOrder + 5;
+            _tileGlyphRenderer.sortingOrder = _spriteRenderer.sortingOrder + 7;
             glyph.SetActive(false);
         }
 
@@ -273,8 +305,8 @@ namespace Match3.Board
 
             _highlightPhase += Time.deltaTime * HIGHLIGHT_PULSE_SPEED;
             float pulse = (Mathf.Sin(_highlightPhase) + 1f) * 0.5f;
-            _highlightRenderer.transform.localScale = Vector3.one * Mathf.Lerp(1.08f, 1.2f, pulse);
-            _highlightRenderer.color = new UnityEngine.Color(1f, 0.9f, 0.16f, Mathf.Lerp(0.48f, 0.9f, pulse));
+            _highlightRenderer.transform.localScale = Vector3.one * Mathf.Lerp(1.18f, 1.34f, pulse);
+            _highlightRenderer.color = new UnityEngine.Color(0.26f, 0.92f, 1f, Mathf.Lerp(0.56f, 0.96f, pulse));
         }
 
         private void SetShineVisible(bool visible)
@@ -328,6 +360,7 @@ namespace Match3.Board
             if (Data == null) return;
 
             Sprite icon = _overrideIcon != null ? _overrideIcon : Data.Icon;
+            bool hasIcon = icon != null;
             if (icon != null)
             {
                 _spriteRenderer.sprite = icon;
@@ -339,10 +372,27 @@ namespace Match3.Board
                 _spriteRenderer.color  = SpecialTint(GemType, GetDebugColor(Color));
             }
 
+            ConfigureColorGlyph(hasIcon);
+
             if (!_isDestroying)
                 SetShineVisible(true);
 
             ConfigureSpecialMarker();
+        }
+
+        private void ConfigureColorGlyph(bool hasIcon)
+        {
+            if (_colorGlyphRenderer == null) return;
+
+            if (hasIcon)
+            {
+                _colorGlyphRenderer.gameObject.SetActive(false);
+                return;
+            }
+
+            _colorGlyphRenderer.sprite = ColorGlyphSprite(Color);
+            _colorGlyphRenderer.color = GlyphColor(Color);
+            _colorGlyphRenderer.gameObject.SetActive(true);
         }
 
         private static UnityEngine.Color SpecialTint(GemType type, UnityEngine.Color base_) =>
@@ -399,8 +449,15 @@ namespace Match3.Board
         // ── Fallback sprite ───────────────────────────────────────────────
 
         private static Sprite _fallbackSprite;
+        private static Sprite _gemRimSprite;
         private static Sprite _shineSprite;
         private static Sprite _ringSprite;
+        private static Sprite _redGlyphSprite;
+        private static Sprite _blueGlyphSprite;
+        private static Sprite _greenGlyphSprite;
+        private static Sprite _yellowGlyphSprite;
+        private static Sprite _purpleGlyphSprite;
+        private static Sprite _whiteGlyphSprite;
         private static Sprite _tileFrameSprite;
         private static Sprite _specialCrossSprite;
         private static Sprite _rainbowRingSprite;
@@ -423,6 +480,16 @@ namespace Match3.Board
                 tex.Apply();
                 _fallbackSprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), Vector2.one * 0.5f, 32f);
                 return _fallbackSprite;
+            }
+        }
+
+        private static Sprite GemRimSprite
+        {
+            get
+            {
+                if (_gemRimSprite != null) return _gemRimSprite;
+                _gemRimSprite = CreateRingSprite(40, 0.70f, 0.96f);
+                return _gemRimSprite;
             }
         }
 
@@ -459,6 +526,83 @@ namespace Match3.Board
                 tex.Apply();
                 _shineSprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), Vector2.one * 0.5f, 32f);
                 return _shineSprite;
+            }
+        }
+
+        private static Sprite ColorGlyphSprite(GemColor color) => color switch
+        {
+            GemColor.Blue   => BlueGlyphSprite,
+            GemColor.Green  => GreenGlyphSprite,
+            GemColor.Yellow => YellowGlyphSprite,
+            GemColor.Purple => PurpleGlyphSprite,
+            GemColor.White  => WhiteGlyphSprite,
+            _               => RedGlyphSprite,
+        };
+
+        private static UnityEngine.Color GlyphColor(GemColor color) => color switch
+        {
+            GemColor.Yellow => new UnityEngine.Color(0.12f, 0.10f, 0.02f, 0.92f),
+            GemColor.White  => new UnityEngine.Color(0.12f, 0.13f, 0.16f, 0.92f),
+            _               => new UnityEngine.Color(1f, 1f, 1f, 0.92f),
+        };
+
+        private static Sprite RedGlyphSprite
+        {
+            get
+            {
+                if (_redGlyphSprite != null) return _redGlyphSprite;
+                _redGlyphSprite = CreateDiamondGlyphSprite();
+                return _redGlyphSprite;
+            }
+        }
+
+        private static Sprite BlueGlyphSprite
+        {
+            get
+            {
+                if (_blueGlyphSprite != null) return _blueGlyphSprite;
+                _blueGlyphSprite = CreateCircleGlyphSprite();
+                return _blueGlyphSprite;
+            }
+        }
+
+        private static Sprite GreenGlyphSprite
+        {
+            get
+            {
+                if (_greenGlyphSprite != null) return _greenGlyphSprite;
+                _greenGlyphSprite = CreateTriangleGlyphSprite();
+                return _greenGlyphSprite;
+            }
+        }
+
+        private static Sprite YellowGlyphSprite
+        {
+            get
+            {
+                if (_yellowGlyphSprite != null) return _yellowGlyphSprite;
+                _yellowGlyphSprite = CreatePlusGlyphSprite();
+                return _yellowGlyphSprite;
+            }
+        }
+
+        private static Sprite PurpleGlyphSprite
+        {
+            get
+            {
+                if (_purpleGlyphSprite != null) return _purpleGlyphSprite;
+                _purpleGlyphSprite = CreateXGlyphSprite();
+                return _purpleGlyphSprite;
+            }
+        }
+
+        private static Sprite WhiteGlyphSprite
+        {
+            get
+            {
+                if (_whiteGlyphSprite != null) return _whiteGlyphSprite;
+                _whiteGlyphSprite = CreateSquareGlyphSprite();
+                return _whiteGlyphSprite;
             }
         }
 
@@ -606,6 +750,77 @@ namespace Match3.Board
             tex.SetPixels32(pixels);
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, width, height), Vector2.one * 0.5f, 32f);
+        }
+
+        private static Sprite CreateDiamondGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            for (int y = 3; y <= 20; y++)
+            {
+                int halfWidth = 9 - Mathf.Abs(y - 12);
+                FillRect(pixels, 24, 12 - halfWidth, y, halfWidth * 2 + 1, 1);
+            }
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreateCircleGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            for (int y = 3; y <= 20; y++)
+            {
+                for (int x = 3; x <= 20; x++)
+                {
+                    int dx = x - 12;
+                    int dy = y - 12;
+                    int d2 = dx * dx + dy * dy;
+                    if (d2 >= 30 && d2 <= 82)
+                        pixels[y * 24 + x] = new Color32(255, 255, 255, 255);
+                }
+            }
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreateTriangleGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            for (int y = 5; y <= 19; y++)
+            {
+                int width = y - 4;
+                FillRect(pixels, 24, 12 - width / 2, y, width, 1);
+            }
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreatePlusGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            FillRect(pixels, 24, 10, 4, 4, 16);
+            FillRect(pixels, 24, 4, 10, 16, 4);
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreateXGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            DrawLine(pixels, 24, 5, 5, 19, 19, 3);
+            DrawLine(pixels, 24, 19, 5, 5, 19, 3);
+            return CreateGlyphSprite(tex, pixels, 24);
+        }
+
+        private static Sprite CreateSquareGlyphSprite()
+        {
+            var tex = new Texture2D(24, 24) { filterMode = FilterMode.Point };
+            var pixels = new Color32[24 * 24];
+            FillRect(pixels, 24, 5, 5, 14, 3);
+            FillRect(pixels, 24, 5, 16, 14, 3);
+            FillRect(pixels, 24, 5, 5, 3, 14);
+            FillRect(pixels, 24, 16, 5, 3, 14);
+            return CreateGlyphSprite(tex, pixels, 24);
         }
 
         private static Sprite CreateRockGlyphSprite()

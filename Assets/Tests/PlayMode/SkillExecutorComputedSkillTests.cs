@@ -64,6 +64,40 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void Execute_WithResourceOnHitModifier_AddsPrimarySkillResourcePerHit()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 30);
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 1, baseHits: 3);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_ResourceOnHit>(modifier => modifier.Amount = 2));
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(27, enemy.CurrentHp);
+            Assert.AreEqual(6, player.GetResource(GemColor.Red));
+        }
+
+        [Test]
+        public void Execute_WithConditionalAttackModifiers_CombinesExecuteCurseAndVenomDamage()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 40);
+            enemy.TakeDamage(30);
+            enemy.ApplyPoison(stacks: 1, damagePerStack: 1);
+
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 2, baseHits: 1);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_Execute>(modifier => modifier.Multiplier = 2f));
+            instance.AddModifier(CreateModifier<Mod_CurseAmplify>(modifier => modifier.Percent = 0.5f));
+            instance.AddModifier(CreateModifier<Mod_VenomStrike>(modifier => modifier.Amount = 3));
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(1, enemy.CurrentHp);
+        }
+
+        [Test]
         public void Execute_WithHealOnShieldModifier_HealsWhenDefenseAddsShield()
         {
             var player = CreatePlayer(currentHp: 18, maxHp: 30);
@@ -76,6 +110,21 @@ namespace Match3.Tests
 
             Assert.AreEqual(7, player.Shield);
             Assert.AreEqual(22, player.CurrentHp);
+        }
+
+        [Test]
+        public void Execute_WithResourceOnShieldModifier_AddsPrimarySkillResourceWhenShielded()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            var skill = CreateSkill(SkillCategory.Defense, GemColor.Blue, baseShield: 5);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_ResourceOnShield>(modifier => modifier.Amount = 2));
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(5, player.Shield);
+            Assert.AreEqual(2, player.GetResource(GemColor.Blue));
         }
 
         [Test]
@@ -93,6 +142,25 @@ namespace Match3.Tests
             Assert.AreEqual(23, player.CurrentHp);
             Assert.AreEqual(2, player.PoisonStacks);
             Assert.AreEqual(2, player.PoisonDmgPerStack);
+        }
+
+        [Test]
+        public void Execute_WithHealUtilityModifiers_AddsShieldResourceAndDamagesEnemy()
+        {
+            var player = CreatePlayer(currentHp: 18, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            var skill = CreateSkill(SkillCategory.Heal, GemColor.Green, baseHeal: 5);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_HealShield>(modifier => modifier.Amount = 4));
+            instance.AddModifier(CreateModifier<Mod_ResourceOnHeal>(modifier => modifier.Amount = 2));
+            instance.AddModifier(CreateModifier<Mod_HealAttack>(modifier => modifier.Amount = 3));
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(23, player.CurrentHp);
+            Assert.AreEqual(4, player.Shield);
+            Assert.AreEqual(2, player.GetResource(GemColor.Green));
+            Assert.AreEqual(17, enemy.CurrentHp);
         }
 
         [Test]

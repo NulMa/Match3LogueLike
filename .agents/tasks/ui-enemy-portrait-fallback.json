@@ -1,0 +1,33 @@
+{
+  "id": "ui-enemy-portrait-fallback",
+  "lane": "ui",
+  "task": "enemy-portrait-fallback",
+  "goal": "Show an enemy sprite in the Battle HUD, falling back to a default square when the enemy has no sprite, without scene or prefab edits.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Core/Events/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/Tests/**",
+    ".agents/tasks/**",
+    ".agents/handoffs/**",
+    ".agents/evidence/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task ui-enemy-portrait-fallback",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-ui-enemy-portrait-fallback.md",
+  "open_questions": []
+}

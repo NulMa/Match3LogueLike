@@ -1,4 +1,5 @@
 using Match3.Data;
+using UnityEngine;
 
 namespace Match3.Core
 {
@@ -10,6 +11,7 @@ namespace Match3.Core
         public int                  EnemyMaxHp;
         public int                  EnemyCurrentHp;
         public string               EnemyName;
+        public Sprite               EnemySprite;
         public EnemySpecialBehavior EnemyTraits;    // 특성 플래그 (HUD 아이콘용)
     }
 }

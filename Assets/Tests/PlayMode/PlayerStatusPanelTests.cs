@@ -23,6 +23,7 @@ namespace Match3.Tests
             DestroyIfFound("PlayerHudStatusTestHost");
             DestroyIfFound("PlayerHudTooltipTestHost");
             DestroyIfFound("EnemyHudFallbackNameTestHost");
+            DestroyIfFound("EnemyHudPortraitTestHost");
         }
 
         [UnityTest]
@@ -165,6 +166,78 @@ namespace Match3.Tests
             });
 
             Assert.AreEqual("Unknown Enemy", nameText.text);
+        }
+
+        [Test]
+        public void EnemyHudShowsDefaultPortraitWhenEnemySpriteMissing()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+
+            var host = new GameObject("EnemyHudPortraitTestHost");
+            host.AddComponent<RectTransform>();
+            var hud = host.AddComponent<EnemyHUDUI>();
+            var hpBar = CreateChild(host.transform, "EnemyHpBar").AddComponent<Slider>();
+            var nameText = CreateLabel(host.transform, "EnemyNameText");
+            var hpText = CreateLabel(host.transform, "EnemyHpText");
+
+            SetPrivateField(hud, "_hpBar", hpBar);
+            SetPrivateField(hud, "_hpText", hpText);
+            SetPrivateField(hud, "_nameText", nameText);
+
+            EventBus.Emit(new CombatStartedEvent
+            {
+                EnemyMaxHp = 20,
+                EnemyCurrentHp = 20,
+                EnemyName = "Training Dummy",
+                EnemySprite = null,
+            });
+
+            var portraitTransform = host.transform.Find("EnemyPortrait");
+            Assert.NotNull(portraitTransform);
+            var portrait = portraitTransform.GetComponent<Image>();
+            Assert.NotNull(portrait);
+            Assert.IsTrue(portrait.enabled);
+            Assert.NotNull(portrait.sprite);
+            Assert.AreEqual("EnemyPortrait", portrait.gameObject.name);
+            Assert.Greater(portrait.color.a, 0.9f);
+            Assert.NotNull(portrait.GetComponent<Outline>());
+        }
+
+        [Test]
+        public void EnemyHudUsesCombatStartedEnemySpriteWhenProvided()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+
+            var host = new GameObject("EnemyHudPortraitTestHost");
+            host.AddComponent<RectTransform>();
+            var hud = host.AddComponent<EnemyHUDUI>();
+            var hpBar = CreateChild(host.transform, "EnemyHpBar").AddComponent<Slider>();
+            var nameText = CreateLabel(host.transform, "EnemyNameText");
+            var hpText = CreateLabel(host.transform, "EnemyHpText");
+            var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+
+            SetPrivateField(hud, "_hpBar", hpBar);
+            SetPrivateField(hud, "_hpText", hpText);
+            SetPrivateField(hud, "_nameText", nameText);
+
+            EventBus.Emit(new CombatStartedEvent
+            {
+                EnemyMaxHp = 20,
+                EnemyCurrentHp = 20,
+                EnemyName = "Sprite Enemy",
+                EnemySprite = sprite,
+            });
+
+            var portraitTransform = host.transform.Find("EnemyPortrait");
+            Assert.NotNull(portraitTransform);
+            var portrait = portraitTransform.GetComponent<Image>();
+            Assert.NotNull(portrait);
+            Assert.AreSame(sprite, portrait.sprite);
+            Assert.AreEqual(Color.white, portrait.color);
+
+            Object.DestroyImmediate(sprite);
         }
 
         private static PlayerHUDUI CreateHud(out Transform statusRoot, out TooltipProbe tooltip)

@@ -200,6 +200,7 @@ namespace Match3.Combat
                 EnemyMaxHp      = _enemy.MaxHp,
                 EnemyCurrentHp  = _enemy.CurrentHp,
                 EnemyName       = enemyData != null ? enemyData.EnemyName : string.Empty,
+                EnemySprite     = enemyData != null ? enemyData.EnemySprite : null,
                 EnemyTraits     = enemyData != null ? enemyData.SpecialBehavior : EnemySpecialBehavior.None,
             });
             EmitEnemyStatusChanged();

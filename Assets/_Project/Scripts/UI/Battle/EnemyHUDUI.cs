@@ -17,6 +17,9 @@ namespace Match3.UI
         [SerializeField] private TMP_Text _hpText;
         [SerializeField] private TMP_Text _nameText;
 
+        [Header("Portrait")]
+        [SerializeField] private Image _enemyPortrait;
+
         [Header("인텐트")]
         [SerializeField] private Transform    _intentIconsRoot;
         [SerializeField] private TMP_Text     _intentValueText;
@@ -28,6 +31,7 @@ namespace Match3.UI
 
         private EnemySpecialBehavior _currentTraits;
         private static Sprite _defaultSprite;
+        private const float PortraitSize = 72f;
         private const float IntentIconSize = 56f;
         private const float TraitIconSize = 48f;
         private const float IconSpacing = 6f;
@@ -41,6 +45,7 @@ namespace Match3.UI
                     new Vector2(0.5f, 0.5f));
 
             ConfigureLayout();
+            EnsureEnemyPortrait();
         }
 
         // ── 이벤트 구독 ───────────────────────────────────────────────────
@@ -72,6 +77,7 @@ namespace Match3.UI
                 _nameText.text = string.IsNullOrWhiteSpace(evt.EnemyName)
                     ? L.Get("enemy.name.unknown")
                     : evt.EnemyName;
+            SetEnemyPortrait(evt.EnemySprite);
             _currentTraits = evt.EnemyTraits;
         }
 
@@ -364,6 +370,49 @@ namespace Match3.UI
             ConfigureValueLabel(_intentValueText);
             ConfigureIconRow(_intentIconsRoot, IconSpacing);
             ConfigureIconRow(_traitsRoot, IconSpacing);
+        }
+
+        private void EnsureEnemyPortrait()
+        {
+            if (_enemyPortrait != null) return;
+
+            if (GetComponent<RectTransform>() == null)
+                gameObject.AddComponent<RectTransform>();
+
+            var go = new GameObject("EnemyPortrait");
+            go.transform.SetParent(transform, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(PortraitSize, PortraitSize);
+            rt.anchoredPosition = new Vector2(0f, -18f);
+
+            var layout = go.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+
+            _enemyPortrait = go.AddComponent<Image>();
+            _enemyPortrait.sprite = _defaultSprite;
+            _enemyPortrait.color = new Color(0.62f, 0.14f, 0.14f, 0.96f);
+            _enemyPortrait.preserveAspect = true;
+            _enemyPortrait.raycastTarget = false;
+
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
+            outline.effectDistance = new Vector2(2f, -2f);
+        }
+
+        private void SetEnemyPortrait(Sprite sprite)
+        {
+            EnsureEnemyPortrait();
+            if (_enemyPortrait == null) return;
+
+            bool hasSprite = sprite != null;
+            _enemyPortrait.sprite = hasSprite ? sprite : _defaultSprite;
+            _enemyPortrait.color = hasSprite
+                ? Color.white
+                : new Color(0.62f, 0.14f, 0.14f, 0.96f);
+            _enemyPortrait.enabled = true;
         }
 
         private static void ConfigureValueLabel(TMP_Text text)

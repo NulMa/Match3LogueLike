@@ -1,0 +1,36 @@
+{
+  "id": "phase2-reward-unlock-candidate-lifecycle-filter",
+  "lane": "ui-roguelike-tests",
+  "task": "phase2-reward-unlock-candidate-lifecycle-filter",
+  "goal": "Prevent stale or duplicate reward-unlock skill candidates across modifier rewards, event rewards, and shop skill inventory.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check",
+    "Unity MCP PlayMode RewardOverlayTests, NodeOverlaySmokeTests, ShopFlowSmokeTests (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-reward-unlock-candidate-lifecycle-filter.md",
+  "open_questions": [
+    "Retry the targeted PlayMode fixtures after Editor/MCP stdio recovers."
+  ]
+}

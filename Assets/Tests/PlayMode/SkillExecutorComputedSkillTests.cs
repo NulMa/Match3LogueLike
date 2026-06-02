@@ -64,6 +64,143 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void Execute_AttackAgainstBossShield_AbsorbsDamageBeforeHp()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20, EnemySpecialBehavior.BossShieldPhase);
+            enemy.InitBossShield(12);
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 5, baseHits: 1);
+            var instance = new SkillInstance(skill);
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(7, enemy.BossShieldHp);
+            Assert.AreEqual(20, enemy.CurrentHp);
+            Assert.IsFalse(enemy.IsBossCharging);
+        }
+
+        [Test]
+        public void Execute_AttackBreaksBossShield_StartsConfiguredChargeAndAppliesOverflow()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20, EnemySpecialBehavior.BossShieldPhase, bossChargeTurns: 3);
+            enemy.InitBossShield(7);
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 10, baseHits: 1);
+            var instance = new SkillInstance(skill);
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(0, enemy.BossShieldHp);
+            Assert.AreEqual(17, enemy.CurrentHp);
+            Assert.IsTrue(enemy.IsBossCharging);
+            Assert.IsFalse(enemy.BossChargeReady);
+        }
+
+        [Test]
+        public void Execute_HealAttackAgainstBossShield_RoutesThroughShield()
+        {
+            var player = CreatePlayer(currentHp: 20, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20, EnemySpecialBehavior.BossShieldPhase);
+            enemy.InitBossShield(5);
+            var skill = CreateSkill(SkillCategory.Heal, GemColor.Green, baseHeal: 4);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_HealAttack>(modifier => modifier.Amount = 3));
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(2, enemy.BossShieldHp);
+            Assert.AreEqual(20, enemy.CurrentHp);
+            Assert.AreEqual(24, player.CurrentHp);
+        }
+
+        [Test]
+        public void EnemyTakeDamageAgainstBossShield_AbsorbsDamageBeforeHp()
+        {
+            var enemy = CreateEnemy(maxHp: 20, EnemySpecialBehavior.BossShieldPhase);
+            enemy.InitBossShield(6);
+
+            enemy.TakeDamage(4);
+
+            Assert.AreEqual(2, enemy.BossShieldHp);
+            Assert.AreEqual(20, enemy.CurrentHp);
+            Assert.IsFalse(enemy.IsBossCharging);
+        }
+
+        [Test]
+        public void EnemyTakeDamageBreaksBossShield_StartsConfiguredChargeAndAppliesOverflow()
+        {
+            var enemy = CreateEnemy(maxHp: 20, EnemySpecialBehavior.BossShieldPhase, bossChargeTurns: 3);
+            enemy.InitBossShield(6);
+
+            enemy.TakeDamage(9);
+
+            Assert.AreEqual(0, enemy.BossShieldHp);
+            Assert.AreEqual(17, enemy.CurrentHp);
+            Assert.IsTrue(enemy.IsBossCharging);
+        }
+
+        [Test]
+        public void ProcessDotTickAgainstBossShield_RoutesDotDamageThroughShield()
+        {
+            var enemy = CreateEnemy(maxHp: 20, EnemySpecialBehavior.BossShieldPhase);
+            enemy.InitBossShield(8);
+            enemy.ApplyPoison(stacks: 1, damagePerStack: 5);
+
+            var (poisonDmg, bleedDmg) = enemy.ProcessDotTick();
+
+            Assert.AreEqual(5, poisonDmg);
+            Assert.AreEqual(0, bleedDmg);
+            Assert.AreEqual(3, enemy.BossShieldHp);
+            Assert.AreEqual(20, enemy.CurrentHp);
+        }
+
+        [Test]
+        public void Execute_MultiHitAttackAfterPhaseTransition_RoutesLaterHitsIntoBossShield()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 40, EnemySpecialBehavior.BossShieldPhase, bossChargeTurns: 2);
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 15, baseHits: 2);
+            var instance = new SkillInstance(skill);
+            bool phaseShieldInitialized = false;
+            var executor = new SkillExecutor(
+                player,
+                enemy,
+                afterEnemyHpDamage: () =>
+                {
+                    if (!phaseShieldInitialized && enemy.CurrentHp <= 25)
+                    {
+                        phaseShieldInitialized = true;
+                        enemy.InitBossShield(10);
+                    }
+                });
+
+            executor.Execute(instance);
+
+            Assert.AreEqual(0, enemy.BossShieldHp);
+            Assert.AreEqual(20, enemy.CurrentHp);
+            Assert.IsTrue(enemy.IsBossCharging);
+        }
+
+        [Test]
+        public void Execute_LethalAttack_DoesNotInvokePhaseTransitionCallback()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 10, EnemySpecialBehavior.BossShieldPhase);
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 20, baseHits: 1);
+            var instance = new SkillInstance(skill);
+            bool callbackInvoked = false;
+            var executor = new SkillExecutor(
+                player,
+                enemy,
+                afterEnemyHpDamage: () => callbackInvoked = true);
+
+            executor.Execute(instance);
+
+            Assert.IsFalse(enemy.IsAlive);
+            Assert.IsFalse(callbackInvoked);
+        }
+
+        [Test]
         public void Execute_WithResourceOnHitModifier_AddsPrimarySkillResourcePerHit()
         {
             var player = CreatePlayer(currentHp: 30, maxHp: 30);
@@ -220,6 +357,180 @@ namespace Match3.Tests
             Assert.IsTrue(executor.HasShieldPersist);
         }
 
+        [Test]
+        public void Execute_WithWeaknessStrikeModifier_AddsWeaknessDurationDamage()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            enemy.ApplyWeakness(percent: 20, duration: 3);
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 2, baseHits: 1);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_WeaknessStrike>());
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(15, enemy.CurrentHp);
+        }
+
+        [Test]
+        public void EnemyWeakness_ReapplyStrongerPercentUpgradesAndExtendsDuration()
+        {
+            var enemy = CreateEnemy(maxHp: 20);
+
+            enemy.ApplyWeakness(percent: 20, duration: 2);
+            enemy.ApplyWeakness(percent: 50, duration: 3);
+
+            Assert.AreEqual(50, enemy.WeaknessPercent);
+            Assert.AreEqual(5, enemy.StatusEffects[0].Duration);
+
+            enemy.AdvanceAction();
+
+            Assert.AreEqual(50, enemy.WeaknessPercent);
+            Assert.AreEqual(4, enemy.StatusEffects[0].Duration);
+        }
+
+        [Test]
+        public void Execute_WithBleedRawModifier_AppliesDiminishingBleedTick()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 30);
+            var skill = CreateSkill(SkillCategory.Debuff, GemColor.Purple);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_Bleed>(modifier => modifier.RawAmount = 50));
+
+            new SkillExecutor(player, enemy).Execute(instance);
+            var (poisonDmg, bleedDmg) = enemy.ProcessDotTick();
+
+            Assert.AreEqual(0, poisonDmg);
+            Assert.AreEqual(10, bleedDmg);
+            Assert.AreEqual(20, enemy.CurrentHp);
+        }
+
+        [Test]
+        public void EnemyPoison_ReapplyStrongerDamageKeepsCombinedStacks()
+        {
+            var enemy = CreateEnemy(maxHp: 30);
+
+            enemy.ApplyPoison(stacks: 1, damagePerStack: 2);
+            enemy.ApplyPoison(stacks: 2, damagePerStack: 5);
+
+            var (poisonDmg, bleedDmg) = enemy.ProcessDotTick();
+
+            Assert.AreEqual(15, poisonDmg);
+            Assert.AreEqual(0, bleedDmg);
+            Assert.AreEqual(15, enemy.CurrentHp);
+            Assert.AreEqual(2, enemy.StatusEffects[0].Stacks);
+        }
+
+        [Test]
+        public void EnemyBleed_ReapplyStrongerDamageKeepsCombinedStacks()
+        {
+            var enemy = CreateEnemy(maxHp: 30);
+
+            enemy.ApplyBleed(stacks: 1, damagePerStack: 2);
+            enemy.ApplyBleed(stacks: 2, damagePerStack: 5);
+
+            var (poisonDmg, bleedDmg) = enemy.ProcessDotTick();
+
+            Assert.AreEqual(0, poisonDmg);
+            Assert.AreEqual(15, bleedDmg);
+            Assert.AreEqual(15, enemy.CurrentHp);
+            Assert.AreEqual(2, enemy.StatusEffects[0].Stacks);
+        }
+
+        [Test]
+        public void Execute_WithGuaranteedDoubleHealAndMultiplier_HealsScaledAmount()
+        {
+            var player = CreatePlayer(currentHp: 10, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            var skill = CreateSkill(SkillCategory.Heal, GemColor.Green, baseHeal: 4);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_HealMultiplier>(modifier => modifier.Multiplier = 1.5f));
+            instance.AddModifier(CreateModifier<Mod_DoubleHeal>(modifier => modifier.Chance = 1f));
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(22, player.CurrentHp);
+        }
+
+        [Test]
+        public void Execute_WithBuffUtilityModifiers_HealsAddsSwapAndScalesAttackBonus()
+        {
+            var player = CreatePlayer(currentHp: 20, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            var skill = CreateSkill(SkillCategory.Buff, GemColor.Yellow, baseAttackBonus: 2);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_AttackBonusMult>(modifier => modifier.Multiplier = 1.5f));
+            instance.AddModifier(CreateModifier<Mod_HealOnBuff>(modifier => modifier.Amount = 4));
+            instance.AddModifier(CreateModifier<Mod_SwapOnBuff>(modifier => modifier.Amount = 2));
+            player.ResetSwaps();
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(24, player.CurrentHp);
+            Assert.AreEqual(3, player.TurnAttackBonus);
+            Assert.AreEqual(PlayerEntity.DEFAULT_SWAPS_PER_TURN + 2, player.SwapsRemaining);
+        }
+
+        [Test]
+        public void Execute_WithBuffDurationModifier_CarriesAttackBonusIntoNextTurn()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            var skill = CreateSkill(SkillCategory.Buff, GemColor.Yellow, baseAttackBonus: 2);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_BuffDuration>(modifier => modifier.Amount = 1));
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(2, player.TurnAttackBonus);
+
+            player.ResetTurnAttackBonus();
+
+            Assert.AreEqual(2, player.TurnAttackBonus);
+
+            player.ResetTurnAttackBonus();
+
+            Assert.AreEqual(0, player.TurnAttackBonus);
+        }
+
+        [Test]
+        public void Execute_WithComboBonusActive_ScalesAttackDamage()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 20);
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 4, baseHits: 1);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_ComboBonus>(modifier => modifier.Percent = 0.5f));
+            var executor = new SkillExecutor(player, enemy);
+            executor.SetComboActive(true);
+
+            executor.Execute(instance);
+
+            Assert.AreEqual(14, enemy.CurrentHp);
+        }
+
+        [Test]
+        public void Execute_WithBurnPerDamage_EmitsBurnStacksFromTotalDamage()
+        {
+            var player = CreatePlayer(currentHp: 30, maxHp: 30);
+            var enemy = CreateEnemy(maxHp: 30);
+            var skill = CreateSkill(SkillCategory.Attack, GemColor.Red, baseDamage: 4, baseHits: 3);
+            var instance = new SkillInstance(skill);
+            instance.AddModifier(CreateModifier<Mod_BurnPerDamage>(modifier => modifier.DamagePerStack = 5));
+            int burnStacks = 0;
+            EventBus.Subscribe<StatusEffectEvent>(evt =>
+            {
+                if (!evt.IsToPlayer && evt.Type == StatusEffectType.Burn)
+                    burnStacks += evt.Stacks;
+            });
+
+            new SkillExecutor(player, enemy).Execute(instance);
+
+            Assert.AreEqual(18, enemy.CurrentHp);
+            Assert.AreEqual(2, burnStacks);
+        }
+
         private PlayerEntity CreatePlayer(int currentHp, int maxHp)
         {
             var go = new GameObject("SkillExecutorTestPlayer");
@@ -229,10 +540,15 @@ namespace Match3.Tests
             return player;
         }
 
-        private EnemyEntity CreateEnemy(int maxHp)
+        private EnemyEntity CreateEnemy(
+            int maxHp,
+            EnemySpecialBehavior specialBehavior = EnemySpecialBehavior.None,
+            int bossChargeTurns = 5)
         {
             var data = ScriptableObject.CreateInstance<EnemyData>();
             data.BaseHp = maxHp;
+            data.SpecialBehavior = specialBehavior;
+            data.BossChargeturns = bossChargeTurns;
             _createdObjects.Add(data);
 
             var go = new GameObject("SkillExecutorTestEnemy");

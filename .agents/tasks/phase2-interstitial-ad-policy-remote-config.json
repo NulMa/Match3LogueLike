@@ -1,0 +1,39 @@
+{
+  "id": "phase2-interstitial-ad-policy-remote-config",
+  "lane": "ads-tests",
+  "task": "phase2-interstitial-ad-policy-remote-config",
+  "goal": "Add an SDK-free interstitial ad display policy that uses RemoteConfigService values and ad-removal state to decide when Phase 2 interstitial ads may be shown.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Ads/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Ads.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout)",
+    "git diff --check"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-interstitial-ad-policy-remote-config.md",
+  "open_questions": [
+    "Wire AdMob SDK only after package ownership is assigned.",
+    "Wire ad-removal IAP ownership only after package/settings ownership is assigned.",
+    "Decide the EventBus trigger owner for incrementing battle-return counters once the actual ad manager is introduced."
+  ]
+}

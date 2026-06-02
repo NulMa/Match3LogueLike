@@ -1,0 +1,46 @@
+{
+  "id": "phase2-relic-library-asset-scene-wiring",
+  "lane": "data-scene-asset-single-owner",
+  "task": "phase2-relic-library-asset-scene-wiring",
+  "goal": "Create and wire the real RelicLibrary asset so rewards, events, and shops use the injected library instead of the Resources fallback.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/ScriptableObjects/**",
+    "Assets/Resources/Relics/**",
+    "Assets/_Project/Scenes/MapScreen.unity",
+    "Assets/_Project/Scenes/BattleScreen.unity",
+    "Assets/**/*.asset",
+    "Assets/**/*.unity",
+    "Assets/**/*.meta",
+    "Assets/Tests/EditMode/ItemDropWeightTests.cs",
+    "Assets/Tests/PlayMode/RewardOverlayTests.cs",
+    "Assets/Tests/PlayMode/NodeOverlaySmokeTests.cs",
+    "Assets/Tests/PlayMode/ShopFlowSmokeTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/Ads/**",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-relic-library-asset-scene-wiring",
+    "dotnet build Match3.Roguelike.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "Unity MCP read_console after asset/scene import",
+    "Unity MCP EditMode ItemDropWeightTests",
+    "Unity MCP PlayMode RewardOverlayTests, NodeOverlaySmokeTests, and ShopFlowSmokeTests",
+    "Content audit: library contains all intended relic assets once each and no new Resources.LoadAll<RelicData> call sites were added outside the fallback"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-relic-library-asset-scene-wiring.md",
+  "open_questions": [
+    "Confirm RelicLibrary asset path and naming convention.",
+    "Confirm whether scene wiring should be split from asset creation if Unity scene ownership is unavailable."
+  ]
+}

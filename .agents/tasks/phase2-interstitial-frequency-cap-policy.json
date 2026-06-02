@@ -1,0 +1,39 @@
+{
+  "id": "phase2-interstitial-frequency-cap-policy",
+  "lane": "ads-tests",
+  "task": "phase2-interstitial-frequency-cap-policy",
+  "goal": "Add RemoteConfig-backed session and daily frequency caps for interstitial ads, with AdManager tracking session count and persisted daily count.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Ads/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Ads.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"SessionCap|DailyCap|IAdImpressionStore|PlayerPrefsAdImpressionStore|session_cap|daily_cap|FindObjectOfType|GameObject\\.Find|\\.Find\\(\" Assets/_Project/Scripts/Ads Assets/Tests/PlayMode/AdManagerTests.cs Assets/Tests/PlayMode/InterstitialAdPolicyTests.cs Assets/Tests/PlayMode/AdEntitlementProviderTests.cs",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout)",
+    "git diff --check"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-interstitial-frequency-cap-policy.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode AdManagerTests, InterstitialAdPolicyTests, and AdEntitlementProviderTests after stdio initialization recovers.",
+    "Decide whether daily caps should use local date, server date, or remote-config-provided windowing after backend ownership is assigned."
+  ]
+}

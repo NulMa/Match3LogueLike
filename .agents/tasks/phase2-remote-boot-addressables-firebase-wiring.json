@@ -1,0 +1,48 @@
+{
+  "id": "phase2-remote-boot-addressables-firebase-wiring",
+  "lane": "core-remote-scene-package-single-owner",
+  "task": "phase2-remote-boot-addressables-firebase-wiring",
+  "goal": "Wire the Phase 2 remote content startup path from Boot/Firebase/Addressables into RemoteContentPipeline, using pipeline.RemoteConfig as the shared runtime config source for Ads and gameplay tuning.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Core/Remote/**",
+    "Assets/_Project/Scripts/Core/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/**/*.meta",
+    "Assets/Addressables/**",
+    "Assets/Resources/**",
+    "Packages/**",
+    "ProjectSettings/**",
+    "Assets/Tests/EditMode/Remote*.cs",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/Roguelike/**",
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/_Project/Scripts/Ads/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-remote-boot-addressables-firebase-wiring",
+    "dotnet build Match3.Core.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1",
+    "Unity MCP read_console after package/project refresh",
+    "Unity MCP EditMode RemoteDataServiceTests, RemoteConfigServiceTests, and RemoteContentPipelineTests",
+    "Manual Boot smoke: remote manifest failure falls back to cache/default and reaches MainMenu without crash"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-remote-boot-addressables-firebase-wiring.md",
+  "open_questions": [
+    "Confirm manifest URL source: Remote Config string, local bootstrap JSON, or serialized Boot field.",
+    "Confirm Firebase SDK and Addressables package versions before Packages/ProjectSettings edits.",
+    "Confirm whether Boot scene already exists or needs to be created by the scene owner."
+  ]
+}

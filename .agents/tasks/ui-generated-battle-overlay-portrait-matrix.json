@@ -1,0 +1,33 @@
+{
+  "id": "ui-generated-battle-overlay-portrait-matrix",
+  "lane": "ui-tests-verify",
+  "task": "ui-generated-battle-overlay-portrait-matrix",
+  "goal": "Add automated 720x1280 and 1080x1920 portrait bounds coverage for generated Battle overlays, and record the exact visual-capture limitation.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/**",
+    "documents/dev/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/run-mcp-playmode-tests.ps1 -TestNames Match3.Tests.GeneratedBattleUiSmokeTests -TimeoutSeconds 900"
+  ],
+  "handoff": ".agents/handoffs/20260602-ui-generated-battle-overlay-portrait-matrix.md",
+  "open_questions": [
+    "Exact 720x1280/1080x1920 GameView visual capture still needs an undocked GameView, Simulator profile, emulator, or device because the docked Editor capture resolved to 1168x398."
+  ]
+}

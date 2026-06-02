@@ -59,40 +59,11 @@ namespace Match3.Roguelike
             ModifierDropConfig config,
             int count)
         {
-            var remaining = new List<SkillModifierData>(pool);
-            var result    = new List<SkillModifierData>();
-            int take      = Mathf.Min(count, remaining.Count);
-            for (int i = 0; i < take; i++)
-            {
-                var picked = WeightedPickOne(remaining, config);
-                result.Add(picked);
-                remaining.Remove(picked);
-            }
-            return result;
-        }
-
-        private static SkillModifierData WeightedPickOne(
-            List<SkillModifierData> pool,
-            ModifierDropConfig config)
-        {
-            float total   = 0f;
-            var   weights = new float[pool.Count];
-            for (int i = 0; i < pool.Count; i++)
-            {
-                weights[i] = GetModifierWeight(pool[i], config);
-                total += weights[i];
-            }
-            if (total <= 0f)
-                return pool[0];
-
-            float roll = Random.Range(0f, total);
-            float acc  = 0f;
-            for (int i = 0; i < pool.Count; i++)
-            {
-                acc += weights[i];
-                if (roll <= acc) return pool[i];
-            }
-            return pool[pool.Count - 1];
+            return WeightedPicker.PickWithoutReplacement(
+                pool,
+                count,
+                item => GetModifierWeight(item, config),
+                max => Random.Range(0f, max));
         }
 
         public static float GetModifierWeight(SkillModifierData mod, ModifierDropConfig config)
@@ -145,6 +116,13 @@ namespace Match3.Roguelike
         private const float DefaultRareWeight = 20f;
         private const float DefaultCursedWeight = 0f;
 
+        public static RelicData[] ResolveRelicPool(RelicLibrary library)
+        {
+            if (library != null && library.Relics != null && library.Relics.Length > 0)
+                return library.Relics;
+            return Resources.LoadAll<RelicData>("Relics");
+        }
+
         public static RelicData[] PickRelicsSeeded(
             IReadOnlyList<RelicData> pool,
             int count,
@@ -153,18 +131,12 @@ namespace Match3.Roguelike
             bool includeCursed = false)
         {
             var remaining = BuildAvailablePool(pool, includeCursed);
-            int take = Mathf.Min(Mathf.Max(0, count), remaining.Count);
-            var result = new RelicData[take];
             var rng = new System.Random(seed);
-
-            for (int i = 0; i < take; i++)
-            {
-                var picked = WeightedPickOne(remaining, config, rng);
-                result[i] = picked;
-                remaining.Remove(picked);
-            }
-
-            return result;
+            return WeightedPicker.PickWithoutReplacement(
+                remaining,
+                count,
+                item => GetRelicWeight(item, config),
+                max => (float)(rng.NextDouble() * max)).ToArray();
         }
 
         public static float GetRelicWeight(RelicData relic, RelicDropConfig config)
@@ -184,10 +156,12 @@ namespace Match3.Roguelike
             var result = new List<RelicData>();
             if (pool == null) return result;
 
+            var seen = new HashSet<RelicData>();
             for (int i = 0; i < pool.Count; i++)
             {
                 var relic = pool[i];
                 if (relic == null) continue;
+                if (!seen.Add(relic)) continue;
                 if (!includeCursed && relic.Rarity == RelicRarity.Cursed) continue;
                 if (RelicManager.HasRelic(relic)) continue;
                 result.Add(relic);
@@ -196,21 +170,48 @@ namespace Match3.Roguelike
             return result;
         }
 
-        private static RelicData WeightedPickOne(List<RelicData> pool, RelicDropConfig config, System.Random rng)
+    }
+
+    internal static class WeightedPicker
+    {
+        public static List<T> PickWithoutReplacement<T>(
+            IReadOnlyList<T> pool,
+            int count,
+            System.Func<T, float> getWeight,
+            System.Func<float, float> roll)
+        {
+            var remaining = pool != null ? new List<T>(pool) : new List<T>();
+            var result = new List<T>();
+            int take = Mathf.Min(Mathf.Max(0, count), remaining.Count);
+
+            for (int i = 0; i < take; i++)
+            {
+                var picked = PickOne(remaining, getWeight, roll);
+                result.Add(picked);
+                remaining.Remove(picked);
+            }
+
+            return result;
+        }
+
+        private static T PickOne<T>(
+            IReadOnlyList<T> pool,
+            System.Func<T, float> getWeight,
+            System.Func<float, float> roll)
         {
             float total = 0f;
             for (int i = 0; i < pool.Count; i++)
-                total += GetRelicWeight(pool[i], config);
+                total += getWeight(pool[i]);
 
             if (total <= 0f)
                 return pool[0];
 
-            float roll = (float)(rng.NextDouble() * total);
+            float pickedRoll = roll(total);
             float acc = 0f;
             for (int i = 0; i < pool.Count; i++)
             {
-                acc += GetRelicWeight(pool[i], config);
-                if (roll <= acc)
+                acc += getWeight(pool[i]);
+                if (pickedRoll <= acc)
                     return pool[i];
             }
 

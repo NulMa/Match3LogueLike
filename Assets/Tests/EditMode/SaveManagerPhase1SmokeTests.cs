@@ -182,6 +182,116 @@ namespace Match3.Tests
             AssertAvailableNodeCoords(expectedAvailableNodes);
         }
 
+        [Test]
+        public void ActBossCompletionPersistsAdvancedActAndVisitedBoss()
+        {
+            RunManager.StartRun(maxHp: 80, seed: 45678);
+            var boss = RunManager.Acts[0].Nodes[ActMap.BOSS_ROW][0];
+            RunManager.RestoreCurrentNode(boss);
+
+            RunManager.CompleteCurrentNode(15);
+
+            Assert.IsTrue(PlayerPrefs.HasKey(SaveKey));
+            var data = JsonUtility.FromJson<RunSaveData>(PlayerPrefs.GetString(SaveKey));
+
+            Assert.AreEqual(1, data.CurrentAct);
+            Assert.AreEqual(-1, data.CurrentNodeRow);
+            Assert.AreEqual(-1, data.CurrentNodeCol);
+            Assert.IsTrue(ContainsVisitedNode(data, 0, ActMap.BOSS_ROW, 0));
+            Assert.AreEqual(15, data.Gold);
+
+            Assert.IsTrue(SaveManager.Load());
+
+            Assert.AreEqual(1, RunManager.CurrentAct);
+            Assert.IsNull(RunManager.CurrentNode);
+            Assert.IsTrue(RunManager.Acts[0].Nodes[ActMap.BOSS_ROW][0].IsVisited);
+            Assert.Greater(RunManager.AvailableNodes.Count, 0);
+        }
+
+        [Test]
+        public void FinalBossCompletionPersistsTerminalVisitedBossState()
+        {
+            RunManager.StartRun(maxHp: 80, seed: 56789);
+            RunManager.RestoreAct(2);
+            var boss = RunManager.Acts[2].Nodes[ActMap.BOSS_ROW][0];
+            RunManager.RestoreCurrentNode(boss);
+
+            int completedCount = 0;
+            System.Action<RunCompletedEvent> onCompleted = _ => completedCount++;
+            EventBus.Subscribe(onCompleted);
+
+            RunManager.CompleteCurrentNode(25);
+
+            EventBus.Unsubscribe(onCompleted);
+
+            Assert.AreEqual(1, completedCount);
+            Assert.IsTrue(PlayerPrefs.HasKey(SaveKey));
+            var data = JsonUtility.FromJson<RunSaveData>(PlayerPrefs.GetString(SaveKey));
+
+            Assert.AreEqual(2, data.CurrentAct);
+            Assert.AreEqual(ActMap.BOSS_ROW, data.CurrentNodeRow);
+            Assert.AreEqual(0, data.CurrentNodeCol);
+            Assert.IsTrue(ContainsVisitedNode(data, 2, ActMap.BOSS_ROW, 0));
+            Assert.AreEqual(25, data.Gold);
+
+            Assert.IsTrue(SaveManager.Load());
+
+            Assert.AreEqual(2, RunManager.CurrentAct);
+            Assert.NotNull(RunManager.CurrentNode);
+            Assert.AreEqual(ActMap.BOSS_ROW, RunManager.CurrentNode.Row);
+            Assert.IsTrue(RunManager.CurrentNode.IsVisited);
+            Assert.AreEqual(0, RunManager.AvailableNodes.Count);
+        }
+
+        [Test]
+        public void LoadClampsOutOfRangeCurrentActBeforeRestoringCurrentNode()
+        {
+            var data = new RunSaveData
+            {
+                Seed = 86420,
+                CurrentAct = 99,
+                CurrentHp = 44,
+                MaxHp = 90,
+                Gold = 12,
+                CurrentNodeRow = 0,
+                CurrentNodeCol = 0,
+            };
+            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
+            PlayerPrefs.Save();
+
+            Assert.DoesNotThrow(() => Assert.IsTrue(SaveManager.Load()));
+            Assert.AreEqual(2, RunManager.CurrentAct);
+            Assert.NotNull(RunManager.CurrentNode);
+            Assert.AreEqual(0, RunManager.CurrentNode.Row);
+            Assert.AreEqual(0, RunManager.CurrentNode.Col);
+            Assert.AreEqual(44, RunManager.CurrentHp);
+            Assert.AreEqual(90, RunManager.MaxHp);
+            Assert.AreEqual(12, RunManager.Gold);
+        }
+
+        [Test]
+        public void LoadIgnoresInvalidCurrentNodeColumn()
+        {
+            var data = new RunSaveData
+            {
+                Seed = 75319,
+                CurrentAct = 1,
+                CurrentHp = 33,
+                MaxHp = 80,
+                Gold = 7,
+                CurrentNodeRow = 0,
+                CurrentNodeCol = -1,
+            };
+            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
+            PlayerPrefs.Save();
+
+            Assert.DoesNotThrow(() => Assert.IsTrue(SaveManager.Load()));
+            Assert.AreEqual(1, RunManager.CurrentAct);
+            Assert.IsNull(RunManager.CurrentNode);
+            Assert.AreEqual(33, RunManager.CurrentHp);
+            Assert.AreEqual(7, RunManager.Gold);
+        }
+
         private static MapNode FirstAvailableNode()
         {
             foreach (var node in RunManager.AvailableNodes)

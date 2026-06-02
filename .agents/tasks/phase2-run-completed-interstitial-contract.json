@@ -1,0 +1,43 @@
+{
+  "id": "phase2-run-completed-interstitial-contract",
+  "lane": "roguelike-ads-tests",
+  "task": "phase2-run-completed-interstitial-contract",
+  "goal": "Split final run victory from ordinary battle victory for interstitial ad gating, so AdManager can show a run-completion interstitial without interrupting the combat reward flow.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Core/Events/**",
+    "Assets/_Project/Scripts/Roguelike/**",
+    "Assets/_Project/Scripts/Ads/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Core.csproj --no-restore",
+    "dotnet build Match3.Roguelike.csproj --no-restore",
+    "dotnet build Match3.Ads.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"RunCompletedEvent|OnRunCompleted|BattleReturnedToMapEvent|FindObjectOfType|GameObject\\.Find|\\.Find\\(\" Assets/_Project/Scripts/Core/Events Assets/_Project/Scripts/Roguelike Assets/_Project/Scripts/Ads Assets/Tests/PlayMode/AdManagerTests.cs",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; latest evidence .agents/evidence/20260602-181128-unity-mcp-stdio.md)",
+    "git diff --check"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-run-completed-interstitial-contract.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode AdManagerTests after stdio initialization recovers.",
+    "Decide final placement for run-completion interstitial relative to any future victory summary screen when scene/UI ownership is assigned."
+  ]
+}

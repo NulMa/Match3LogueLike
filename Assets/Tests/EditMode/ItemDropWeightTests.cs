@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Match3.Combat;
 using Match3.Core;
 using Match3.Data;
@@ -90,6 +91,46 @@ namespace Match3.Tests
             Destroy(common);
             Destroy(rare);
             Destroy(cursed);
+        }
+
+        [Test]
+        public void PickRelicsSeeded_ExcludesDuplicateRelicReferences()
+        {
+            var first = CreateRelic("First Relic", RelicRarity.Common);
+            var second = CreateRelic("Second Relic", RelicRarity.Common);
+
+            var picked = RelicDropSystem.PickRelicsSeeded(
+                new[] { first, first, second, second },
+                4,
+                4321);
+
+            Assert.AreEqual(2, picked.Length);
+            Assert.AreEqual(2, new HashSet<RelicData>(picked).Count);
+            Assert.That(picked, Has.Some.SameAs(first));
+            Assert.That(picked, Has.Some.SameAs(second));
+
+            Destroy(first);
+            Destroy(second);
+        }
+
+        [Test]
+        public void ResolveRelicPool_UsesInjectedRelicLibraryWhenAvailable()
+        {
+            var first = CreateRelic("Library First", RelicRarity.Common);
+            var second = CreateRelic("Library Second", RelicRarity.Rare);
+            var library = ScriptableObject.CreateInstance<RelicLibrary>();
+            library.Relics = new[] { first, null, second };
+
+            var pool = RelicDropSystem.ResolveRelicPool(library);
+
+            Assert.AreEqual(3, pool.Length);
+            Assert.AreSame(first, pool[0]);
+            Assert.IsNull(pool[1]);
+            Assert.AreSame(second, pool[2]);
+
+            Destroy(library);
+            Destroy(first);
+            Destroy(second);
         }
 
         [Test]

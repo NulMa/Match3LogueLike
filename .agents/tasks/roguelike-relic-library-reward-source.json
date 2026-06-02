@@ -1,0 +1,43 @@
+{
+  "id": "roguelike-relic-library-reward-source",
+  "lane": "roguelike-ui-tests",
+  "task": "roguelike-relic-library-reward-source",
+  "goal": "Use an injected RelicLibrary as the relic source for rewards, event random relics, and shop relic inventory, while preserving Resources fallback in one code path.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Roguelike/**",
+    "Assets/_Project/Scripts/UI/GameFlowController.cs",
+    "Assets/_Project/Scripts/UI/Map/**",
+    "Assets/Tests/EditMode/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Roguelike.csproj --no-restore",
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check",
+    "rg \"Resources\\\\.LoadAll<RelicData>\" Assets/_Project/Scripts",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/run-mcp-playmode-tests.ps1 -TestNames Match3.Tests.RewardOverlayTests,Match3.Tests.ShopFlowSmokeTests,Match3.Tests.NodeOverlaySmokeTests -TimeoutSeconds 900",
+    "Unity MCP EditMode: Match3.Tests.ItemDropWeightTests"
+  ],
+  "handoff": ".agents/handoffs/20260602-roguelike-relic-library-reward-source.md",
+  "open_questions": [
+    "A scene/data owner still needs to assign a real RelicLibrary asset when high-conflict scene or ScriptableObject asset work is available."
+  ]
+}

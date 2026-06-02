@@ -1,0 +1,39 @@
+{
+  "id": "phase2-boss-completion-save-persistence",
+  "lane": "roguelike-tests",
+  "task": "phase2-boss-completion-save-persistence",
+  "goal": "Persist Act boss advancement and final boss terminal visited state before boss completion returns from RunManager.CompleteCurrentNode.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Roguelike/RunManager.cs",
+    "Assets/Tests/EditMode/SaveManagerPhase1SmokeTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Roguelike.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"FindObjectOfType|FindObjectsOfType|\\\\.Find\\\\(\" Assets/_Project/Scripts -g \"*.cs\" (no matches)",
+    "git diff --check -- Assets/_Project/Scripts/Roguelike/RunManager.cs Assets/Tests/EditMode/SaveManagerPhase1SmokeTests.cs",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; latest evidence .agents/evidence/20260602-191716-unity-mcp-stdio.md)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-boss-completion-save-persistence.md",
+  "open_questions": [
+    "Run SaveManagerPhase1SmokeTests through Unity MCP/EditMode after stdio initialization recovers.",
+    "Final run post-victory UX should decide whether terminal saves are shown, deleted, or converted into meta progression after Phase 2 content ownership is assigned."
+  ]
+}

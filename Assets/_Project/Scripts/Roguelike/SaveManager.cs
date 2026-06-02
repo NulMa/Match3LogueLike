@@ -111,8 +111,9 @@ namespace Match3.Roguelike
             // 현재 노드 복원 (다음 선택 가능 노드 갱신 포함)
             if (data.CurrentNodeRow >= 0)
             {
-                var actMap = RunManager.Acts[data.CurrentAct];
+                var actMap = RunManager.Acts[RunManager.CurrentAct];
                 if (data.CurrentNodeRow < actMap.Nodes.Length &&
+                    data.CurrentNodeCol >= 0 &&
                     data.CurrentNodeCol < actMap.Nodes[data.CurrentNodeRow].Length)
                 {
                     RunManager.RestoreCurrentNode(actMap.Nodes[data.CurrentNodeRow][data.CurrentNodeCol]);

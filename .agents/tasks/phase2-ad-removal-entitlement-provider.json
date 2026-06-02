@@ -1,0 +1,38 @@
+{
+  "id": "phase2-ad-removal-entitlement-provider",
+  "lane": "ads-tests",
+  "task": "phase2-ad-removal-entitlement-provider",
+  "goal": "Add an SDK-free persisted ad-removal entitlement provider so later IAP success callbacks can disable interstitial ads without changing the ad policy gate.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Ads/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Ads.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout)",
+    "git diff --check"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-ad-removal-entitlement-provider.md",
+  "open_questions": [
+    "Wire IAP purchase success and restore callbacks to PlayerPrefsAdEntitlementProvider.SetAdsRemoved(true) after package/settings ownership is assigned.",
+    "Retry Unity MCP PlayMode AdEntitlementProviderTests after stdio initialization recovers."
+  ]
+}

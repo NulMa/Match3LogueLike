@@ -1,0 +1,40 @@
+{
+  "id": "phase2-ads-dotnet-verification-visibility",
+  "lane": "ads-tests",
+  "task": "phase2-ads-dotnet-verification-visibility",
+  "goal": "Make generated-project dotnet verification compile the newly added Ads implementation and Ads PlayMode tests while Unity MCP project refresh is unavailable.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Match3.Ads.csproj",
+    "Match3.Tests.PlayMode.csproj",
+    "Assets/Tests/PlayMode/AdManagerTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "Select-String -Path Match3.Ads.csproj -Pattern 'AdManager|InterstitialAdPolicy|BannerAdPolicy'",
+    "Select-String -Path Match3.Tests.PlayMode.csproj -Pattern 'AdManagerTests|InterstitialAdPolicyTests|BannerAdPolicyTests|AdEntitlementProviderTests'",
+    "dotnet build Match3.Ads.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "git diff --check -- Match3.Ads.csproj Match3.Tests.PlayMode.csproj Assets/Tests/PlayMode/AdManagerTests.cs",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; latest evidence .agents/evidence/20260602-185628-unity-mcp-stdio.md)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-ads-dotnet-verification-visibility.md",
+  "open_questions": [
+    "Unity may regenerate root .csproj files; after MCP/editor refresh recovers, confirm the generated files keep these Ads source and test includes automatically.",
+    "Keep Ads source in the Ads asmdef folder so Unity project generation can include it once the Editor refresh path is healthy."
+  ]
+}

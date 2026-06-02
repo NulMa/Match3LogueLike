@@ -1,0 +1,40 @@
+{
+  "id": "phase2-final-boss-reward-reentry-guard",
+  "lane": "ui-roguelike-tests",
+  "task": "phase2-final-boss-reward-reentry-guard",
+  "goal": "Prevent final boss completion from emitting a second ordinary victory RunEndEvent that re-enters modifier/relic reward flow after the final relic reward is consumed.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Roguelike/RunManager.cs",
+    "Assets/Tests/PlayMode/RewardOverlayTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Core.csproj --no-restore",
+    "dotnet build Match3.Roguelike.csproj --no-restore",
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check -- Assets/_Project/Scripts/Roguelike/RunManager.cs Assets/Tests/PlayMode/RewardOverlayTests.cs",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; latest evidence .agents/evidence/20260602-190723-unity-mcp-stdio.md)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-final-boss-reward-reentry-guard.md",
+  "open_questions": [
+    "Run RewardOverlayTests through Unity MCP/PlayMode after stdio initialization recovers.",
+    "Final run completion UI/audio consumers should use RunCompletedEvent for victory-specific run-end behavior."
+  ]
+}

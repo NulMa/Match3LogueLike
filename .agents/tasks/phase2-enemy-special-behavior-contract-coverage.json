@@ -1,0 +1,33 @@
+{
+  "id": "phase2-enemy-special-behavior-contract-coverage",
+  "lane": "combat-tests",
+  "task": "phase2-enemy-special-behavior-contract-coverage",
+  "goal": "Add tests-only PlayMode coverage for implemented EnemySpecialBehavior contracts that were under-covered outside boss shield.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "git diff --check -- Assets/Tests/PlayMode/EnemySpecialBehaviorTests.cs",
+    "Unity MCP PlayMode EnemySpecialBehaviorTests (not completed: MCP initialize timeout in current session)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-enemy-special-behavior-contract-coverage.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode EnemySpecialBehaviorTests after Editor/MCP stdio recovers."
+  ]
+}

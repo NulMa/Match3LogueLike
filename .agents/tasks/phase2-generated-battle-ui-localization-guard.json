@@ -1,0 +1,32 @@
+{
+  "id": "phase2-generated-battle-ui-localization-guard",
+  "lane": "tests-localization",
+  "task": "phase2-generated-battle-ui-localization-guard",
+  "goal": "Add a narrow EditMode localization guard for generated/runtime battle UI keys without editing production code or localization tables.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/EditMode/LocalizationManagerRuntimeSmokeTests.cs",
+    ".agents/tasks/**",
+    ".agents/handoffs/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/**",
+    "Assets/Resources/localization/**",
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-localization-json.ps1",
+    "git diff --check -- Assets/Tests/EditMode/LocalizationManagerRuntimeSmokeTests.cs",
+    "PowerShell UTF-8 JSON key presence check for en/ko added guard keys"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-generated-battle-ui-localization-guard.md",
+  "open_questions": []
+}

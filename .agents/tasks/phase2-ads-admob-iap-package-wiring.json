@@ -1,0 +1,44 @@
+{
+  "id": "phase2-ads-admob-iap-package-wiring",
+  "lane": "ads-package-single-owner",
+  "task": "phase2-ads-admob-iap-package-wiring",
+  "goal": "Wire real AdMob interstitial/banner gateways and Unity IAP ad-removal purchase/restore gateway into the existing SDK-free Ads boundaries without changing gameplay policy contracts.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Ads/**",
+    "Assets/Tests/PlayMode/Ad*.cs",
+    "Assets/Plugins/**",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/**/*.unity",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/Roguelike/**",
+    "Assets/_Project/Scripts/Data/**",
+    "Assets/_Project/ScriptableObjects/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-ads-admob-iap-package-wiring",
+    "dotnet build Match3.Ads.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"FindObjectOfType|FindObjectsOfType|\\\\.Find\\\\(\" Assets/_Project/Scripts/Ads -g \"*.cs\" (no matches)",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1",
+    "Unity MCP PlayMode AdManagerTests, InterstitialAdPolicyTests, BannerAdPolicyTests, and AdEntitlementProviderTests",
+    "Manual Android/dev-build smoke for ad load failure, ad show success, purchase success, restore success, and ads-removed suppression"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-ads-admob-iap-package-wiring.md",
+  "open_questions": [
+    "Confirm AdMob app id and unit ids for dev, staging, and production.",
+    "Confirm Unity IAP product id for ad removal.",
+    "Confirm receipt validation policy before release builds."
+  ]
+}

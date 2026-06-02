@@ -1,0 +1,39 @@
+{
+  "id": "phase2-remote-pipeline-shared-config-readiness",
+  "lane": "core-remote-tests",
+  "task": "phase2-remote-pipeline-shared-config-readiness",
+  "goal": "Make RemoteContentPipeline easier for the eventual Boot owner to use as the shared RemoteConfig owner without adding scene, prefab, package, ProjectSettings, or asset wiring.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Core/Remote/RemoteContentPipeline.cs",
+    "Assets/Tests/EditMode/RemoteContentPipelineTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "dotnet build Match3.Core.csproj --no-restore (rerun sequentially after an initial parallel file-lock failure)",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"FindObjectOfType|FindObjectsOfType|\\\\.Find\\\\(\" Assets/_Project/Scripts/Core -g \"*.cs\" (no matches)",
+    "git diff --check -- Assets/_Project/Scripts/Core/Remote/RemoteContentPipeline.cs Assets/Tests/EditMode/RemoteContentPipelineTests.cs",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; evidence .agents/evidence/20260602-194254-unity-mcp-stdio.md)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-remote-pipeline-shared-config-readiness.md",
+  "open_questions": [
+    "Run RemoteContentPipelineTests through Unity EditMode after stdio initialization recovers.",
+    "Future Boot/Firebase/Addressables owner should bind the pipeline-owned RemoteConfig to AdManager.ConfigureRemoteConfig after remote config bootstrap completes."
+  ]
+}

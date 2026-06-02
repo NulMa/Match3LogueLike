@@ -1,0 +1,38 @@
+{
+  "id": "phase2-remote-script-meta-import",
+  "lane": "verify-import",
+  "task": "phase2-remote-script-meta-import",
+  "goal": "Record the Unity-generated .meta files for the new Phase 2 remote content scripts and EditMode tests after the code-only remote foundation was imported.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Core/Remote.meta",
+    "Assets/_Project/Scripts/Core/Remote/*.cs.meta",
+    "Assets/Tests/EditMode/Remote*.cs.meta",
+    ".agents/tasks/phase2-remote-script-meta-import.json",
+    ".agents/handoffs/20260602-phase2-remote-script-meta-import.md",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "Get-ChildItem Assets/_Project/Scripts/Core/Remote -Filter *.meta",
+    "Get-ChildItem Assets/Tests/EditMode -Filter Remote*.meta",
+    "dotnet build Match3.Core.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check",
+    "Unity MCP EditMode RemoteDataServiceTests, RemoteConfigServiceTests, and RemoteContentPipelineTests (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-remote-script-meta-import.md",
+  "open_questions": [
+    "Retry Unity MCP EditMode RemoteDataServiceTests, RemoteConfigServiceTests, and RemoteContentPipelineTests after Editor/MCP stdio recovers."
+  ]
+}
+

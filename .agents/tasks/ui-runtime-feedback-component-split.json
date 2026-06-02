@@ -1,0 +1,31 @@
+{
+  "id": "ui-runtime-feedback-component-split",
+  "lane": "ui",
+  "task": "ui-runtime-feedback-component-split",
+  "goal": "Split non-damage-text runtime feedback responsibilities out of DamageNumberUI.cs without changing runtime behavior.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/UI/Battle/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-ui-runtime-feedback-component-split.md",
+  "open_questions": []
+}

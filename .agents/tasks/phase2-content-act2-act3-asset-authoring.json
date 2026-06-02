@@ -1,0 +1,51 @@
+{
+  "id": "phase2-content-act2-act3-asset-authoring",
+  "lane": "content-data-asset-single-owner",
+  "task": "phase2-content-act2-act3-asset-authoring",
+  "goal": "Author and wire the remaining Phase 2 launch content assets, with the current known gaps narrowed to about four Act 2/3 enemy variants, boss phase content, skill count expansion, special tile semantics, RelicLibrary wiring, and EventData localization migration.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Data/**",
+    "Assets/_Project/ScriptableObjects/**",
+    "Assets/Resources/**",
+    "Assets/**/*.asset",
+    "Assets/**/*.meta",
+    "Assets/Tests/EditMode/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**",
+    "documents/planning/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/_Project/Scripts/Ads/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/**/*.unity",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-content-act2-act3-asset-authoring",
+    "dotnet build Match3.Data.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "Unity MCP read_console after asset import",
+    "Unity MCP PlayMode EnemySpecialBehaviorTests, CombatBoardInterventionEventTests, RewardOverlayTests, NodeOverlaySmokeTests, and ShopFlowSmokeTests",
+    "Content audit: Act 2/3 enemy assets and pools reach the Phase 2 20+ enemy target or the target is explicitly revised",
+    "Content audit: current 40 relic assets are covered by a real RelicLibrary or Resources fallback is explicitly accepted",
+    "Content audit: skill assets reach the Phase 2 15+ target or the target is explicitly revised",
+    "Content audit: EventData assets use localization keys or literal fallback is explicitly accepted per asset"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-content-act2-act3-asset-authoring.md",
+  "open_questions": [
+    "Current audit found Act 2/3 enemy assets at 16 total; confirm whether to add about four variants or revise the 20+ target.",
+    "Current audit found relic assets above target at 40 but no RelicLibrary asset/wiring; confirm whether Resources fallback is acceptable for Phase 2.",
+    "Current audit found only 6 SkillData assets and SaveCatalog entries; confirm the 15+ skill list and unlock cadence.",
+    "Confirm naming and rarity distribution before bulk ScriptableObject creation."
+  ]
+}

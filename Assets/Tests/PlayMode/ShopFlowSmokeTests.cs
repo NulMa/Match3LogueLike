@@ -101,11 +101,11 @@ namespace Match3.Tests
 
             var canvas = UiSmokeTestDriver.FindByName("OverlayCanvas");
             Assert.NotNull(canvas);
-            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, "Blink  [70G]"));
-            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, "Nova  [160G]"));
-            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, LocalizationManager.Get("node.shop.potion", 25) + "  [40G]"));
+            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel("Blink", 70)));
+            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel("Nova", 160)));
+            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel(LocalizationManager.Get("node.shop.potion", 25), 40)));
 
-            var buyBlink = UiSmokeTestDriver.FindButtonByText(canvas, "Blink  [70G]");
+            var buyBlink = UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel("Blink", 70));
             var buyBlinkLabel = buyBlink.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
             Assert.NotNull(buyBlinkLabel);
             Assert.IsTrue(buyBlinkLabel.enableAutoSizing);
@@ -117,13 +117,111 @@ namespace Match3.Tests
 
             Assert.AreEqual(230, RunManager.Gold);
             Assert.That(RunManager.PlayerSkills, Has.Some.SameAs(commonSkill));
-            Assert.Null(UiSmokeTestDriver.FindButtonByText(canvas, "Blink  [70G]"));
-            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, "Nova  [160G]"));
+            Assert.Null(UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel("Blink", 70)));
+            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel("Nova", 160)));
 
             Object.DestroyImmediate(config);
             Object.DestroyImmediate(catalog);
             Object.DestroyImmediate(commonSkill);
             Object.DestroyImmediate(rareSkill);
+        }
+
+        [UnityTest]
+        public IEnumerator ShopSkillItemsSkipRewardUnlockedSkills()
+        {
+            EventBus.Clear();
+            SaveManager.DeleteSave();
+            RunState.Clear();
+            RelicManager.Clear();
+            LocalizationManager.SetLanguage("en");
+            UiSmokeTestDriver.EnsureEventSystem("ShopFlowSmokeEventSystem");
+
+            RunManager.StartRun(maxHp: 80, seed: 242424);
+            RunManager.AddGold(300);
+            var node = FirstAvailableNode();
+            node.Type = NodeType.Shop;
+            if (node.NextCols.Count == 0)
+                node.NextCols.Add(0);
+            RunManager.SelectNode(node);
+
+            var unlockedSkill = CreateSkill("Rewarded", SkillRarity.Common);
+            var availableSkill = CreateSkill("Purchasable", SkillRarity.Common);
+            RunState.UnlockSkill(unlockedSkill);
+            var catalog = ScriptableObject.CreateInstance<SaveCatalog>();
+            catalog.Skills = new[] { unlockedSkill, availableSkill };
+
+            var config = ScriptableObject.CreateInstance<ShopConfig>();
+            config.SkillCount = 2;
+            config.RelicCount = 0;
+            config.SkillPrice = 70;
+            config.PotionPrice = 40;
+
+            var host = new GameObject("ShopFlowSmokeHost");
+            var overlay = host.AddComponent<NodeOverlayManager>();
+            SetPrivateField(overlay, "_saveCatalog", catalog);
+            SetPrivateField(overlay, "_shopConfig", config);
+
+            yield return null;
+
+            EventBus.Emit(new ShowNodeOverlayEvent { Type = NodeType.Shop, Node = node });
+            yield return null;
+
+            var canvas = UiSmokeTestDriver.FindByName("OverlayCanvas");
+            Assert.NotNull(canvas);
+            Assert.Null(UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel("Rewarded", 70)));
+            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel("Purchasable", 70)));
+
+            Object.DestroyImmediate(config);
+            Object.DestroyImmediate(catalog);
+            Object.DestroyImmediate(availableSkill);
+            Object.DestroyImmediate(unlockedSkill);
+        }
+
+        [UnityTest]
+        public IEnumerator ShopUsesInjectedRelicLibraryForRelicItems()
+        {
+            EventBus.Clear();
+            SaveManager.DeleteSave();
+            RunState.Clear();
+            RelicManager.Clear();
+            LocalizationManager.SetLanguage("en");
+            UiSmokeTestDriver.EnsureEventSystem("ShopFlowSmokeEventSystem");
+
+            RunManager.StartRun(maxHp: 80, seed: 606060);
+            RunManager.AddGold(300);
+            var node = FirstAvailableNode();
+            node.Type = NodeType.Shop;
+            if (node.NextCols.Count == 0)
+                node.NextCols.Add(0);
+            RunManager.SelectNode(node);
+
+            var relic = CreateRelic("Library Relic", RelicRarity.Common);
+            var library = ScriptableObject.CreateInstance<RelicLibrary>();
+            library.Relics = new[] { relic };
+
+            var config = ScriptableObject.CreateInstance<ShopConfig>();
+            config.SkillCount = 0;
+            config.RelicCount = 1;
+            config.RelicPrice = 140;
+            config.PotionPrice = 40;
+
+            var host = new GameObject("ShopFlowSmokeHost");
+            var overlay = host.AddComponent<NodeOverlayManager>();
+            SetPrivateField(overlay, "_relicLibrary", library);
+            SetPrivateField(overlay, "_shopConfig", config);
+
+            yield return null;
+
+            EventBus.Emit(new ShowNodeOverlayEvent { Type = NodeType.Shop, Node = node });
+            yield return null;
+
+            var canvas = UiSmokeTestDriver.FindByName("OverlayCanvas");
+            Assert.NotNull(canvas);
+            Assert.NotNull(UiSmokeTestDriver.FindButtonByText(canvas, ShopLabel("Library Relic", 140)));
+
+            Object.DestroyImmediate(config);
+            Object.DestroyImmediate(library);
+            Object.DestroyImmediate(relic);
         }
 
         [UnityTest]
@@ -185,6 +283,9 @@ namespace Match3.Tests
             skill.Category = SkillCategory.Attack;
             return skill;
         }
+
+        private static string ShopLabel(string itemLabel, int price)
+            => LocalizationManager.Get("node.shop.item_price", itemLabel, price);
 
         private static RelicData CreateRelic(string name, RelicRarity rarity)
         {

@@ -38,6 +38,8 @@ namespace Match3.Combat
         private int _attackCount;
         public  int CurrentAttackCount => _attackCount;
 
+        private bool _halfHpTileSpawnConsumed;
+
         // BossShieldPhase
         private int  _bossShieldHp;
         private int  _bossChargeturnsLeft = -1;
@@ -62,9 +64,9 @@ namespace Match3.Combat
         {
             get
             {
-                if (_data?.Phases != null && _data.Phases.Length > 0)
+                if (_data != null && _data.Phases != null && _data.Phases.Length > 0)
                     return _data.Phases[_phaseIndex].ActionSequence;
-                return _data?.ActionSequence;
+                return _data != null ? _data.ActionSequence : null;
             }
         }
 
@@ -101,6 +103,7 @@ namespace Match3.Combat
             _fleeStarted      = false;
             _fleeTurnsRemaining = 0;
             _attackCount      = 1;
+            _halfHpTileSpawnConsumed = false;
             _bossShieldHp     = 0;
             _bossChargeturnsLeft = -1;
             _bleedRawTotal    = 0;
@@ -157,6 +160,16 @@ namespace Match3.Combat
         // EscalatingAttacks: 타격 횟수 1 증가
         public void AdvanceAttackCount() => _attackCount++;
 
+        public bool TryConsumeHalfHpTileSpawn()
+        {
+            if (_halfHpTileSpawnConsumed) return false;
+            if (_data == null || !_data.SpecialBehavior.HasFlag(EnemySpecialBehavior.SpawnTilesAtHalfHp)) return false;
+            if ((float)CurrentHp / MaxHp > 0.5f) return false;
+
+            _halfHpTileSpawnConsumed = true;
+            return true;
+        }
+
         // BossShieldPhase
         public void InitBossShield(int amount)
         {
@@ -169,11 +182,12 @@ namespace Match3.Combat
         // 보스 방어막에 피해 흡수. 반환 true = 방어막 격파.
         public bool AbsorbBossShield(ref int damage)
         {
-            if (_bossShieldHp <= 0) return false;
+            if (_bossShieldHp <= 0 || damage <= 0) return false;
+            int before = _bossShieldHp;
             int absorbed = UnityEngine.Mathf.Min(_bossShieldHp, damage);
             _bossShieldHp -= absorbed;
             damage        -= absorbed;
-            return _bossShieldHp <= 0;
+            return before > 0 && _bossShieldHp <= 0;
         }
 
         public void StartBossCharge(int turns) => _bossChargeturnsLeft = turns;
@@ -191,6 +205,18 @@ namespace Match3.Combat
         public override void TakeDamage(int amount)
         {
             _shieldJustBroke = false;
+            if (amount <= 0) return;
+
+            bool hasBossShieldPhase = _data != null
+                && _data.SpecialBehavior.HasFlag(EnemySpecialBehavior.BossShieldPhase);
+            if (hasBossShieldPhase && _bossShieldHp > 0)
+            {
+                bool brokeShield = AbsorbBossShield(ref amount);
+                if (brokeShield)
+                    StartBossCharge(UnityEngine.Mathf.Max(1, _data.BossChargeturns));
+            }
+
+            if (amount <= 0) return;
 
             // 일반 방어막 흡수
             if (_shield > 0)
@@ -204,7 +230,8 @@ namespace Match3.Combat
             if (amount <= 0) return;
 
             // ReviveOnce: 치명타 차단
-            bool hasRevive = _data?.SpecialBehavior.HasFlag(EnemySpecialBehavior.ReviveOnce) == true;
+            bool hasRevive = _data != null
+                && _data.SpecialBehavior.HasFlag(EnemySpecialBehavior.ReviveOnce);
             if (hasRevive && !_hasRevived && CurrentHp > 0 && amount >= CurrentHp)
             {
                 _hasRevived           = true;
@@ -219,7 +246,8 @@ namespace Match3.Combat
 
             // HealHalfDamageTaken
             if (actualDmg > 0 && IsAlive
-                && _data?.SpecialBehavior.HasFlag(EnemySpecialBehavior.HealHalfDamageTaken) == true)
+                && _data != null
+                && _data.SpecialBehavior.HasFlag(EnemySpecialBehavior.HealHalfDamageTaken))
                 Heal(actualDmg / 2);
         }
 
@@ -227,7 +255,19 @@ namespace Match3.Combat
 
         public void ApplyPoison(int stacks, int damagePerStack)
         {
-            foreach (var e in _statusEffects) if (e.Type == StatusEffectType.Poison) { e.AddStacks(stacks); return; }
+            for (int i = 0; i < _statusEffects.Count; i++)
+            {
+                StatusEffect effect = _statusEffects[i];
+                if (effect.Type != StatusEffectType.Poison)
+                    continue;
+
+                _statusEffects[i] = new StatusEffect(
+                    StatusEffectType.Poison,
+                    UnityEngine.Mathf.Max(effect.Value, damagePerStack),
+                    stacks: effect.Stacks + stacks);
+                return;
+            }
+
             _statusEffects.Add(new StatusEffect(StatusEffectType.Poison, damagePerStack, stacks: stacks));
         }
 
@@ -235,13 +275,37 @@ namespace Match3.Combat
 
         public void ApplyBleed(int stacks, int damagePerStack)
         {
-            foreach (var e in _statusEffects) if (e.Type == StatusEffectType.Bleed) { e.AddStacks(stacks); return; }
+            for (int i = 0; i < _statusEffects.Count; i++)
+            {
+                StatusEffect effect = _statusEffects[i];
+                if (effect.Type != StatusEffectType.Bleed)
+                    continue;
+
+                _statusEffects[i] = new StatusEffect(
+                    StatusEffectType.Bleed,
+                    UnityEngine.Mathf.Max(effect.Value, damagePerStack),
+                    stacks: effect.Stacks + stacks);
+                return;
+            }
+
             _statusEffects.Add(new StatusEffect(StatusEffectType.Bleed, damagePerStack, stacks: stacks));
         }
 
         public void ApplyWeakness(int percent, int duration)
         {
-            foreach (var e in _statusEffects) if (e.Type == StatusEffectType.Weakness) { e.AddDuration(duration); return; }
+            for (int i = 0; i < _statusEffects.Count; i++)
+            {
+                StatusEffect effect = _statusEffects[i];
+                if (effect.Type != StatusEffectType.Weakness)
+                    continue;
+
+                _statusEffects[i] = new StatusEffect(
+                    StatusEffectType.Weakness,
+                    UnityEngine.Mathf.Max(effect.Value, percent),
+                    duration: effect.Duration + duration);
+                return;
+            }
+
             _statusEffects.Add(new StatusEffect(StatusEffectType.Weakness, percent, duration: duration));
         }
 

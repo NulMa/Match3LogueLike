@@ -45,6 +45,7 @@ namespace Match3.UI
             EventBus.Subscribe<PlayerHpChangedEvent>(OnHpChanged);
             EventBus.Subscribe<PlayerStatusChangedEvent>(OnStatusChanged);
             EventBus.Subscribe<StatusEffectEvent>(OnStatusEffect);
+            EventBus.Subscribe<TurnEndedEvent>(OnTurnEnded);
         }
 
         private void OnDisable()
@@ -53,6 +54,7 @@ namespace Match3.UI
             EventBus.Unsubscribe<PlayerHpChangedEvent>(OnHpChanged);
             EventBus.Unsubscribe<PlayerStatusChangedEvent>(OnStatusChanged);
             EventBus.Unsubscribe<StatusEffectEvent>(OnStatusEffect);
+            EventBus.Unsubscribe<TurnEndedEvent>(OnTurnEnded);
         }
 
         private void OnCombatStarted(CombatStartedEvent evt)
@@ -93,6 +95,14 @@ namespace Match3.UI
             };
 
             RebuildStatusIcons();
+        }
+
+        private void OnTurnEnded(TurnEndedEvent _)
+        {
+            bool changed = TickEventStatusProjection(StatusEffectType.ColorSeal);
+            changed = ClearEventStatusProjectionIfActive(StatusEffectType.ColorFlood) || changed;
+            if (changed)
+                RebuildStatusIcons();
         }
 
         private void Refresh(int current, int max, int shield)
@@ -205,6 +215,27 @@ namespace Match3.UI
             int index = (int)type;
             if (index < 0 || index >= _eventStatusProjections.Length) return;
             _eventStatusProjections[index] = default;
+        }
+
+        private bool ClearEventStatusProjectionIfActive(StatusEffectType type)
+        {
+            int index = (int)type;
+            if (index < 0 || index >= _eventStatusProjections.Length) return false;
+            if (!_eventStatusProjections[index].Active) return false;
+            _eventStatusProjections[index] = default;
+            return true;
+        }
+
+        private bool TickEventStatusProjection(StatusEffectType type)
+        {
+            int index = (int)type;
+            if (index < 0 || index >= _eventStatusProjections.Length) return false;
+            var projection = _eventStatusProjections[index];
+            if (!projection.Active) return false;
+
+            projection.Count--;
+            _eventStatusProjections[index] = projection.Count > 0 ? projection : default;
+            return true;
         }
 
         private void CreateDebuffIcon(string name, StatusEffectType type, Sprite icon, int count, Action onEnter)
@@ -349,14 +380,14 @@ namespace Match3.UI
 
         private static string ShortLabel(StatusEffectType type) => type switch
         {
-            StatusEffectType.Poison      => "P",
-            StatusEffectType.Bleed       => "B",
-            StatusEffectType.Burn        => "F",
-            StatusEffectType.Weakness    => "W",
-            StatusEffectType.ColorSeal   => "S",
-            StatusEffectType.ColorFlood  => "F",
-            StatusEffectType.SkillCostUp => "C",
-            _                            => "?",
+            StatusEffectType.Poison      => L.Get("status.short.poison"),
+            StatusEffectType.Bleed       => L.Get("status.short.bleed"),
+            StatusEffectType.Burn        => L.Get("status.short.burn"),
+            StatusEffectType.Weakness    => L.Get("status.short.weakness"),
+            StatusEffectType.ColorSeal   => L.Get("status.short.color_seal"),
+            StatusEffectType.ColorFlood  => L.Get("status.short.color_flood"),
+            StatusEffectType.SkillCostUp => L.Get("status.short.skill_cost_up"),
+            _                            => L.Get("status.short.unknown"),
         };
 
         private static Color StatusColor(StatusEffectType type) => type switch

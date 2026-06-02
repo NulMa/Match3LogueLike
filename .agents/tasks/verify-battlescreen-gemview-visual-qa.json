@@ -1,0 +1,35 @@
+{
+  "id": "verify-battlescreen-gemview-visual-qa",
+  "lane": "verify",
+  "task": "verify-battlescreen-gemview-visual-qa",
+  "goal": "Verify BattleScreen GemView readability after the dashboard follow-up extraction using MCP console/test evidence and desktop capture.",
+  "base_ref": "main",
+  "allowed_paths": [
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-tools.ps1",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/run-mcp-playmode-tests.ps1 -TestNames Match3.Tests.GemVisualReadabilityTests,Match3.Tests.RunLoopSceneSmokeTests,Match3.Tests.GeneratedBattleUiSmokeTests",
+    "desktop CopyFromScreen capture to .agents/evidence/screenshots",
+    "Unity MCP read_console after cleanup"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-verify-battlescreen-gemview-visual-qa.md",
+  "open_questions": [
+    "Run the full portrait matrix at 720x1280 and 1080x1920 before deeper GemView or sprite factory extraction."
+  ]
+}

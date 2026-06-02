@@ -1,0 +1,40 @@
+{
+  "id": "phase2-ad-removal-purchase-restore-bridge",
+  "lane": "ads-tests",
+  "task": "phase2-ad-removal-purchase-restore-bridge",
+  "goal": "Add an SDK-free IAP purchase/restore boundary that marks ad-removal entitlement on success and immediately suppresses ads, without Unity IAP package, scene, prefab, or ProjectSettings changes.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Ads/**",
+    "Assets/Tests/PlayMode/Ad*.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Ads.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n --glob \"Ad*.cs\" \"UnityEngine\\\\.Purchasing|IStoreController|PurchaseEventArgs|FindObjectOfType|\\\\.Find\\\\(\" Assets/_Project/Scripts/Ads Assets/Tests/PlayMode (no matches)",
+    "git diff --check -- Assets/_Project/Scripts/Ads/AdManager.cs Assets/Tests/PlayMode/AdManagerTests.cs Assets/Tests/PlayMode/AdEntitlementProviderTests.cs",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; latest evidence .agents/evidence/20260602-184706-unity-mcp-stdio.md)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-ad-removal-purchase-restore-bridge.md",
+  "open_questions": [
+    "Wire a real Unity IAP gateway only after package/settings ownership is assigned.",
+    "Decide product id, receipt validation, and store restore UX in a single-owner monetization integration task.",
+    "Run AdManagerTests through Unity MCP after stdio initialization recovers."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "phase2-enemy-special-behavior-act2-residual-contracts",
+  "lane": "combat-tests",
+  "task": "phase2-enemy-special-behavior-act2-residual-contracts",
+  "goal": "Add tests-only coverage for remaining implemented Act 2 enemy special behavior contracts without changing combat production code or Unity assets.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/EnemySpecialBehaviorTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Combat.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"SelfHealUnblockedDmg|HealWithPlayerHeal|BonusDmgVsShield|PoisonReflectOnHit\" Assets/Tests/PlayMode/EnemySpecialBehaviorTests.cs Assets/_Project/Scripts/Combat",
+    "git diff --check -- Assets/Tests/PlayMode/EnemySpecialBehaviorTests.cs Assets/_Project/Scripts/Combat/CombatManager.cs",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; latest evidence .agents/evidence/20260602-184706-unity-mcp-stdio.md)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-enemy-special-behavior-act2-residual-contracts.md",
+  "open_questions": [
+    "Run EnemySpecialBehaviorTests through Unity MCP after stdio initialization recovers.",
+    "Keep future enemy special behavior additions test-first before authoring EnemyData assets."
+  ]
+}

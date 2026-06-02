@@ -1,0 +1,35 @@
+{
+  "id": "phase2-content-audit-script",
+  "lane": "verify-docs",
+  "task": "phase2-content-audit-script",
+  "goal": "Add a static Phase 2 content audit script that reports content-count and wiring gaps without launching Unity or editing assets.",
+  "base_ref": "main",
+  "allowed_paths": [
+    ".agents/scripts/audit-phase2-content.ps1",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/audit-phase2-content.ps1 -WriteEvidence",
+    "powershell ConvertFrom-Json for this task manifest",
+    "git diff --check -- .agents/scripts/audit-phase2-content.ps1 .agents/tasks/phase2-content-audit-script.json .agents/evidence/20260602-195911-phase2-content-audit.md .agents/handoffs/20260602-phase2-content-audit-script.md documents/dev/todo.md documents/dev/orpad-agent-board.md"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-content-audit-script.md",
+  "open_questions": [
+    "This audit is static and does not replace Unity import, scene wiring, or PlayMode verification.",
+    "Single-owner content workers should rerun the audit after Act 2/3 enemies, skills, RelicLibrary, or EventData localization assets change."
+  ]
+}

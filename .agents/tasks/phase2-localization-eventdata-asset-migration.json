@@ -1,0 +1,47 @@
+{
+  "id": "phase2-localization-eventdata-asset-migration",
+  "lane": "localization-data-asset-single-owner",
+  "task": "phase2-localization-eventdata-asset-migration",
+  "goal": "Migrate authored EventData and UI content to localization keys, finish Korean/English table ownership, and prepare the later Unity Localization Package transition without breaking literal fallback.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Data/EventData.cs",
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/_Project/Scripts/Core/LocalizationManager.cs",
+    "Assets/Resources/localization/**",
+    "Assets/_Project/ScriptableObjects/**",
+    "Assets/**/*.asset",
+    "Assets/**/*.meta",
+    "Assets/Tests/EditMode/Localization*.cs",
+    "Assets/Tests/PlayMode/*Overlay*.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/Ads/**",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-localization-eventdata-asset-migration",
+    "dotnet build Match3.Data.csproj --no-restore",
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "Unity MCP EditMode LocalizationManagerRuntimeSmokeTests",
+    "Unity MCP PlayMode NodeOverlaySmokeTests and GeneratedBattleUiSmokeTests",
+    "Localization audit: no newly authored visible UI/EventData text is missing an en/ko key unless literal fallback is intentionally retained"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-localization-eventdata-asset-migration.md",
+  "open_questions": [
+    "Current audit found two EventData assets still using literal Title, Description, and Label values with no serialized key fields.",
+    "Confirm whether Unity Localization Package setup belongs in this lane or a later package/settings lane.",
+    "Confirm key naming convention for bulk EventData migration.",
+    "Confirm whether literal fallback should remain for all legacy EventData assets after migration."
+  ]
+}

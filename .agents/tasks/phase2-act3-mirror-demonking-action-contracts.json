@@ -1,0 +1,38 @@
+{
+  "id": "phase2-act3-mirror-demonking-action-contracts",
+  "lane": "combat-tests",
+  "task": "phase2-act3-mirror-demonking-action-contracts",
+  "goal": "Add focused PlayMode contract coverage for Act 3 MirrorAttack, MirrorDefense, and DemonKingCombo non-board enemy action branches.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/CombatBoardInterventionEventTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Combat.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"MirrorAttackUsesPlayerAttackSkillDamage|MirrorDefenseUsesPlayerDefenseSkillShield|DemonKingComboFirstPattern|DemonKingComboSecondPattern|FindObjectOfType|GameObject\\.Find|\\.Find\\(\" Assets/Tests/PlayMode/CombatBoardInterventionEventTests.cs Assets/_Project/Scripts/Combat",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; latest evidence .agents/evidence/20260602-182701-unity-mcp-stdio.md)",
+    "git diff --check"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-act3-mirror-demonking-action-contracts.md",
+  "open_questions": [
+    "Run CombatBoardInterventionEventTests through Unity MCP after stdio initialization recovers.",
+    "Add content/data owner review when Act 3 enemy assets are assigned, because this task only covers existing action code contracts."
+  ]
+}

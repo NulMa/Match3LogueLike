@@ -66,7 +66,7 @@ namespace Match3.Roguelike
             CurrentNode = node;
             _availableNodes.Clear();
             SaveManager.Save();
-            EventBus.Emit(new NodeSelectedEvent { Node = node });
+            EventBus.Emit(new NodeSelectedEvent { Node = node, StartsBattle = IsBattleNode(node) });
         }
 
         // ── 노드 완료 (전투 승리, 이벤트 처리, 상점 퇴장 등) ────────────
@@ -92,12 +92,14 @@ namespace Match3.Roguelike
                     CurrentAct++;
                     CurrentNode = null;
                     RefreshAvailableNodes();
+                    SaveManager.Save();
                     EventBus.Emit(new ActClearedEvent { Act = CurrentAct - 1 });
                 }
                 else
                 {
                     // 3 Act 전부 클리어
-                    EventBus.Emit(new RunEndEvent { IsVictory = true, GoldEarned = Gold });
+                    SaveManager.Save();
+                    EventBus.Emit(new RunCompletedEvent { IsVictory = true, GoldEarned = Gold });
                 }
                 return;
             }
@@ -105,6 +107,14 @@ namespace Match3.Roguelike
             RefreshAvailableNodes();
             SaveManager.Save();
             EventBus.Emit(new NodeCompletedEvent());
+        }
+
+        private static bool IsBattleNode(MapNode node)
+        {
+            return node != null
+                && (node.Type == NodeType.Combat
+                    || node.Type == NodeType.Elite
+                    || node.Type == NodeType.Boss);
         }
 
         // ── HP ────────────────────────────────────────────────────────────

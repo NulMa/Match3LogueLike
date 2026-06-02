@@ -1,0 +1,37 @@
+{
+  "id": "phase2-board-hostile-tile-regression-coverage",
+  "lane": "board-tests",
+  "task": "phase2-board-hostile-tile-regression-coverage",
+  "goal": "Add deterministic regression coverage for existing Cursed and Ice hostile tile behavior without changing production board logic.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Board.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (failed: timed out waiting for MCP initialize response)",
+    "Unity MCP PlayMode BoardInterventionSmokeTests (not completed: MCP initialize timeout)",
+    "Unity batchmode PlayMode BoardInterventionSmokeTests (not completed: project already open in Editor)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-board-hostile-tile-regression-coverage.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode BoardInterventionSmokeTests after Editor/MCP stdio recovers or after a clean Editor restart."
+  ]
+}

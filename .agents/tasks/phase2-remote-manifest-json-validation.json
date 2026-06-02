@@ -1,0 +1,39 @@
+{
+  "id": "phase2-remote-manifest-json-validation",
+  "lane": "core-remote-tests",
+  "task": "phase2-remote-manifest-json-validation",
+  "goal": "Add a versioned remote content manifest JSON parser and validator for the Phase 2 remote content pipeline, keeping the change code-only and covered by EditMode tests.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Core/Remote/**",
+    "Assets/Tests/EditMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Core.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "Temporary linked SDK compile for RemoteContentPipelineTests.cs",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout)",
+    "git diff --check"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-remote-manifest-json-validation.md",
+  "open_questions": [
+    "Retry Unity EditMode RemoteContentPipelineTests through MCP after stdio initialization recovers.",
+    "Boot/Addressables/Firebase owners should feed manifest JSON into RemoteContentManifestService once package/settings/scene ownership is assigned.",
+    "Decide later whether manifest URLs need environment/channel metadata beyond the current endpoint url/cache-key boundary."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "phase2-rest-node-empty-modifier-fallback",
+  "lane": "ui-roguelike-tests",
+  "task": "phase2-rest-node-empty-modifier-fallback",
+  "goal": "Handle the rest-node upgrade path when no compatible modifiers are available and cover completion/input unblock.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/UI/Map/**",
+    "Assets/Tests/PlayMode/**",
+    "Assets/Resources/localization/*.json",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-localization-json.ps1",
+    "git diff --check",
+    "Unity MCP PlayMode NodeOverlaySmokeTests (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-rest-node-empty-modifier-fallback.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode NodeOverlaySmokeTests after Editor/MCP stdio recovers."
+  ]
+}

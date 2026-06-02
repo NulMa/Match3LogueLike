@@ -1,0 +1,43 @@
+{
+  "id": "phase2-skill-catalog-expansion-savecatalog",
+  "lane": "data-scene-asset-single-owner",
+  "task": "phase2-skill-catalog-expansion-savecatalog",
+  "goal": "Expand the skill catalog from the current 6 SkillData assets toward the Phase 2 target of 15+ skills and wire SaveCatalog/unlockable skill references for reward progression.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/ScriptableObjects/Skills/**",
+    "Assets/Resources/SaveCatalog.asset",
+    "Assets/_Project/Scenes/BattleScreen.unity",
+    "Assets/**/*.meta",
+    "Assets/Tests/EditMode/SaveManagerPhase1SmokeTests.cs",
+    "Assets/Tests/PlayMode/SkillExecutorComputedSkillTests.cs",
+    "Assets/Tests/PlayMode/RewardOverlayTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**",
+    "documents/planning/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/UI/**",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-skill-catalog-expansion-savecatalog",
+    "dotnet build Match3.Data.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "Unity MCP read_console after asset import",
+    "Unity MCP EditMode SaveManagerPhase1SmokeTests",
+    "Unity MCP PlayMode SkillExecutorComputedSkillTests and RewardOverlayTests",
+    "Content audit: 15+ SkillData assets exist or any deficit is explicitly deferred with design rationale"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-skill-catalog-expansion-savecatalog.md",
+  "open_questions": [
+    "Confirm exact 15+ skill list and categories before bulk asset creation.",
+    "Confirm whether new skills require new Combat code or can be represented by existing SkillData fields/modifiers."
+  ]
+}

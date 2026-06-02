@@ -16,6 +16,7 @@ namespace Match3.UI
         [SerializeField] private Material        _uiMaterial;
         [SerializeField] private ModifierLibrary _modifierLibrary;
         [SerializeField] private SaveCatalog     _saveCatalog;
+        [SerializeField] private RelicLibrary    _relicLibrary;
         [SerializeField] private ShopConfig      _shopConfig;
         [SerializeField] private RelicDropConfig _relicDropConfig;
 
@@ -187,6 +188,14 @@ namespace Match3.UI
             var picks = ItemDropSystem.PickModifiersSeeded(
                 skill, _modifierLibrary, 5, _currentNode.NodeSeed ^ MapNode.SEED_REWARD);
 
+            if (picks.Count == 0)
+            {
+                MakeLabel(L.Get("node.rest.no_modifiers"), 30, 0.55f);
+                MakeBtn(L.Get("node.exit"), 0.15f, new Color(0.5f, 0.2f, 0.2f), Complete);
+                MakeBtn(L.Get("node.back"), 0.08f, new Color(0.35f, 0.35f, 0.35f), BuildRestSkillSelect);
+                return;
+            }
+
             float startY = 0.68f;
             float step   = 0.13f;
             for (int i = 0; i < picks.Count; i++)
@@ -224,19 +233,30 @@ namespace Match3.UI
             var data = _currentNode?.EventData;
             if (data == null) { BuildEventFallback(); return; }
 
-            MakeLabel(data.Title, 42, 0.88f);
-            if (!string.IsNullOrEmpty(data.Description))
-                MakeLabel(data.Description, 26, 0.76f);
+            string titleText = ResolveEventText(data.TitleKey, data.Title);
+            string descriptionText = ResolveEventText(data.DescriptionKey, data.Description);
+            MakeLabel(titleText, 42, 0.88f);
+            if (!string.IsNullOrEmpty(descriptionText))
+                MakeLabel(descriptionText, 26, 0.76f);
 
-            float startY = data.Description != null ? 0.63f : 0.70f;
+            float startY = !string.IsNullOrEmpty(descriptionText) ? 0.63f : 0.70f;
             float step   = 0.14f;
             for (int i = 0; i < data.Choices.Length; i++)
             {
                 var choice = data.Choices[i];
                 float y    = startY - i * step;
-                MakeBtn(choice.Label, y, ChoiceColor(choice.OutcomeType),
+                MakeBtn(ResolveEventText(choice.LabelKey, choice.Label), y, ChoiceColor(choice.OutcomeType),
                     () => ApplyEventOutcome(choice));
             }
+        }
+
+        private static string ResolveEventText(string key, string fallback)
+        {
+            if (string.IsNullOrEmpty(key))
+                return fallback;
+
+            string localized = L.Get(key);
+            return localized == key && !string.IsNullOrEmpty(fallback) ? fallback : localized;
         }
 
         private void BuildEventFallback()
@@ -269,7 +289,7 @@ namespace Match3.UI
                 case EventOutcomeType.GiveRandomRelic:
                 {
                     var picks = RelicDropSystem.PickRelicsSeeded(
-                        Resources.LoadAll<RelicData>("Relics"),
+                        RelicDropSystem.ResolveRelicPool(_relicLibrary),
                         1,
                         _currentNode.NodeSeed ^ 0x3F1A_2B4C,
                         _relicDropConfig);
@@ -281,18 +301,14 @@ namespace Match3.UI
                 case EventOutcomeType.GiveRandomSkill:
                 {
                     if (_saveCatalog == null) break;
-                    var pool = new List<SkillData>();
-                    foreach (var s in _saveCatalog.Skills)
-                    {
-                        if (s == null) continue;
-                        bool owned = false;
-                        foreach (var ps in RunManager.PlayerSkills)
-                            if (ps == s) { owned = true; break; }
-                        if (!owned) pool.Add(s);
-                    }
-                    if (pool.Count == 0) break;
-                    var rng = new System.Random(_currentNode.NodeSeed ^ 0x7C2D_5E6F);
-                    RunManager.AddSkill(pool[rng.Next(pool.Count)]);
+                    var picks = SkillRewardSystem.PickUnlockCandidatesSeeded(
+                        _saveCatalog.Skills,
+                        RunManager.PlayerSkills,
+                        RunState.UnlockedSkills,
+                        1,
+                        _currentNode.NodeSeed ^ 0x7C2D_5E6F);
+                    if (picks.Length > 0)
+                        RunManager.AddSkill(picks[0]);
                     break;
                 }
             }
@@ -335,7 +351,7 @@ namespace Match3.UI
                 if (_shopSold.Contains(item.Key)) continue;
 
                 bool canAfford = RunManager.Gold >= item.Price;
-                string label   = $"{item.Label}  [{item.Price}G]";
+                string label   = L.Get("node.shop.item_price", item.Label, item.Price);
 
                 if (canAfford)
                 {
@@ -371,17 +387,14 @@ namespace Match3.UI
             // 스킬 (플레이어 미보유 중 랜덤)
             if (_saveCatalog != null)
             {
-                var available = new List<SkillData>();
-                foreach (var s in _saveCatalog.Skills)
-                {
-                    if (s == null) continue;
-                    bool owned = false;
-                    foreach (var ps in RunManager.PlayerSkills)
-                        if (ps == s) { owned = true; break; }
-                    if (!owned) available.Add(s);
-                }
+                var skills = SkillRewardSystem.PickUnlockCandidatesSeeded(
+                    _saveCatalog.Skills,
+                    RunManager.PlayerSkills,
+                    RunState.UnlockedSkills,
+                    skillCount,
+                    seed ^ 0x5A1B_2C3D);
 
-                foreach (var skill in PickRandom(available, skillCount, seed ^ 0x5A1B_2C3D))
+                foreach (var skill in skills)
                 {
                     var captured = skill;
                     entries.Add(new ShopEntry
@@ -397,7 +410,7 @@ namespace Match3.UI
 
             // 유물 (미보유 중 랜덤)
             var relicPicks = RelicDropSystem.PickRelicsSeeded(
-                Resources.LoadAll<RelicData>("Relics"),
+                RelicDropSystem.ResolveRelicPool(_relicLibrary),
                 relicCount,
                 seed ^ 0x1F2E_3D4C,
                 _relicDropConfig);

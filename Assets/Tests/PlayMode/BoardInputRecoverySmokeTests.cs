@@ -94,6 +94,42 @@ namespace Match3.Tests
         }
 
         [Test]
+        public void PortraitViewportFitRaisesBoardOnlyWhenBottomMarginIsTooTight()
+        {
+            var method = typeof(BoardController).GetMethod(
+                "CalculatePortraitViewportFittedY",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(method);
+
+            float fitted = (float)method.Invoke(
+                null,
+                new object[] { -4f, 0f, 6.6f, 720, 1280, 0.85f, 0.58f, 0.395f });
+
+            Assert.That(fitted, Is.EqualTo(-3.5f).Within(0.001f));
+
+            float unchanged = (float)method.Invoke(
+                null,
+                new object[] { -3.3f, 0f, 6.6f, 720, 1280, 0.85f, 0.58f, 0.395f });
+
+            Assert.That(unchanged, Is.EqualTo(-3.3f).Within(0.001f));
+        }
+
+        [Test]
+        public void PortraitViewportFitDoesNotMoveLandscapeBoard()
+        {
+            var method = typeof(BoardController).GetMethod(
+                "CalculatePortraitViewportFittedY",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(method);
+
+            float fitted = (float)method.Invoke(
+                null,
+                new object[] { -4f, 0f, 6.6f, 1280, 720, 0.85f, 0.58f, 0.395f });
+
+            Assert.That(fitted, Is.EqualTo(-4f).Within(0.001f));
+        }
+
+        [Test]
         public void GameplayInputBlockersStackAndClearDragging()
         {
             EventBus.Clear();

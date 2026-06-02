@@ -6,5 +6,6 @@ namespace Match3.Core
     {
         public BoardTileType TileType;
         public int           Count;
+        public int           InitialCounter;
     }
 }

@@ -6,8 +6,10 @@ namespace Match3.Data
     public class EventData : ScriptableObject
     {
         public string    Title;
+        public string    TitleKey;
         [TextArea(2, 5)]
         public string    Description;
+        public string    DescriptionKey;
         public Sprite    Illustration;  // 이벤트 팝업 일러스트 (선택)
         public EventChoice[] Choices;
 
@@ -15,6 +17,7 @@ namespace Match3.Data
         public class EventChoice
         {
             public string           Label;
+            public string           LabelKey;
             public EventOutcomeType OutcomeType;
             public int              Value;             // 수치 (골드량, HP량, % 등)
             public EventOutcomeType SecondaryOutcome;  // 복합 결과 (없으면 None)

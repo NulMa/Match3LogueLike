@@ -1,0 +1,35 @@
+{
+  "id": "phase2-relic-combat-setup-effect-coverage",
+  "lane": "combat-tests",
+  "task": "phase2-relic-combat-setup-effect-coverage",
+  "goal": "Add focused PlayMode coverage for Phase 2 relic effects that feed CombatSetup, CombatManager startup behavior, skill execution, turn-end rewards, DoT ticks, and color carryover.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (failed: timed out waiting for MCP initialize response)",
+    "Unity MCP PlayMode RelicCombatSetupEffectTests (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-relic-combat-setup-effect-coverage.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode RelicCombatSetupEffectTests after Editor/MCP stdio recovers."
+  ]
+}

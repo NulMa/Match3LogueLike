@@ -1,0 +1,45 @@
+{
+  "id": "phase2-remote-data-service-override-foundation",
+  "lane": "core-remote-tests",
+  "task": "phase2-remote-data-service-override-foundation",
+  "goal": "Add a code-only RemoteDataService, RemoteConfigService, SOOverrideSystem, and RemoteContentPipeline foundation for Phase 2 remote balance JSON fallback, remote feature/config values, deterministic bootstrap application, and runtime EnemyData, SkillData, RelicData, shop, and drop-config overrides without touching packages, assets, scenes, prefabs, ProjectSettings, or .meta files.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Core/Remote/**",
+    "Assets/Tests/EditMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "Temporary linked SDK compile for RemoteDataService.cs, RemoteConfigService.cs, SOOverrideSystem.cs, and RemoteContentPipeline.cs",
+    "Temporary linked SDK compile for RemoteDataServiceTests.cs, RemoteConfigServiceTests.cs, and RemoteContentPipelineTests.cs",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-localization-json.ps1",
+    "rg \"FindObjectOfType|\\\\.Find\\\\(\" Assets/_Project/Scripts/Core Assets/_Project/Scripts/UI",
+    "git diff --check",
+    "Unity MCP EditMode RemoteDataServiceTests, RemoteConfigServiceTests, and RemoteContentPipelineTests (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-remote-data-service-override-foundation.md",
+  "open_questions": [
+    "Retry Unity MCP EditMode RemoteDataServiceTests, RemoteConfigServiceTests, and RemoteContentPipelineTests after Editor/MCP stdio recovers.",
+    "ResourceCost[] remote override remains intentionally deferred until SkillSlotUI and SkillExecutor cost-array behavior are covered together.",
+    "When a single scene/data owner is assigned, decide whether to add stable SO id fields or keep SO.name as the remote balance id.",
+    "Addressables, Firebase Remote Config, and Boot-scene wiring remain blocked on package/settings/scene ownership."
+  ]
+}

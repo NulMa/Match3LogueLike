@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Match3.Combat;
 using Match3.Core;
@@ -26,6 +27,7 @@ namespace Match3.UI
         private List<SkillInstance> _skills;
         private SkillData[]         _injectedUnlockableSkills;
         private SkillInstance       _pendingSkill;
+        private Coroutine           _pendingShowSkillChoice;
         private bool                _isInputBlocking;
 
         private const string INPUT_BLOCK_SOURCE = "ModifierReward";
@@ -46,6 +48,12 @@ namespace Match3.UI
 
         private void OnDisable()
         {
+            if (_pendingShowSkillChoice != null)
+            {
+                StopCoroutine(_pendingShowSkillChoice);
+                _pendingShowSkillChoice = null;
+            }
+
             EventBus.Unsubscribe<RunEndEvent>(OnRunEnd);
             EventBus.Unsubscribe<SkillsReadyEvent>(OnSkillsReady);
             EventBus.Unsubscribe<ModifierRewardCandidatesEvent>(OnRewardCandidates);
@@ -58,6 +66,15 @@ namespace Match3.UI
         private void OnRunEnd(RunEndEvent evt)
         {
             if (!evt.IsVictory) return;
+            if (_pendingShowSkillChoice != null)
+                StopCoroutine(_pendingShowSkillChoice);
+            _pendingShowSkillChoice = StartCoroutine(ShowSkillChoiceAfterRunEndDispatch());
+        }
+
+        private IEnumerator ShowSkillChoiceAfterRunEndDispatch()
+        {
+            yield return null;
+            _pendingShowSkillChoice = null;
             ShowSkillChoice();
         }
 
@@ -107,7 +124,7 @@ namespace Match3.UI
         private bool CreateUnlockChoiceButtons()
         {
             bool hasChoices = false;
-            var candidates = UnlockCandidates;
+            var candidates = ConsumeUnlockCandidates();
             if (candidates == null) return false;
 
             var blocked = BuildBlockedUnlockChoiceSet();
@@ -127,8 +144,12 @@ namespace Match3.UI
             return hasChoices;
         }
 
-        private SkillData[] UnlockCandidates =>
-            _injectedUnlockableSkills != null ? _injectedUnlockableSkills : _unlockableSkills;
+        private SkillData[] ConsumeUnlockCandidates()
+        {
+            var candidates = _injectedUnlockableSkills != null ? _injectedUnlockableSkills : _unlockableSkills;
+            _injectedUnlockableSkills = null;
+            return candidates;
+        }
 
         private HashSet<SkillData> BuildBlockedUnlockChoiceSet()
         {
@@ -155,7 +176,7 @@ namespace Match3.UI
         {
             _pendingSkill = skill;
 
-            var choices = ItemDropSystem.PickModifiers(skill.Base, _library, _dropConfig, 3);
+            var choices = ItemDropSystem.PickModifiers(skill.Base, _library, _dropConfig, ResolveModifierChoiceCount());
             if (choices.Count == 0) { Finish(skill, null); return; }
             ClearChildren(_cardRoot);
             foreach (var mod in choices)
@@ -172,6 +193,9 @@ namespace Match3.UI
         }
 
         private void OnModifierPicked(SkillModifierData mod) => Finish(_pendingSkill, mod);
+
+        private int ResolveModifierChoiceCount() =>
+            Mathf.Max(0, _dropConfig != null ? _dropConfig.ModifierChoiceCount : 3);
 
         // ── Step 2b: skill unlock path ───────────────────────────────────
 

@@ -1,0 +1,43 @@
+{
+  "id": "phase2-unity-runner-verification-recovery",
+  "lane": "verify-single-owner",
+  "task": "phase2-unity-runner-verification-recovery",
+  "goal": "Recover Unity MCP/runner verification and execute the pending Phase 2 EditMode, PlayMode, visual, and manual smoke evidence from a clean merge workspace.",
+  "base_ref": "main",
+  "allowed_paths": [
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    ".agents/evidence/screenshots/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/**",
+    "Assets/_Project/ScriptableObjects/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/**/*.asset",
+    "Assets/**/*.unity",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "git status --short --branch",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-tools.ps1",
+    "Unity MCP read_console succeeds through stdio",
+    "If MCP tools still fail before initialize/read_console, record the Internal Server Error transcript and avoid claiming Unity runner coverage",
+    "Unity MCP EditMode: RemoteDataServiceTests, RemoteConfigServiceTests, RemoteContentPipelineTests, SaveManagerPhase1SmokeTests, ItemDropWeightTests, LocalizationManagerRuntimeSmokeTests",
+    "Unity MCP PlayMode: BoardInterventionSmokeTests, CombatBoardInterventionEventTests, CombatPlayerDebuffEventTests, EnemySpecialBehaviorTests, RelicCombatSetupEffectTests, SkillExecutorComputedSkillTests, RewardOverlayTests, NodeOverlaySmokeTests, ShopFlowSmokeTests, PlayerStatusPanelTests, GeneratedBattleUiSmokeTests, AdManagerTests, InterstitialAdPolicyTests, BannerAdPolicyTests, AdEntitlementProviderTests",
+    "Exact portrait visual capture: BattleScreen/GemView at final exact 720x1280 and 1080x1920 after current board-fit changes; do not accept 720x1233 evidence as exact portrait closure",
+    "Manual smoke: Act 1 run length, gold income, shop affordability, swap-count feel, reward quality, map-to-combat transition visuals, reward/game-over portrait captures, and notched/tall Android safe-area pass"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-unity-runner-verification-recovery.md",
+  "open_questions": [
+    "Diagnose repeated stdio initialize timeout before claiming Unity runner verification; latest evidence before this split includes .agents/evidence/20260602-193614-unity-mcp-stdio.md and .agents/evidence/20260602-194254-unity-mcp-stdio.md.",
+    "MCP tools diagnostic .agents/evidence/20260602-195435-unity-mcp-tools.md shows mcp.server.exception_handler Internal Server Error before usable console response.",
+    "Six Unity.exe processes were running during the diagnostic; close/isolate Editor instances before batchmode unless ForceWhenEditorOpen is intentionally accepted.",
+    "Confirm whether batchmode tests are acceptable fallback if MCP stdio remains unavailable.",
+    "Confirm clean merge workspace path before running long visual/manual evidence capture."
+  ]
+}

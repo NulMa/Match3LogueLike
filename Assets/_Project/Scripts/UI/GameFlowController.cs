@@ -14,7 +14,9 @@ namespace Match3.UI
     {
         [SerializeField] private SkillData[]    _startingSkills;
         [SerializeField] private ActEnemyPool[] _enemyPools;
+        [SerializeField] private RelicLibrary _relicLibrary;
         [SerializeField] private RelicDropConfig _relicDropConfig;
+        [SerializeField] private ModifierDropConfig _modifierDropConfig;
         [SerializeField] private SaveCatalog _saveCatalog;
 
         public static GameFlowController Instance { get; private set; }
@@ -108,7 +110,7 @@ namespace Match3.UI
             {
                 // 스킬강화(ModifierRewardUI) 완료 후 유물 보상 표시 → OnModifierSelected에서 처리
                 EmitModifierRewardCandidates();
-                _pendingRelicChoices = PickRelics(3, RunManager.CurrentNode?.NodeSeed ?? 0);
+                _pendingRelicChoices = PickRelics(RunManager.CurrentNode?.NodeSeed ?? 0);
                 _pendingGoldEarned   = evt.GoldEarned;
                 _pendingPlayerHp     = evt.PlayerHpRemaining;
             }
@@ -140,20 +142,35 @@ namespace Match3.UI
 
         private void OnRelicAcquired(RelicAcquiredEvent evt)
         {
+            if (_pendingPlayerHp <= 0) return;
+
             RelicManager.AddRelic(evt.Relic);
-            if (_pendingPlayerHp > 0)
-            {
-                RunManager.SetHp(_pendingPlayerHp);
-                _pendingPlayerHp = 0;
-            }
+            RunManager.SetHp(_pendingPlayerHp);
+            _pendingPlayerHp = 0;
+            _pendingGoldEarned = 0;
+            MapNode completedNode = RunManager.CurrentNode;
             RunManager.CompleteCurrentNode(evt.GoldEarned);
+            if (IsBattleNode(completedNode))
+                EventBus.Emit(new BattleReturnedToMapEvent());
             SceneLoader.Load(SceneLoader.MAP_SCREEN);
         }
 
-        private RelicData[] PickRelics(int count, int seed)
+        private static bool IsBattleNode(MapNode node)
         {
-            var all = UnityEngine.Resources.LoadAll<RelicData>("Relics");
-            return RelicDropSystem.PickRelicsSeeded(all, count, seed ^ 0x7E1F_A3B2, _relicDropConfig);
+            return node != null
+                && (node.Type == NodeType.Combat
+                    || node.Type == NodeType.Elite
+                    || node.Type == NodeType.Boss);
+        }
+
+        private RelicData[] PickRelics(int seed)
+        {
+            var all = RelicDropSystem.ResolveRelicPool(_relicLibrary);
+            return RelicDropSystem.PickRelicsSeeded(
+                all,
+                ResolveRelicChoiceCount(),
+                seed ^ 0x7E1F_A3B2,
+                _relicDropConfig);
         }
 
         private void EmitModifierRewardCandidates()
@@ -166,10 +183,16 @@ namespace Match3.UI
                 catalog.Skills,
                 RunManager.PlayerSkills,
                 RunState.UnlockedSkills,
-                3,
+                ResolveUnlockSkillChoiceCount(),
                 (RunManager.CurrentNode?.NodeSeed ?? RunManager.Seed) ^ 0x51A7_2D3C);
 
             EventBus.Emit(new ModifierRewardCandidatesEvent { UnlockableSkills = candidates });
         }
+
+        private int ResolveRelicChoiceCount() =>
+            Mathf.Max(0, _relicDropConfig != null ? _relicDropConfig.RewardChoiceCount : 3);
+
+        private int ResolveUnlockSkillChoiceCount() =>
+            Mathf.Max(0, _modifierDropConfig != null ? _modifierDropConfig.UnlockSkillChoiceCount : 3);
     }
 }

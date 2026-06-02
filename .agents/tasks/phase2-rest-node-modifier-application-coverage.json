@@ -1,0 +1,34 @@
+{
+  "id": "phase2-rest-node-modifier-application-coverage",
+  "lane": "ui-roguelike-tests",
+  "task": "phase2-rest-node-modifier-application-coverage",
+  "goal": "Add no-asset PlayMode coverage that rest-node upgrade selection applies a modifier, completes the node, and unblocks input.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check",
+    "Unity MCP PlayMode NodeOverlaySmokeTests (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-rest-node-modifier-application-coverage.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode NodeOverlaySmokeTests after Editor/MCP stdio recovers."
+  ]
+}

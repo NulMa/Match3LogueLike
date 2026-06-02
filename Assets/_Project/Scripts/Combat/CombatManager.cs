@@ -66,7 +66,8 @@ namespace Match3.Combat
 
         private void Start()
         {
-            var enemyData = CombatSetup.PendingEnemy ?? _enemyData;
+            var pendingEnemy = CombatSetup.PendingEnemy;
+            var enemyData = pendingEnemy != null ? pendingEnemy : _enemyData;
             float hpMult  = CombatSetup.PendingNodeType == NodeType.Elite ? 1.5f : 1.0f;
             int  startShield   = CombatSetup.StartShieldBonus;
             int  swapBonus     = CombatSetup.SwapBonus;
@@ -162,12 +163,14 @@ namespace Match3.Combat
                 var colors = new[] { GemColor.Red, GemColor.Blue, GemColor.Green, GemColor.Yellow, GemColor.Purple };
                 var rndColor = colors[UnityEngine.Random.Range(0, colors.Length)];
                 _player.AddResource(rndColor, startResource);
+                EmitResourceChanged();
             }
 
             _executor = new SkillExecutor(_player, _enemy,
                 poisonOnHit, attackBonusPct, attackBonusPerHit,
                 healSkillBonus, poisonSkillBonus, shieldFlatBonus,
-                skillResourceBonus, skillHpCost, skillHpCostMult);
+                skillResourceBonus, skillHpCost, skillHpCostMult,
+                CheckBossPhaseTransition);
             _skills   = new List<SkillInstance>();
 
             // 기본 스킬 + 런 중 해금된 스킬 합산
@@ -347,9 +350,16 @@ namespace Match3.Combat
                 if (_enemy.ReviveExplodePending)
                 {
                     _enemy.ClearReviveExplode();
+                    EnemyData enemyData = _enemy.Data;
+                    EnemyActionData[] actionSequence = enemyData != null ? enemyData.ActionSequence : null;
+                    int baseExplosionDamage = actionSequence != null && actionSequence.Length > 0
+                        ? actionSequence[0].Value
+                        : 10;
+                    float explosionMultiplier = enemyData != null
+                        ? enemyData.ReviveExplosionMultiplier
+                        : 3f;
                     int explosionDmg = Mathf.RoundToInt(
-                        (_enemy.Data?.ActionSequence?.Length > 0 ? _enemy.Data.ActionSequence[0].Value : 10)
-                        * (_enemy.Data?.ReviveExplosionMultiplier ?? 3));
+                        baseExplosionDamage * explosionMultiplier);
                     _player.TakeDamage(explosionDmg);
                     EventBus.Emit(new DamageEvent { Amount = explosionDmg, IsToPlayer = true });
                     EventBus.Emit(new PlayerHpChangedEvent { CurrentHp = _player.CurrentHp, MaxHp = _player.MaxHp, Shield = _player.Shield });
@@ -367,12 +377,14 @@ namespace Match3.Combat
 
         private void HandlePreTurnSpecialBehaviors()
         {
-            var sb = _enemy.Data?.SpecialBehavior ?? EnemySpecialBehavior.None;
+            EnemyData enemyData = _enemy.Data;
+            var sb = enemyData != null ? enemyData.SpecialBehavior : EnemySpecialBehavior.None;
 
             // 보스 방어막 재생
             if (sb.HasFlag(EnemySpecialBehavior.BossShieldPhase) && _enemy.BossShieldHp > 0)
             {
-                int regen = Mathf.RoundToInt(_enemy.MaxHp * (_enemy.Data?.BossShieldRegenPercent ?? 0.05f));
+                float regenPercent = enemyData != null ? enemyData.BossShieldRegenPercent : 0.05f;
+                int regen = Mathf.RoundToInt(_enemy.MaxHp * regenPercent);
                 _enemy.RegenBossShield(regen);
             }
             // 보스 즉사 차징 카운트다운
@@ -387,7 +399,7 @@ namespace Match3.Combat
             // 방어막 흡수 (망령)
             if (sb.HasFlag(EnemySpecialBehavior.ShieldAbsorb) && _player.Shield > 0)
             {
-                int pct     = _enemy.Data?.ShieldAbsorbPercent ?? 50;
+                int pct     = enemyData != null ? enemyData.ShieldAbsorbPercent : 50;
                 int absorb  = Mathf.CeilToInt(_player.Shield * pct / 100f);
                 int actual  = _player.AbsorbShield(absorb);
                 if (actual > 0)
@@ -398,13 +410,12 @@ namespace Match3.Combat
             }
 
             // 용암 슬라임: HP 50% 이하 시 타일 생성
-            if (sb.HasFlag(EnemySpecialBehavior.SpawnTilesAtHalfHp)
-                && (float)_enemy.CurrentHp / _enemy.MaxHp <= 0.5f)
+            if (_enemy.TryConsumeHalfHpTileSpawn())
             {
                 EventBus.Emit(new SpawnBoardTileEvent
                 {
-                    TileType = _enemy.Data?.SpawnTileType ?? BoardTileType.Rock,
-                    Count    = _enemy.Data?.SpawnTileCount ?? 2,
+                    TileType = enemyData != null ? enemyData.SpawnTileType : BoardTileType.Rock,
+                    Count    = enemyData != null ? enemyData.SpawnTileCount : 2,
                 });
             }
 
@@ -461,7 +472,8 @@ namespace Match3.Combat
             int gold = 0;
             if (victory)
             {
-                gold = _enemy.Data?.GoldDrop ?? 0;
+                EnemyData enemyData = _enemy.Data;
+                gold = enemyData != null ? enemyData.GoldDrop : 0;
                 if (_goldPerUnusedGem > 0)
                 {
                     foreach (var kvp in _player.GetAccumulatedUnused())
@@ -482,7 +494,8 @@ namespace Match3.Combat
             var action = _enemy.CurrentAction;
             if (action == null) return;
 
-            var sb = _enemy.Data?.SpecialBehavior ?? EnemySpecialBehavior.None;
+            EnemyData enemyData = _enemy.Data;
+            var sb = enemyData != null ? enemyData.SpecialBehavior : EnemySpecialBehavior.None;
             ExecuteEnemyActionPayload(action, sb);
             if (action.SubAction != null)
                 ExecuteEnemyActionPayload(action.SubAction, sb);
@@ -505,7 +518,10 @@ namespace Match3.Combat
                     if (sb.HasFlag(EnemySpecialBehavior.EscalatingAttacks))
                         _enemy.AdvanceAttackCount();
                     if (sb.HasFlag(EnemySpecialBehavior.ReduceSkillGaugeOnAttack))
-                        _player.ReduceAllResources(_enemy.Data?.SkillGaugeReduceAmount ?? 2);
+                    {
+                        EnemyData enemyData = _enemy.Data;
+                        ReducePlayerSkillGauge(enemyData != null ? enemyData.SkillGaugeReduceAmount : 2);
+                    }
                     break;
                 }
 
@@ -517,7 +533,10 @@ namespace Match3.Combat
                     EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Poison, Stacks = stacks, IsToPlayer = true });
                     EmitPlayerStatusChanged();
                     if (sb.HasFlag(EnemySpecialBehavior.ReduceSkillGaugeOnAttack))
-                        _player.ReduceAllResources(_enemy.Data?.SkillGaugeReduceAmount ?? 2);
+                    {
+                        EnemyData enemyData = _enemy.Data;
+                        ReducePlayerSkillGauge(enemyData != null ? enemyData.SkillGaugeReduceAmount : 2);
+                    }
                     break;
                 }
 
@@ -564,12 +583,34 @@ namespace Match3.Combat
                     break;
 
                 case EnemyActionType.SpawnDecayTile:
-                    EventBus.Emit(new SpawnBoardTileEvent { TileType = BoardTileType.Decay, Count = action.Value });
+                    EventBus.Emit(new SpawnBoardTileEvent
+                    {
+                        TileType       = BoardTileType.Decay,
+                        Count          = action.Value,
+                        InitialCounter = action.SecondaryValue,
+                    });
                     break;
 
                 case EnemyActionType.SpawnIceTile:
                     EventBus.Emit(new SpawnBoardTileEvent { TileType = BoardTileType.Ice, Count = action.Value });
                     break;
+
+                case EnemyActionType.FloodGemColor:
+                {
+                    int count = action.SecondaryValue > 0 ? action.SecondaryValue : 1;
+                    EventBus.Emit(new GemConvertRequestEvent
+                    {
+                        TargetColor = ResolveEnemyActionGemColor(action.Value),
+                        Count       = count,
+                    });
+                    EventBus.Emit(new StatusEffectEvent
+                    {
+                        Type       = StatusEffectType.ColorFlood,
+                        Stacks     = count,
+                        IsToPlayer = true,
+                    });
+                    break;
+                }
 
                 case EnemyActionType.MirrorAttack:
                 {
@@ -629,8 +670,14 @@ namespace Match3.Combat
                     int sealDuration = action.SecondaryValue > 0 ? action.SecondaryValue : 2;
                     EventBus.Emit(new GemColorSealedEvent
                     {
-                        Color    = (GemColor)action.Value,
+                        Color    = ResolveEnemyActionGemColor(action.Value),
                         Duration = sealDuration,
+                    });
+                    EventBus.Emit(new StatusEffectEvent
+                    {
+                        Type       = StatusEffectType.ColorSeal,
+                        Stacks     = sealDuration,
+                        IsToPlayer = true,
                     });
                     break;
 
@@ -642,6 +689,13 @@ namespace Match3.Combat
         }
 
         // 적의 단일 타격 (공통 처리)
+        private static GemColor ResolveEnemyActionGemColor(int value)
+        {
+            if (value < (int)GemColor.Red || value > (int)GemColor.Rainbow)
+                return GemColor.Red;
+            return (GemColor)value;
+        }
+
         private void DoEnemyAttack(int baseValue, EnemySpecialBehavior sb)
         {
             int dmg = Mathf.FloorToInt(baseValue * _enemyChargeMult * (1f - _enemy.WeaknessPercent / 100f));
@@ -650,7 +704,11 @@ namespace Match3.Combat
             // 보스 방어막 검사 — 플레이어가 boss shield를 깰 때는 SkillExecutor 쪽에서 처리
             // 적이 공격할 때는 플레이어 방어막 체크
             if (sb.HasFlag(EnemySpecialBehavior.BonusDmgVsShield) && _player.Shield > 0)
-                dmg = Mathf.RoundToInt(dmg * (_enemy.Data?.BonusDmgMultiplier ?? 1.5f));
+            {
+                EnemyData enemyData = _enemy.Data;
+                float multiplier = enemyData != null ? enemyData.BonusDmgMultiplier : 1.5f;
+                dmg = Mathf.RoundToInt(dmg * multiplier);
+            }
 
             // LowHpDmgReduction: HP 20% 이하 시 받는 피해 감소
             if (_lowHpDmgReduction > 0 && _player.CurrentHp <= Mathf.RoundToInt(_player.MaxHp * 0.2f))
@@ -722,12 +780,37 @@ namespace Match3.Combat
                 ? new[] { action, action.SubAction }
                 : new[] { action };
 
-            int displayAtk = 0;
-            if (action.ActionType == EnemyActionType.Attack && action.Value > 0)
-                displayAtk = Mathf.Max(1, Mathf.FloorToInt(
-                    action.Value * _enemyChargeMult * (1f - _enemy.WeaknessPercent / 100f)));
+            int displayAtk = ResolveDisplayAttackValue(actions);
 
             EventBus.Emit(new EnemyCountdownChangedEvent { Actions = actions, DisplayAttackValue = displayAtk });
+        }
+
+        private int ResolveDisplayAttackValue(EnemyActionData[] actions)
+        {
+            if (actions == null || actions.Length == 0) return 0;
+
+            float chargeMult = _enemyChargeMult;
+            for (int i = 0; i < actions.Length; i++)
+            {
+                var action = actions[i];
+                if (action == null) continue;
+
+                if (action.ActionType == EnemyActionType.Buff)
+                {
+                    chargeMult = action.SecondaryValue > 0
+                        ? 1f + action.SecondaryValue / 100f
+                        : 2f;
+                    continue;
+                }
+
+                if (action.ActionType == EnemyActionType.Attack && action.Value > 0)
+                {
+                    return Mathf.Max(1, Mathf.FloorToInt(
+                        action.Value * chargeMult * (1f - _enemy.WeaknessPercent / 100f)));
+                }
+            }
+
+            return 0;
         }
 
         private void EmitEnemyStatusChanged()
@@ -750,6 +833,17 @@ namespace Match3.Combat
                 SkillCostBonus     = _player.SkillCostBonus,
                 SkillCostDuration  = _player.SkillCostBonusDuration,
             });
+        }
+
+        private void ReducePlayerSkillGauge(int amount)
+        {
+            _player.ReduceAllResources(amount);
+            EmitResourceChanged();
+        }
+
+        private void EmitResourceChanged()
+        {
+            EventBus.Emit(new ResourceChangedEvent { Resources = _player.Resources });
         }
 
         private void EmitSwapCount()
@@ -812,7 +906,9 @@ namespace Match3.Combat
         {
             // HealWithPlayerHeal (화염 골렘): 플레이어가 회복하면 적도 동량 회복
             if (!_enemy.IsAlive) return;
-            if (_enemy.Data?.SpecialBehavior.HasFlag(EnemySpecialBehavior.HealWithPlayerHeal) == true)
+            EnemyData enemyData = _enemy.Data;
+            if (enemyData != null
+                && enemyData.SpecialBehavior.HasFlag(EnemySpecialBehavior.HealWithPlayerHeal))
             {
                 _enemy.Heal(evt.Amount);
                 EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
@@ -824,7 +920,9 @@ namespace Match3.Combat
             // PoisonReflectOnHit (버섯 몬스터): 적이 피해 받을 때 플레이어에 독 1스택 반사
             if (evt.IsToPlayer) return;
             if (!_enemy.IsAlive) return;
-            if (_enemy.Data?.SpecialBehavior.HasFlag(EnemySpecialBehavior.PoisonReflectOnHit) == true)
+            EnemyData enemyData = _enemy.Data;
+            if (enemyData != null
+                && enemyData.SpecialBehavior.HasFlag(EnemySpecialBehavior.PoisonReflectOnHit))
             {
                 _player.ApplyPoison(1, 1);
                 EventBus.Emit(new StatusEffectEvent { Type = StatusEffectType.Poison, Stacks = 1, IsToPlayer = true });

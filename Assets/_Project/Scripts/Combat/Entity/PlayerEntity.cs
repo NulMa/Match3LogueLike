@@ -12,6 +12,8 @@ namespace Match3.Combat
         public int SwapsRemaining    { get; private set; }
         public int Shield            { get; private set; }
         public int TurnAttackBonus   { get; private set; }
+        private int _carriedTurnAttackBonus;
+        private int _carriedTurnAttackBonusTurns;
 
         private bool _swapCarryover;
         private int  _swapCarryoverMax; // 0 = 기본 SwapsPerTurn×2
@@ -81,8 +83,29 @@ namespace Match3.Combat
 
         public void AddBonusSwap(int amount) => SwapsRemaining += amount;
 
-        public void AddTurnAttackBonus(int amount) => TurnAttackBonus += amount;
-        public void ResetTurnAttackBonus()         => TurnAttackBonus  = 0;
+        public void AddTurnAttackBonus(int amount, int carryoverTurns = 0)
+        {
+            TurnAttackBonus += amount;
+            if (carryoverTurns <= 0 || amount <= 0)
+                return;
+
+            _carriedTurnAttackBonus += amount;
+            _carriedTurnAttackBonusTurns = Mathf.Max(_carriedTurnAttackBonusTurns, carryoverTurns);
+        }
+
+        public void ResetTurnAttackBonus()
+        {
+            if (_carriedTurnAttackBonusTurns > 0)
+            {
+                TurnAttackBonus = _carriedTurnAttackBonus;
+                _carriedTurnAttackBonusTurns--;
+                if (_carriedTurnAttackBonusTurns == 0)
+                    _carriedTurnAttackBonus = 0;
+                return;
+            }
+
+            TurnAttackBonus = 0;
+        }
 
         public void AddSwapsPerTurn(int delta)
         {
@@ -176,8 +199,8 @@ namespace Match3.Combat
 
         public void ApplyEnemyWeakness(int percent, int duration)
         {
-            _enemyWeaknessPercent  = percent;
-            _enemyWeaknessDuration = Mathf.Max(_enemyWeaknessDuration, duration);
+            _enemyWeaknessPercent  = Mathf.Max(_enemyWeaknessPercent, percent);
+            _enemyWeaknessDuration += duration;
         }
 
         public void ApplySkillCostIncrease(int amount, int duration)

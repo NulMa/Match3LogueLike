@@ -6,5 +6,6 @@ namespace Match3.Core
     public struct GemConvertRequestEvent
     {
         public GemColor TargetColor;
+        public int Count;
     }
 }

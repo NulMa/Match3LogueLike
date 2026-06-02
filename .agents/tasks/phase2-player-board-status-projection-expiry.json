@@ -1,0 +1,38 @@
+{
+  "id": "phase2-player-board-status-projection-expiry",
+  "lane": "ui-tests",
+  "task": "phase2-player-board-status-projection-expiry",
+  "goal": "Expire player HUD board-intervention status projections so ColorSeal and ColorFlood icons do not persist for the rest of combat.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/UI/Battle/PlayerHUDUI.cs",
+    "Assets/Tests/PlayMode/PlayerStatusPanelTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.UI.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"FindObjectOfType|FindObjectsOfType|\\\\.Find\\\\(\" Assets/_Project/Scripts -g \"*.cs\" (no matches)",
+    "git diff --check -- Assets/_Project/Scripts/UI/Battle/PlayerHUDUI.cs Assets/Tests/PlayMode/PlayerStatusPanelTests.cs",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout; latest evidence .agents/evidence/20260602-192053-unity-mcp-stdio.md)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-player-board-status-projection-expiry.md",
+  "open_questions": [
+    "Run PlayerStatusPanelTests through Unity MCP/PlayMode after stdio initialization recovers."
+  ]
+}

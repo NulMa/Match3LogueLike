@@ -13,21 +13,10 @@ namespace Match3.Board
         public GemColorData Data { get; private set; }
 
         private SpriteRenderer _spriteRenderer;
-        private SpriteRenderer _rimRenderer;
-        private SpriteRenderer _highlightRenderer;
-        private SpriteRenderer _shineRenderer;
-        private SpriteRenderer _colorGlyphRenderer;
-        private SpriteRenderer _specialMarkerRenderer;
-        private SpriteRenderer _tileRenderer;
-        private SpriteRenderer _tileGlyphRenderer;
+        private GemView        _view;
         private Vector3        _originalScale;
         private Sprite         _overrideIcon;
         private bool           _isDestroying;
-        private bool           _highlightActive;
-        private float          _shinePhase;
-        private float          _highlightPhase;
-
-        private const float HIGHLIGHT_PULSE_SPEED = 5.5f;
 
         public BoardTileType TileType    { get; private set; }
         public bool          HasTile     { get; private set; }
@@ -37,88 +26,12 @@ namespace Match3.Board
         {
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _originalScale  = transform.localScale;
-            CreateRim();
-            CreateHighlight();
-            CreateShine();
-            CreateColorGlyph();
-            CreateSpecialMarker();
-            CreateTileOverlay();
-            _shinePhase = Random.Range(0f, Mathf.PI * 2f);
+            _view = new GemView(transform, _spriteRenderer);
         }
 
         private void Update()
         {
-            UpdateShine();
-            UpdateHighlight();
-        }
-
-        private void CreateRim()
-        {
-            var go = new GameObject("Rim");
-            go.transform.SetParent(transform, false);
-            go.transform.localScale    = Vector3.one * 1.08f;
-            go.transform.localPosition = Vector3.zero;
-
-            _rimRenderer              = go.AddComponent<SpriteRenderer>();
-            _rimRenderer.sprite       = GemRimSprite;
-            _rimRenderer.color        = new UnityEngine.Color(0.03f, 0.04f, 0.06f, 0.72f);
-            _rimRenderer.sortingOrder = _spriteRenderer.sortingOrder - 1;
-            go.SetActive(true);
-        }
-
-        private void CreateHighlight()
-        {
-            var go = new GameObject("Highlight");
-            go.transform.SetParent(transform, false);
-            go.transform.localScale    = Vector3.one * 1.28f;
-            go.transform.localPosition = Vector3.zero;
-
-            _highlightRenderer              = go.AddComponent<SpriteRenderer>();
-            _highlightRenderer.sprite       = RingSprite;
-            _highlightRenderer.color        = new UnityEngine.Color(0.26f, 0.92f, 1f, 0.88f);
-            _highlightRenderer.sortingOrder = _spriteRenderer.sortingOrder + 6;
-            go.SetActive(false);
-        }
-
-        private void CreateShine()
-        {
-            var go = new GameObject("Shine");
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition    = new Vector3(-0.16f, 0.18f, 0f);
-            go.transform.localScale       = new Vector3(0.22f, 0.12f, 1f);
-
-            _shineRenderer              = go.AddComponent<SpriteRenderer>();
-            _shineRenderer.sprite       = ShineSprite;
-            _shineRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0.14f);
-            _shineRenderer.sortingOrder = _spriteRenderer.sortingOrder + 3;
-            go.SetActive(true);
-        }
-
-        private void CreateColorGlyph()
-        {
-            var go = new GameObject("ColorGlyph");
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = new Vector3(-0.25f, -0.24f, 0f);
-            go.transform.localScale    = Vector3.one * 0.36f;
-
-            _colorGlyphRenderer              = go.AddComponent<SpriteRenderer>();
-            _colorGlyphRenderer.sprite       = RedGlyphSprite;
-            _colorGlyphRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0.92f);
-            _colorGlyphRenderer.sortingOrder = _spriteRenderer.sortingOrder + 4;
-            go.SetActive(false);
-        }
-
-        private void CreateSpecialMarker()
-        {
-            var go = new GameObject("SpecialMarker");
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = Vector3.zero;
-
-            _specialMarkerRenderer              = go.AddComponent<SpriteRenderer>();
-            _specialMarkerRenderer.sprite       = SpecialCrossSprite;
-            _specialMarkerRenderer.color        = new UnityEngine.Color(1f, 0.94f, 0.28f, 0.92f);
-            _specialMarkerRenderer.sortingOrder = _spriteRenderer.sortingOrder + 5;
-            go.SetActive(false);
+            _view?.Update(_isDestroying, Data != null);
         }
 
         // ── Initialize / Special ─────────────────────────────────────────
@@ -138,52 +51,18 @@ namespace Match3.Board
             RefreshVisual();
         }
 
-        private void CreateTileOverlay()
-        {
-            var go = new GameObject("TileOverlay");
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = Vector3.zero;
-            go.transform.localScale    = Vector3.one * 1.06f;
-            _tileRenderer              = go.AddComponent<SpriteRenderer>();
-            _tileRenderer.sprite       = TileFrameSprite;
-            _tileRenderer.sortingOrder = _spriteRenderer.sortingOrder + 2;
-            go.SetActive(false);
-
-            var glyph = new GameObject("TileGlyph");
-            glyph.transform.SetParent(transform, false);
-            glyph.transform.localPosition = new Vector3(0.28f, -0.28f, 0f);
-            glyph.transform.localScale    = Vector3.one * 0.3f;
-            _tileGlyphRenderer              = glyph.AddComponent<SpriteRenderer>();
-            _tileGlyphRenderer.sprite       = TileRockGlyphSprite;
-            _tileGlyphRenderer.sortingOrder = _spriteRenderer.sortingOrder + 7;
-            glyph.SetActive(false);
-        }
-
         public void SetTile(BoardTileType type, int counter = 0)
         {
             HasTile     = true;
             TileType    = type;
             TileCounter = counter;
-            if (_tileRenderer != null)
-            {
-                _tileRenderer.color = TileColor(type);
-                _tileRenderer.gameObject.SetActive(true);
-            }
-            if (_tileGlyphRenderer != null)
-            {
-                _tileGlyphRenderer.sprite = TileGlyphSprite(type);
-                _tileGlyphRenderer.color = TileGlyphColor(type);
-                _tileGlyphRenderer.gameObject.SetActive(true);
-            }
+            _view?.SetTile(type);
         }
 
         public void ClearTile()
         {
             HasTile = false;
-            if (_tileRenderer != null)
-                _tileRenderer.gameObject.SetActive(false);
-            if (_tileGlyphRenderer != null)
-                _tileGlyphRenderer.gameObject.SetActive(false);
+            _view?.ClearTile();
         }
 
         public bool TickDecay()
@@ -193,7 +72,7 @@ namespace Match3.Board
             return TileCounter <= 0;
         }
 
-        private static UnityEngine.Color TileColor(BoardTileType type) => type switch
+        internal static UnityEngine.Color TileColor(BoardTileType type) => type switch
         {
             BoardTileType.Rock   => new UnityEngine.Color(0.42f, 0.42f, 0.42f, 0.86f),
             BoardTileType.Ice    => new UnityEngine.Color(0.46f, 0.86f, 1.00f, 0.82f),
@@ -202,7 +81,7 @@ namespace Match3.Board
             _                    => UnityEngine.Color.clear,
         };
 
-        private static UnityEngine.Color TileGlyphColor(BoardTileType type) => type switch
+        internal static UnityEngine.Color TileGlyphColor(BoardTileType type) => type switch
         {
             BoardTileType.Rock   => new UnityEngine.Color(0.18f, 0.18f, 0.18f, 0.95f),
             BoardTileType.Ice    => new UnityEngine.Color(0.82f, 0.98f, 1.00f, 0.95f),
@@ -215,10 +94,7 @@ namespace Match3.Board
 
         public void SetHighlight(bool active)
         {
-            _highlightActive = active;
-            _highlightPhase  = 0f;
-            if (_highlightRenderer != null)
-                _highlightRenderer.gameObject.SetActive(active);
+            _view?.SetHighlight(active);
         }
 
         // ── Destroy animation ────────────────────────────────────────────
@@ -236,7 +112,7 @@ namespace Match3.Board
         private IEnumerator DestroyRoutine(System.Action onComplete, int matchSize, int chainIndex)
         {
             _isDestroying = true;
-            SetShineVisible(false);
+            _view?.SetShineVisible(false);
             SpawnMatchBurst(matchSize, chainIndex);
 
             const float DURATION = 0.14f;
@@ -262,9 +138,9 @@ namespace Match3.Board
         {
             _isDestroying        = false;
             transform.localScale = _originalScale;
-            _shinePhase          = Random.Range(0f, Mathf.PI * 2f);
-            SetShineVisible(false);
-            SetSpecialMarkerVisible(false);
+            _view?.ResetShinePhase();
+            _view?.SetShineVisible(false);
+            _view?.SetSpecialMarkerVisible(false);
         }
 
         public void OnDespawn()
@@ -273,47 +149,13 @@ namespace Match3.Board
             GemType       = GemType.Normal;
             _overrideIcon = null;
             SetHighlight(false);
-            SetShineVisible(false);
-            SetSpecialMarkerVisible(false);
+            _view?.SetShineVisible(false);
+            _view?.SetSpecialMarkerVisible(false);
             ClearTile();
             transform.localScale = _originalScale;
         }
 
         // ── Visual ───────────────────────────────────────────────────────
-
-        private void UpdateShine()
-        {
-            if (_shineRenderer == null || _isDestroying || Data == null)
-            {
-                SetShineVisible(false);
-                return;
-            }
-
-            if (!_shineRenderer.gameObject.activeSelf)
-                _shineRenderer.gameObject.SetActive(true);
-
-            float pulse = (Mathf.Sin(Time.time * 1.6f + _shinePhase) + 1f) * 0.5f;
-            float alpha = Mathf.Lerp(0.08f, 0.15f, pulse);
-            float scale = Mathf.Lerp(0.96f, 1.04f, pulse);
-            _shineRenderer.transform.localScale = new Vector3(0.22f * scale, 0.12f * scale, 1f);
-            _shineRenderer.color = new UnityEngine.Color(1f, 1f, 1f, alpha);
-        }
-
-        private void UpdateHighlight()
-        {
-            if (!_highlightActive || _highlightRenderer == null) return;
-
-            _highlightPhase += Time.deltaTime * HIGHLIGHT_PULSE_SPEED;
-            float pulse = (Mathf.Sin(_highlightPhase) + 1f) * 0.5f;
-            _highlightRenderer.transform.localScale = Vector3.one * Mathf.Lerp(1.18f, 1.34f, pulse);
-            _highlightRenderer.color = new UnityEngine.Color(0.26f, 0.92f, 1f, Mathf.Lerp(0.56f, 0.96f, pulse));
-        }
-
-        private void SetShineVisible(bool visible)
-        {
-            if (_shineRenderer != null)
-                _shineRenderer.gameObject.SetActive(visible);
-        }
 
         private void SpawnMatchBurst(int matchSize, int chainIndex)
         {
@@ -358,92 +200,7 @@ namespace Match3.Board
         private void RefreshVisual()
         {
             if (Data == null) return;
-
-            Sprite icon = _overrideIcon != null ? _overrideIcon : Data.Icon;
-            bool hasIcon = icon != null;
-            if (icon != null)
-            {
-                _spriteRenderer.sprite = icon;
-                _spriteRenderer.color  = SpecialTint(GemType, UnityEngine.Color.white);
-            }
-            else
-            {
-                _spriteRenderer.sprite = FallbackSprite;
-                _spriteRenderer.color  = SpecialTint(GemType, GetDebugColor(Color));
-            }
-
-            ConfigureColorGlyph(hasIcon);
-
-            if (!_isDestroying)
-                SetShineVisible(true);
-
-            ConfigureSpecialMarker();
-        }
-
-        private void ConfigureColorGlyph(bool hasIcon)
-        {
-            if (_colorGlyphRenderer == null) return;
-
-            if (hasIcon)
-            {
-                _colorGlyphRenderer.gameObject.SetActive(false);
-                return;
-            }
-
-            _colorGlyphRenderer.sprite = ColorGlyphSprite(Color);
-            _colorGlyphRenderer.color = GlyphColor(Color);
-            _colorGlyphRenderer.gameObject.SetActive(true);
-        }
-
-        private static UnityEngine.Color SpecialTint(GemType type, UnityEngine.Color base_) =>
-            type switch
-            {
-                GemType.CrossH  => UnityEngine.Color.Lerp(base_, UnityEngine.Color.white, 0.45f),
-                GemType.CrossV  => UnityEngine.Color.Lerp(base_, UnityEngine.Color.white, 0.45f),
-                GemType.Rainbow => new UnityEngine.Color(0.95f, 0.95f, 1f),
-                _               => base_,
-            };
-
-        private void ConfigureSpecialMarker()
-        {
-            if (_specialMarkerRenderer == null) return;
-
-            switch (GemType)
-            {
-                case GemType.CrossH:
-                    _specialMarkerRenderer.sprite = SpecialCrossSprite;
-                    _specialMarkerRenderer.transform.localRotation = Quaternion.identity;
-                    _specialMarkerRenderer.transform.localScale = new Vector3(0.82f, 0.2f, 1f);
-                    _specialMarkerRenderer.color = new UnityEngine.Color(1f, 0.96f, 0.34f, 0.9f);
-                    _specialMarkerRenderer.gameObject.SetActive(true);
-                    break;
-
-                case GemType.CrossV:
-                    _specialMarkerRenderer.sprite = SpecialCrossSprite;
-                    _specialMarkerRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                    _specialMarkerRenderer.transform.localScale = new Vector3(0.82f, 0.2f, 1f);
-                    _specialMarkerRenderer.color = new UnityEngine.Color(1f, 0.96f, 0.34f, 0.9f);
-                    _specialMarkerRenderer.gameObject.SetActive(true);
-                    break;
-
-                case GemType.Rainbow:
-                    _specialMarkerRenderer.sprite = RainbowRingSprite;
-                    _specialMarkerRenderer.transform.localRotation = Quaternion.identity;
-                    _specialMarkerRenderer.transform.localScale = Vector3.one * 0.92f;
-                    _specialMarkerRenderer.color = new UnityEngine.Color(0.88f, 0.95f, 1f, 0.95f);
-                    _specialMarkerRenderer.gameObject.SetActive(true);
-                    break;
-
-                default:
-                    SetSpecialMarkerVisible(false);
-                    break;
-            }
-        }
-
-        private void SetSpecialMarkerVisible(bool visible)
-        {
-            if (_specialMarkerRenderer != null)
-                _specialMarkerRenderer.gameObject.SetActive(visible);
+            _view?.Refresh(Color, GemType, Data, _overrideIcon, _isDestroying);
         }
 
         // ── Fallback sprite ───────────────────────────────────────────────
@@ -468,7 +225,7 @@ namespace Match3.Board
         private static ObjectPool<GemBurstParticle> _burstPool;
         private static GameObject _burstPoolRoot;
 
-        private static Sprite FallbackSprite
+        internal static Sprite FallbackSprite
         {
             get
             {
@@ -483,7 +240,7 @@ namespace Match3.Board
             }
         }
 
-        private static Sprite GemRimSprite
+        internal static Sprite GemRimSprite
         {
             get
             {
@@ -493,7 +250,7 @@ namespace Match3.Board
             }
         }
 
-        private static Sprite RingSprite
+        internal static Sprite RingSprite
         {
             get
             {
@@ -503,7 +260,7 @@ namespace Match3.Board
             }
         }
 
-        private static Sprite ShineSprite
+        internal static Sprite ShineSprite
         {
             get
             {
@@ -529,7 +286,7 @@ namespace Match3.Board
             }
         }
 
-        private static Sprite ColorGlyphSprite(GemColor color) => color switch
+        internal static Sprite ColorGlyphSprite(GemColor color) => color switch
         {
             GemColor.Blue   => BlueGlyphSprite,
             GemColor.Green  => GreenGlyphSprite,
@@ -539,7 +296,7 @@ namespace Match3.Board
             _               => RedGlyphSprite,
         };
 
-        private static UnityEngine.Color GlyphColor(GemColor color) => color switch
+        internal static UnityEngine.Color GlyphColor(GemColor color) => color switch
         {
             GemColor.Yellow => new UnityEngine.Color(0.12f, 0.10f, 0.02f, 0.92f),
             GemColor.White  => new UnityEngine.Color(0.12f, 0.13f, 0.16f, 0.92f),
@@ -606,7 +363,7 @@ namespace Match3.Board
             }
         }
 
-        private static Sprite TileFrameSprite
+        internal static Sprite TileFrameSprite
         {
             get
             {
@@ -616,7 +373,7 @@ namespace Match3.Board
             }
         }
 
-        private static Sprite SpecialCrossSprite
+        internal static Sprite SpecialCrossSprite
         {
             get
             {
@@ -626,7 +383,7 @@ namespace Match3.Board
             }
         }
 
-        private static Sprite RainbowRingSprite
+        internal static Sprite RainbowRingSprite
         {
             get
             {
@@ -636,7 +393,7 @@ namespace Match3.Board
             }
         }
 
-        private static Sprite TileGlyphSprite(BoardTileType type) => type switch
+        internal static Sprite TileGlyphSprite(BoardTileType type) => type switch
         {
             BoardTileType.Ice    => TileIceGlyphSprite,
             BoardTileType.Cursed => TileCursedGlyphSprite,
@@ -947,6 +704,293 @@ namespace Match3.Board
             if (particle == null || _burstPool == null) return;
             _burstPool.Release(particle);
         }
+
+    }
+
+    internal sealed class GemView
+    {
+        private const float HIGHLIGHT_PULSE_SPEED = 5.5f;
+
+        private readonly SpriteRenderer _baseRenderer;
+        private SpriteRenderer _rimRenderer;
+        private SpriteRenderer _highlightRenderer;
+        private SpriteRenderer _shineRenderer;
+        private SpriteRenderer _colorGlyphRenderer;
+        private SpriteRenderer _specialMarkerRenderer;
+        private SpriteRenderer _tileRenderer;
+        private SpriteRenderer _tileGlyphRenderer;
+        private bool _highlightActive;
+        private float _shinePhase;
+        private float _highlightPhase;
+
+        internal GemView(Transform root, SpriteRenderer baseRenderer)
+        {
+            _baseRenderer = baseRenderer;
+            CreateRim(root);
+            CreateHighlight(root);
+            CreateShine(root);
+            CreateColorGlyph(root);
+            CreateSpecialMarker(root);
+            CreateTileOverlay(root);
+            ResetShinePhase();
+        }
+
+        internal void Update(bool isDestroying, bool hasData)
+        {
+            UpdateShine(isDestroying, hasData);
+            UpdateHighlight();
+        }
+
+        internal void Refresh(GemColor color, GemType gemType, GemColorData data, Sprite overrideIcon, bool isDestroying)
+        {
+            if (data == null || _baseRenderer == null) return;
+
+            Sprite icon = overrideIcon != null ? overrideIcon : data.Icon;
+            bool hasIcon = icon != null;
+            if (icon != null)
+            {
+                _baseRenderer.sprite = icon;
+                _baseRenderer.color  = SpecialTint(gemType, UnityEngine.Color.white);
+            }
+            else
+            {
+                _baseRenderer.sprite = Gem.FallbackSprite;
+                _baseRenderer.color  = SpecialTint(gemType, GetDebugColor(color));
+            }
+
+            ConfigureColorGlyph(color, hasIcon);
+
+            if (!isDestroying)
+                SetShineVisible(true);
+
+            ConfigureSpecialMarker(gemType);
+        }
+
+        internal void SetTile(BoardTileType type)
+        {
+            if (_tileRenderer != null)
+            {
+                _tileRenderer.color = Gem.TileColor(type);
+                _tileRenderer.gameObject.SetActive(true);
+            }
+            if (_tileGlyphRenderer != null)
+            {
+                _tileGlyphRenderer.sprite = Gem.TileGlyphSprite(type);
+                _tileGlyphRenderer.color = Gem.TileGlyphColor(type);
+                _tileGlyphRenderer.gameObject.SetActive(true);
+            }
+        }
+
+        internal void ClearTile()
+        {
+            if (_tileRenderer != null)
+                _tileRenderer.gameObject.SetActive(false);
+            if (_tileGlyphRenderer != null)
+                _tileGlyphRenderer.gameObject.SetActive(false);
+        }
+
+        internal void SetHighlight(bool active)
+        {
+            _highlightActive = active;
+            _highlightPhase  = 0f;
+            if (_highlightRenderer != null)
+                _highlightRenderer.gameObject.SetActive(active);
+        }
+
+        internal void SetShineVisible(bool visible)
+        {
+            if (_shineRenderer != null)
+                _shineRenderer.gameObject.SetActive(visible);
+        }
+
+        internal void SetSpecialMarkerVisible(bool visible)
+        {
+            if (_specialMarkerRenderer != null)
+                _specialMarkerRenderer.gameObject.SetActive(visible);
+        }
+
+        internal void ResetShinePhase()
+        {
+            _shinePhase = Random.Range(0f, Mathf.PI * 2f);
+        }
+
+        private void CreateRim(Transform root)
+        {
+            var go = new GameObject("Rim");
+            go.transform.SetParent(root, false);
+            go.transform.localScale    = Vector3.one * 1.08f;
+            go.transform.localPosition = Vector3.zero;
+
+            _rimRenderer              = go.AddComponent<SpriteRenderer>();
+            _rimRenderer.sprite       = Gem.GemRimSprite;
+            _rimRenderer.color        = new UnityEngine.Color(0.03f, 0.04f, 0.06f, 0.72f);
+            _rimRenderer.sortingOrder = _baseRenderer.sortingOrder - 1;
+            go.SetActive(true);
+        }
+
+        private void CreateHighlight(Transform root)
+        {
+            var go = new GameObject("Highlight");
+            go.transform.SetParent(root, false);
+            go.transform.localScale    = Vector3.one * 1.28f;
+            go.transform.localPosition = Vector3.zero;
+
+            _highlightRenderer              = go.AddComponent<SpriteRenderer>();
+            _highlightRenderer.sprite       = Gem.RingSprite;
+            _highlightRenderer.color        = new UnityEngine.Color(0.26f, 0.92f, 1f, 0.88f);
+            _highlightRenderer.sortingOrder = _baseRenderer.sortingOrder + 6;
+            go.SetActive(false);
+        }
+
+        private void CreateShine(Transform root)
+        {
+            var go = new GameObject("Shine");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = new Vector3(-0.16f, 0.18f, 0f);
+            go.transform.localScale    = new Vector3(0.22f, 0.12f, 1f);
+
+            _shineRenderer              = go.AddComponent<SpriteRenderer>();
+            _shineRenderer.sprite       = Gem.ShineSprite;
+            _shineRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0.14f);
+            _shineRenderer.sortingOrder = _baseRenderer.sortingOrder + 3;
+            go.SetActive(true);
+        }
+
+        private void CreateColorGlyph(Transform root)
+        {
+            var go = new GameObject("ColorGlyph");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = new Vector3(-0.25f, -0.24f, 0f);
+            go.transform.localScale    = Vector3.one * 0.36f;
+
+            _colorGlyphRenderer              = go.AddComponent<SpriteRenderer>();
+            _colorGlyphRenderer.sprite       = Gem.ColorGlyphSprite(GemColor.Red);
+            _colorGlyphRenderer.color        = new UnityEngine.Color(1f, 1f, 1f, 0.92f);
+            _colorGlyphRenderer.sortingOrder = _baseRenderer.sortingOrder + 4;
+            go.SetActive(false);
+        }
+
+        private void CreateSpecialMarker(Transform root)
+        {
+            var go = new GameObject("SpecialMarker");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = Vector3.zero;
+
+            _specialMarkerRenderer              = go.AddComponent<SpriteRenderer>();
+            _specialMarkerRenderer.sprite       = Gem.SpecialCrossSprite;
+            _specialMarkerRenderer.color        = new UnityEngine.Color(1f, 0.94f, 0.28f, 0.92f);
+            _specialMarkerRenderer.sortingOrder = _baseRenderer.sortingOrder + 5;
+            go.SetActive(false);
+        }
+
+        private void CreateTileOverlay(Transform root)
+        {
+            var go = new GameObject("TileOverlay");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localScale    = Vector3.one * 1.06f;
+            _tileRenderer              = go.AddComponent<SpriteRenderer>();
+            _tileRenderer.sprite       = Gem.TileFrameSprite;
+            _tileRenderer.sortingOrder = _baseRenderer.sortingOrder + 2;
+            go.SetActive(false);
+
+            var glyph = new GameObject("TileGlyph");
+            glyph.transform.SetParent(root, false);
+            glyph.transform.localPosition = new Vector3(0.28f, -0.28f, 0f);
+            glyph.transform.localScale    = Vector3.one * 0.3f;
+            _tileGlyphRenderer              = glyph.AddComponent<SpriteRenderer>();
+            _tileGlyphRenderer.sprite       = Gem.TileGlyphSprite(BoardTileType.Rock);
+            _tileGlyphRenderer.sortingOrder = _baseRenderer.sortingOrder + 7;
+            glyph.SetActive(false);
+        }
+
+        private void UpdateShine(bool isDestroying, bool hasData)
+        {
+            if (_shineRenderer == null || isDestroying || !hasData)
+            {
+                SetShineVisible(false);
+                return;
+            }
+
+            if (!_shineRenderer.gameObject.activeSelf)
+                _shineRenderer.gameObject.SetActive(true);
+
+            float pulse = (Mathf.Sin(Time.time * 1.6f + _shinePhase) + 1f) * 0.5f;
+            float alpha = Mathf.Lerp(0.08f, 0.15f, pulse);
+            float scale = Mathf.Lerp(0.96f, 1.04f, pulse);
+            _shineRenderer.transform.localScale = new Vector3(0.22f * scale, 0.12f * scale, 1f);
+            _shineRenderer.color = new UnityEngine.Color(1f, 1f, 1f, alpha);
+        }
+
+        private void UpdateHighlight()
+        {
+            if (!_highlightActive || _highlightRenderer == null) return;
+
+            _highlightPhase += Time.deltaTime * HIGHLIGHT_PULSE_SPEED;
+            float pulse = (Mathf.Sin(_highlightPhase) + 1f) * 0.5f;
+            _highlightRenderer.transform.localScale = Vector3.one * Mathf.Lerp(1.18f, 1.34f, pulse);
+            _highlightRenderer.color = new UnityEngine.Color(0.26f, 0.92f, 1f, Mathf.Lerp(0.56f, 0.96f, pulse));
+        }
+
+        private void ConfigureColorGlyph(GemColor color, bool hasIcon)
+        {
+            if (_colorGlyphRenderer == null) return;
+
+            if (hasIcon)
+            {
+                _colorGlyphRenderer.gameObject.SetActive(false);
+                return;
+            }
+
+            _colorGlyphRenderer.sprite = Gem.ColorGlyphSprite(color);
+            _colorGlyphRenderer.color = Gem.GlyphColor(color);
+            _colorGlyphRenderer.gameObject.SetActive(true);
+        }
+
+        private void ConfigureSpecialMarker(GemType gemType)
+        {
+            if (_specialMarkerRenderer == null) return;
+
+            switch (gemType)
+            {
+                case GemType.CrossH:
+                    _specialMarkerRenderer.sprite = Gem.SpecialCrossSprite;
+                    _specialMarkerRenderer.transform.localRotation = Quaternion.identity;
+                    _specialMarkerRenderer.transform.localScale = new Vector3(0.82f, 0.2f, 1f);
+                    _specialMarkerRenderer.color = new UnityEngine.Color(1f, 0.96f, 0.34f, 0.9f);
+                    _specialMarkerRenderer.gameObject.SetActive(true);
+                    break;
+
+                case GemType.CrossV:
+                    _specialMarkerRenderer.sprite = Gem.SpecialCrossSprite;
+                    _specialMarkerRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    _specialMarkerRenderer.transform.localScale = new Vector3(0.82f, 0.2f, 1f);
+                    _specialMarkerRenderer.color = new UnityEngine.Color(1f, 0.96f, 0.34f, 0.9f);
+                    _specialMarkerRenderer.gameObject.SetActive(true);
+                    break;
+
+                case GemType.Rainbow:
+                    _specialMarkerRenderer.sprite = Gem.RainbowRingSprite;
+                    _specialMarkerRenderer.transform.localRotation = Quaternion.identity;
+                    _specialMarkerRenderer.transform.localScale = Vector3.one * 0.92f;
+                    _specialMarkerRenderer.color = new UnityEngine.Color(0.88f, 0.95f, 1f, 0.95f);
+                    _specialMarkerRenderer.gameObject.SetActive(true);
+                    break;
+
+                default:
+                    SetSpecialMarkerVisible(false);
+                    break;
+            }
+        }
+
+        private static UnityEngine.Color SpecialTint(GemType type, UnityEngine.Color baseColor) =>
+            type switch
+            {
+                GemType.CrossH  => UnityEngine.Color.Lerp(baseColor, UnityEngine.Color.white, 0.45f),
+                GemType.CrossV  => UnityEngine.Color.Lerp(baseColor, UnityEngine.Color.white, 0.45f),
+                GemType.Rainbow => new UnityEngine.Color(0.95f, 0.95f, 1f),
+                _               => baseColor,
+            };
 
         private static UnityEngine.Color GetDebugColor(GemColor color) => color switch
         {

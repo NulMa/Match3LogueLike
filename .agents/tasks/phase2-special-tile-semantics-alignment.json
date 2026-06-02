@@ -1,0 +1,44 @@
+{
+  "id": "phase2-special-tile-semantics-alignment",
+  "lane": "board-combat-tests-single-owner",
+  "task": "phase2-special-tile-semantics-alignment",
+  "goal": "Align remaining Phase 2 special tile semantics with the design target, including timed bomb, row/column lock, board shrink, and blocker behavior that is not yet represented by Cursed, Rock, Decay, Ice, ColorSeal, or ColorFlood.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/Core/Events/**",
+    "Assets/_Project/Scripts/Data/BoardTileType.cs",
+    "Assets/_Project/Scripts/Data/EnemyActionType.cs",
+    "Assets/Tests/PlayMode/BoardInterventionSmokeTests.cs",
+    "Assets/Tests/PlayMode/CombatBoardInterventionEventTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**",
+    "documents/planning/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/ScriptableObjects/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/**/*.asset",
+    "Assets/**/*.unity",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-special-tile-semantics-alignment",
+    "dotnet build Match3.Board.csproj --no-restore",
+    "dotnet build Match3.Combat.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "rg -n \"using Match3\\\\.Combat\" Assets/_Project/Scripts/Board -g \"*.cs\" (no direct Board -> Combat coupling)",
+    "rg -n \"using Match3\\\\.Board\" Assets/_Project/Scripts/Combat -g \"*.cs\" (no direct Combat -> Board coupling)",
+    "Unity MCP PlayMode BoardInterventionSmokeTests and CombatBoardInterventionEventTests"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-special-tile-semantics-alignment.md",
+  "open_questions": [
+    "Confirm whether board shrink is required for Phase 2 or can be deferred to Phase 3 polish.",
+    "Confirm whether row/column lock should be tile state, board state, or enemy intent state."
+  ]
+}

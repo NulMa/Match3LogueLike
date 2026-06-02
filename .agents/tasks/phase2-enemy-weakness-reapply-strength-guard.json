@@ -1,0 +1,37 @@
+{
+  "id": "phase2-enemy-weakness-reapply-strength-guard",
+  "lane": "combat-tests",
+  "task": "phase2-enemy-weakness-reapply-strength-guard",
+  "goal": "Ensure repeated enemy weakness applications keep the stronger weakness percent while extending duration, with deterministic PlayMode coverage.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Combat.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout)",
+    "git diff --check"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-enemy-weakness-reapply-strength-guard.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode SkillExecutorComputedSkillTests after stdio initialization recovers."
+  ]
+}

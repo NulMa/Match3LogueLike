@@ -1,0 +1,35 @@
+{
+  "id": "phase2-modifier-reward-upgrade-test-localization-expectation",
+  "lane": "ui-localization-tests",
+  "task": "phase2-modifier-reward-upgrade-test-localization-expectation",
+  "goal": "Remove a hardcoded modifier reward upgrade label expectation from PlayMode tests and derive it from the existing localization key.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Assets/**/*.meta",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "rg -n \"\\\"Upgrade: Strike\\\"\" Assets/Tests/PlayMode/RewardOverlayTests.cs",
+    "git diff --check",
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1 (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-modifier-reward-upgrade-test-localization-expectation.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode RewardOverlayTests after stdio initialization recovers."
+  ]
+}

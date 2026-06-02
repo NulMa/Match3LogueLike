@@ -1,3 +1,4 @@
+using System;
 using Match3.Core;
 using Match3.Data;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace Match3.Combat
         private readonly int          _skillResourceBonus;
         private readonly int          _skillHpCost;
         private readonly float        _skillHpCostMult;
+        private readonly Action       _afterEnemyHpDamage;
 
         // ── ComboBonus ────────────────────────────────────────────────────
         private bool _isComboActive;
@@ -42,7 +44,8 @@ namespace Match3.Combat
             int   shieldFlatBonus   = 0,
             int   skillResourceBonus = 0,
             int   skillHpCost       = 0,
-            float skillHpCostMult   = 1f)
+            float skillHpCostMult   = 1f,
+            Action afterEnemyHpDamage = null)
         {
             _player             = player;
             _enemy              = enemy;
@@ -55,6 +58,7 @@ namespace Match3.Combat
             _skillResourceBonus = skillResourceBonus;
             _skillHpCost        = skillHpCost;
             _skillHpCostMult    = skillHpCostMult;
+            _afterEnemyHpDamage = afterEnemyHpDamage;
         }
 
         // 실행 가능 여부 (자원 충족 확인)
@@ -195,7 +199,7 @@ namespace Match3.Combat
             for (int i = 0; i < c.Hits; i++)
             {
                 int perHit = Mathf.Max(0, (int)((c.Damage + _player.TurnAttackBonus) * weaknessReduction * attackMult * curseAmp * execMult));
-                _enemy.TakeDamage(perHit);
+                ApplyDamageToEnemy(perHit);
                 totalDmg += perHit;
                 EventBus.Emit(new DamageEvent { Amount = perHit, IsToPlayer = false });
                 if (_attackBonusPerHit > 0) _player.AddTurnAttackBonus(_attackBonusPerHit);
@@ -215,7 +219,7 @@ namespace Match3.Combat
             // VenomStrike: 독 중인 적에게 추가 플랫 데미지
             if (c.VenomStrike > 0 && EnemyIsPoisoned())
             {
-                _enemy.TakeDamage(c.VenomStrike);
+                ApplyDamageToEnemy(c.VenomStrike);
                 totalDmg += c.VenomStrike;
                 EventBus.Emit(new DamageEvent { Amount = c.VenomStrike, IsToPlayer = false });
             }
@@ -226,7 +230,7 @@ namespace Match3.Combat
                 int bonus = GetEnemyWeaknessDuration();
                 if (bonus > 0)
                 {
-                    _enemy.TakeDamage(bonus);
+                    ApplyDamageToEnemy(bonus);
                     totalDmg += bonus;
                     EventBus.Emit(new DamageEvent { Amount = bonus, IsToPlayer = false });
                 }
@@ -289,7 +293,7 @@ namespace Match3.Combat
             int heal = c.Heal + _healSkillBonus;
 
             // DoubleHealChance: 확률로 회복량 2배
-            if (c.DoubleHealChance > 0 && Random.Range(0f, 1f) < c.DoubleHealChance)
+            if (c.DoubleHealChance > 0 && UnityEngine.Random.Range(0f, 1f) < c.DoubleHealChance)
                 heal *= 2;
 
             if (heal > 0)
@@ -315,7 +319,7 @@ namespace Match3.Combat
                 // HealAttack: 힐 시 적에게도 N 데미지
                 if (c.HealAttack > 0)
                 {
-                    _enemy.TakeDamage(c.HealAttack);
+                    ApplyDamageToEnemy(c.HealAttack);
                     EventBus.Emit(new DamageEvent { Amount = c.HealAttack, IsToPlayer = false });
                     EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
                 }
@@ -390,7 +394,7 @@ namespace Match3.Combat
         private void ExecuteBuff(ComputedSkill c)
         {
             if (c.AttackBonus > 0)
-                _player.AddTurnAttackBonus(c.AttackBonus);
+                _player.AddTurnAttackBonus(c.AttackBonus, c.BuffDurationBonus);
 
             // ShieldOnBuff: 버프 사용 시 방어막 +N
             if (c.ShieldOnBuff > 0)
@@ -415,6 +419,18 @@ namespace Match3.Combat
         }
 
         // ── 유틸 ─────────────────────────────────────────────────────────
+
+        private void ApplyDamageToEnemy(int amount)
+        {
+            int damage = Mathf.Max(0, amount);
+            if (damage <= 0)
+                return;
+
+            int hpBefore = _enemy.CurrentHp;
+            _enemy.TakeDamage(damage);
+            if (_enemy.IsAlive && _enemy.CurrentHp < hpBefore)
+                _afterEnemyHpDamage?.Invoke();
+        }
 
         private bool HasEnoughResources(SkillInstance skill, ComputedSkill computed)
         {

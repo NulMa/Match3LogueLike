@@ -1,0 +1,31 @@
+{
+  "id": "docs-runtime-singleton-hook-policy",
+  "lane": "docs",
+  "task": "docs-runtime-singleton-hook-policy",
+  "goal": "Document runtime singleton lifetime policy and repo-local hook onboarding follow-ups from the dashboard report.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "documents/dev/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task docs-runtime-singleton-hook-policy",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-docs-runtime-singleton-hook-policy.md",
+  "open_questions": [
+    "Add PlayMode lifetime coverage after runtime feedback classes are split into separate files."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "phase2-boss-phase-content-pass",
+  "lane": "combat-data-asset-single-owner",
+  "task": "phase2-boss-phase-content-pass",
+  "goal": "Finish Act 2/3 boss phase content so Lava Dragon and Demon King have distinct Phase 2 behavior instead of relying only on existing shield routing or reused action sequences.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/ScriptableObjects/Enemies/**",
+    "Assets/_Project/ScriptableObjects/EnemyActions/**",
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/_Project/Scripts/Data/**",
+    "Assets/Tests/PlayMode/EnemySpecialBehaviorTests.cs",
+    "Assets/Tests/PlayMode/CombatBoardInterventionEventTests.cs",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**",
+    "documents/planning/**"
+  ],
+  "blocked_paths": [
+    "Assets/_Project/Scripts/Board/**",
+    "Assets/_Project/Scripts/UI/**",
+    "Assets/_Project/Scripts/Ads/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/**/*.unity",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/test-agent-paths.ps1 -Task phase2-boss-phase-content-pass",
+    "dotnet build Match3.Combat.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "Unity MCP PlayMode EnemySpecialBehaviorTests and CombatBoardInterventionEventTests",
+    "Content audit: Demon King phase 2 action sequence is distinct, Lava Dragon phase behavior matches the current design notes, and boss shield damage still routes through EnemyEntity.TakeDamage"
+  ],
+  "handoff": ".agents/handoffs/<timestamp>-phase2-boss-phase-content-pass.md",
+  "open_questions": [
+    "Confirm exact Lava Dragon ignite-rock/tile-damage design before authoring assets.",
+    "Confirm whether Demon King needs a second boss asset, a second action sequence, or phase-driven action switching."
+  ]
+}

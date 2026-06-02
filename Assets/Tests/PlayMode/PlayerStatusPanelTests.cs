@@ -24,6 +24,7 @@ namespace Match3.Tests
             DestroyIfFound("PlayerHudTooltipTestHost");
             DestroyIfFound("EnemyHudFallbackNameTestHost");
             DestroyIfFound("EnemyHudPortraitTestHost");
+            DestroyIfFound("EnemyHudIntentTestHost");
         }
 
         [UnityTest]
@@ -89,6 +90,64 @@ namespace Match3.Tests
             InvokeTrigger(trigger, EventTriggerType.PointerExit);
 
             Assert.AreEqual(0f, tooltip.CanvasGroup.alpha);
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerProjectedColorSealTicksDownAndClearsOnTurnEnd()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+
+            CreateHud(out var statusRoot, out _);
+
+            EventBus.Emit(new StatusEffectEvent
+            {
+                Type = StatusEffectType.ColorSeal,
+                Stacks = 2,
+                IsToPlayer = true,
+            });
+
+            yield return null;
+
+            AssertStatusIcon(statusRoot, StatusEffectType.ColorSeal, "2");
+
+            EventBus.Emit(new TurnEndedEvent());
+
+            yield return null;
+
+            AssertStatusIconWithoutBadge(statusRoot, StatusEffectType.ColorSeal);
+
+            EventBus.Emit(new TurnEndedEvent());
+
+            yield return null;
+
+            Assert.IsNull(statusRoot.Find(StatusEffectType.ColorSeal.ToString()));
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerProjectedColorFloodClearsOnNextTurnEnd()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+
+            CreateHud(out var statusRoot, out _);
+
+            EventBus.Emit(new StatusEffectEvent
+            {
+                Type = StatusEffectType.ColorFlood,
+                Stacks = 4,
+                IsToPlayer = true,
+            });
+
+            yield return null;
+
+            AssertStatusIcon(statusRoot, StatusEffectType.ColorFlood, "4");
+
+            EventBus.Emit(new TurnEndedEvent());
+
+            yield return null;
+
+            Assert.IsNull(statusRoot.Find(StatusEffectType.ColorFlood.ToString()));
         }
 
         [UnityTest]
@@ -246,6 +305,55 @@ namespace Match3.Tests
             Object.DestroyImmediate(sprite);
         }
 
+        [UnityTest]
+        public IEnumerator EnemyHudShowsFloodGemColorIntentWithLocalizedTooltip()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+
+            var host = new GameObject("EnemyHudIntentTestHost");
+            host.AddComponent<RectTransform>();
+            var hud = host.AddComponent<EnemyHUDUI>();
+            var intentRoot = CreateChild(host.transform, "IntentRoot").transform;
+            var tooltip = CreateTooltip();
+            var action = ScriptableObject.CreateInstance<EnemyActionData>();
+            action.ActionType = EnemyActionType.FloodGemColor;
+            action.ActionIcon = null;
+            action.Value = (int)GemColor.Blue;
+            action.SecondaryValue = 4;
+
+            SetPrivateField(hud, "_intentIconsRoot", intentRoot);
+            SetPrivateField(hud, "_tooltip", tooltip.UI);
+
+            InvokePrivate(
+                hud,
+                "BuildIntentIcons",
+                new EnemyActionData[] { action },
+                0);
+
+            yield return null;
+
+            var icon = intentRoot.Find(EnemyActionType.FloodGemColor.ToString());
+            Assert.IsNotNull(icon, $"Missing flood intent icon. childCount={intentRoot.childCount}");
+
+            AssertHasText(icon, "FLD");
+
+            var badgeTransform = icon.Find("Badge");
+            Assert.IsNotNull(badgeTransform, "Missing flood count badge");
+            var badgeText = badgeTransform.GetComponentInChildren<TextMeshProUGUI>(true);
+            Assert.IsNotNull(badgeText, "Missing flood count badge TMP component");
+            Assert.AreEqual("4", badgeText.text);
+
+            var trigger = icon.GetComponent<EventTrigger>();
+            Assert.IsNotNull(trigger, "Missing flood hover trigger");
+            InvokeTrigger(trigger, EventTriggerType.PointerEnter);
+
+            Assert.AreEqual("Color Flood", tooltip.Title.text);
+            Assert.That(tooltip.Body.text, Does.Contain("4 gems"));
+
+            Object.DestroyImmediate(action);
+        }
+
         private static PlayerHUDUI CreateHud(out Transform statusRoot, out TooltipProbe tooltip)
             => CreateHud(out statusRoot, out tooltip, out _, out _, out _);
 
@@ -315,6 +423,40 @@ namespace Match3.Tests
             var count = badge.GetComponentInChildren<TextMeshProUGUI>(true);
             Assert.NotNull(count, $"Missing {type} count text");
             Assert.AreEqual(expectedBadge, count.text);
+
+            AssertHasText(icon, ExpectedShortStatusLabel(type));
+        }
+
+        private static void AssertStatusIconWithoutBadge(Transform statusRoot, StatusEffectType type)
+        {
+            var icon = statusRoot.Find(type.ToString());
+            Assert.NotNull(icon, $"Missing {type} icon");
+            Assert.IsNull(icon.Find("CountBadge"), $"Unexpected {type} count badge");
+            AssertHasText(icon, ExpectedShortStatusLabel(type));
+        }
+
+        private static string ExpectedShortStatusLabel(StatusEffectType type) => type switch
+        {
+            StatusEffectType.Poison      => LocalizationManager.Get("status.short.poison"),
+            StatusEffectType.Bleed       => LocalizationManager.Get("status.short.bleed"),
+            StatusEffectType.Burn        => LocalizationManager.Get("status.short.burn"),
+            StatusEffectType.Weakness    => LocalizationManager.Get("status.short.weakness"),
+            StatusEffectType.ColorSeal   => LocalizationManager.Get("status.short.color_seal"),
+            StatusEffectType.ColorFlood  => LocalizationManager.Get("status.short.color_flood"),
+            StatusEffectType.SkillCostUp => LocalizationManager.Get("status.short.skill_cost_up"),
+            _                            => LocalizationManager.Get("status.short.unknown"),
+        };
+
+        private static void AssertHasText(Transform root, string expectedText)
+        {
+            var labels = root.GetComponentsInChildren<TextMeshProUGUI>(true);
+            foreach (var label in labels)
+            {
+                if (label.text == expectedText)
+                    return;
+            }
+
+            Assert.Fail($"Missing text '{expectedText}' under {root.name}");
         }
 
         private static void InvokeTrigger(EventTrigger trigger, EventTriggerType type)
@@ -336,6 +478,13 @@ namespace Match3.Tests
             var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(field, $"Missing private field {name}");
             field.SetValue(target, value);
+        }
+
+        private static void InvokePrivate(object target, string name, params object[] args)
+        {
+            var method = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(method, $"Missing private method {name}");
+            method.Invoke(target, args);
         }
 
         private static void DestroyIfFound(string name)

@@ -1,0 +1,37 @@
+{
+  "id": "phase2-combat-unity-null-analyzer-cleanup",
+  "lane": "combat-tests",
+  "task": "phase2-combat-unity-null-analyzer-cleanup",
+  "goal": "Remove Unity analyzer warnings from Combat builds by replacing UnityEngine.Object null propagation and null coalescing with explicit Unity null checks.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Combat/**",
+    "Assets/Tests/PlayMode/CombatBoardInterventionEventTests.cs",
+    ".agents/tasks/phase2-combat-unity-null-analyzer-cleanup.json",
+    ".agents/handoffs/20260602-phase2-combat-unity-null-analyzer-cleanup.md",
+    ".agents/evidence/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "rg \"_enemy\\\\.Data\\\\?\\\\.|_data\\\\?\\\\.|PendingEnemy \\\\?\\\\?|\\\\.Data\\\\?\\\\.\" Assets/_Project/Scripts/Combat/CombatManager.cs Assets/_Project/Scripts/Combat/Entity/EnemyEntity.cs",
+    "dotnet build Match3.Combat.csproj --no-restore",
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check",
+    "Unity MCP PlayMode combat rerun (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-combat-unity-null-analyzer-cleanup.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode combat fixtures after Editor/MCP stdio recovers."
+  ]
+}
+

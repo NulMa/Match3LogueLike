@@ -52,6 +52,7 @@ namespace Match3.Tests
             AssertLocalized("enemy.action.short.shield");
             AssertLocalized("enemy.action.short.seal");
             AssertLocalized("enemy.action.short.spawn");
+            AssertLocalized("enemy.action.short.flood");
             AssertLocalized("enemy.action.short.weaken_attack");
             AssertLocalized("enemy.action.short.mirror");
             AssertLocalized("enemy.action.short.combo");
@@ -79,6 +80,8 @@ namespace Match3.Tests
             AssertLocalized("enemy.action.seal.body");
             AssertLocalized("enemy.action.spawn.title");
             AssertLocalized("enemy.action.spawn.body");
+            AssertLocalized("enemy.action.flood.title");
+            AssertLocalized("enemy.action.flood.body", 3);
             AssertLocalized("enemy.action.weaken_attack.title");
             AssertLocalized("enemy.action.weaken_attack.body", 6, 20);
             AssertLocalized("enemy.action.mirror.title");
@@ -109,8 +112,61 @@ namespace Match3.Tests
             AssertLocalized("status.color_flood.body");
             AssertLocalized("status.skill_cost_up.title");
             AssertLocalized("status.skill_cost_up.body", 1, 2);
+            AssertLocalized("status.short.poison");
+            AssertLocalized("status.short.bleed");
+            AssertLocalized("status.short.burn");
+            AssertLocalized("status.short.weakness");
+            AssertLocalized("status.short.color_seal");
+            AssertLocalized("status.short.color_flood");
+            AssertLocalized("status.short.skill_cost_up");
+            AssertLocalized("status.short.unknown");
             AssertLocalized("status.unknown.title");
             AssertLocalized("status.unknown.body");
+        }
+
+        [TestCase("en")]
+        [TestCase("ko")]
+        public void GeneratedBattleUiKeysAreLocalized(string language)
+        {
+            LocalizationManager.SetLanguage(language);
+
+            AssertLocalized("combat.victory");
+            AssertLocalized("combat.defeat");
+            AssertLocalized("combat.gold_earned", 12);
+            AssertLocalized("gameover.title");
+            AssertLocalized("gameover.gold", 12);
+            AssertLocalized("gameover.restart");
+            AssertLocalized("gameover.quit");
+            AssertLocalized("tutorial.first.title");
+            AssertLocalized("tutorial.first.match");
+            AssertLocalized("tutorial.first.skill");
+            AssertLocalized("tutorial.first.intent");
+            AssertLocalized("tutorial.first.reward");
+            AssertLocalized("tutorial.first.close");
+            AssertLocalized("tutorial.first.step", 2);
+            AssertLocalized("modifier_reward.choose_skill");
+            AssertLocalized("modifier_reward.upgrade_skill", "Strike");
+            AssertLocalized("modifier_reward.unlock_skill", "Guard");
+            AssertLocalized("modifier_reward.rare_label", "Bonus");
+            AssertLocalized("relic_reward.title");
+            AssertLocalized("relic_reward.gold", 12);
+            AssertLocalized("relic_reward.take");
+            AssertLocalized("relic_reward.no_reward");
+            AssertLocalized("relic_reward.rarity_label", "Rare", "Mirror Shard");
+            AssertLocalized("node.shop.item_price", "Blink", 70);
+            AssertLocalized("rarity.common");
+            AssertLocalized("rarity.rare");
+            AssertLocalized("rarity.cursed");
+            AssertLocalized("skill.cost_item", "Red", 2);
+            AssertLocalized("skill.attack_bonus", 3);
+            AssertLocalized("skill.dmg_multi", 5, 2);
+            AssertLocalized("skill.dmg_single", 5);
+            AssertLocalized("skill.shield", 4);
+            AssertLocalized("skill.heal", 6);
+            AssertLocalized("skill.burn", 2);
+            AssertLocalized("skill.weakness", 20, 2);
+            AssertLocalized("skill.modifier_bonus", "Bonus");
+            AssertLocalized("swap.count", 3, 4);
         }
 
         private static void AssertLocalized(string key, params object[] args)

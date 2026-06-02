@@ -1,0 +1,34 @@
+{
+  "id": "phase2-computed-skill-residual-contract-coverage",
+  "lane": "combat-tests",
+  "task": "phase2-computed-skill-residual-contract-coverage",
+  "goal": "Add focused tests-only coverage for implemented Phase 2 ComputedSkill modifier contracts that were still under-covered.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/Tests/PlayMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Tests.PlayMode.csproj --no-restore",
+    "powershell -ExecutionPolicy Bypass -File .agents/skills/match3-arch-review/scripts/check_arch.ps1",
+    "git diff --check",
+    "Unity MCP PlayMode SkillExecutorComputedSkillTests (not completed: MCP initialize timeout)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-computed-skill-residual-contract-coverage.md",
+  "open_questions": [
+    "Retry Unity MCP PlayMode SkillExecutorComputedSkillTests after Editor/MCP stdio recovers."
+  ]
+}

@@ -121,6 +121,8 @@ namespace Match3.UI
             {
                 if (action == null) continue;
                 int value = IntentBadgeValue(action, displayAttackValue);
+                if (value <= 0 && action.ActionType == EnemyActionType.FloodGemColor)
+                    value = Mathf.Max(1, action.SecondaryValue);
                 var go = CreateIntentIcon(action.ActionType.ToString(), action.ActionIcon, action.ActionType, value);
 
                 string title = ActionTitle(action.ActionType);
@@ -193,6 +195,7 @@ namespace Match3.UI
                 EnemyActionType.SpawnRockTile    => action.Value,
                 EnemyActionType.SpawnDecayTile   => action.Value,
                 EnemyActionType.SpawnIceTile     => action.Value,
+                EnemyActionType.FloodGemColor    => action.SecondaryValue > 0 ? action.SecondaryValue : 1,
                 _                                => 0,
             };
         }
@@ -209,6 +212,7 @@ namespace Match3.UI
             EnemyActionType.SpawnRockTile   => new Color(0.28f, 0.28f, 0.28f, 0.92f),
             EnemyActionType.SpawnDecayTile  => new Color(0.45f, 0.26f, 0.08f, 0.92f),
             EnemyActionType.SpawnIceTile    => new Color(0.14f, 0.44f, 0.58f, 0.92f),
+            EnemyActionType.FloodGemColor   => new Color(0.18f, 0.40f, 0.48f, 0.92f),
             _                               => new Color(0.18f, 0.18f, 0.24f, 0.92f),
         };
 
@@ -473,6 +477,7 @@ namespace Match3.UI
             EnemyActionType.SpawnRockTile     => "enemy.action.short.spawn",
             EnemyActionType.SpawnDecayTile    => "enemy.action.short.spawn",
             EnemyActionType.SpawnIceTile      => "enemy.action.short.spawn",
+            EnemyActionType.FloodGemColor     => "enemy.action.short.flood",
             EnemyActionType.WeakenAttack      => "enemy.action.short.weaken_attack",
             EnemyActionType.MirrorAttack      => "enemy.action.short.mirror",
             EnemyActionType.MirrorDefense     => "enemy.action.short.mirror",
@@ -506,6 +511,7 @@ namespace Match3.UI
             EnemyActionType.SpawnRockTile    => L.Get("enemy.action.spawn.title"),
             EnemyActionType.SpawnDecayTile   => L.Get("enemy.action.spawn.title"),
             EnemyActionType.SpawnIceTile     => L.Get("enemy.action.spawn.title"),
+            EnemyActionType.FloodGemColor    => L.Get("enemy.action.flood.title"),
             EnemyActionType.WeakenAttack     => L.Get("enemy.action.weaken_attack.title"),
             EnemyActionType.MirrorAttack     => L.Get("enemy.action.mirror.title"),
             EnemyActionType.MirrorDefense    => L.Get("enemy.action.mirror.title"),
@@ -529,6 +535,7 @@ namespace Match3.UI
             EnemyActionType.SpawnRockTile    => L.Get("enemy.action.spawn.body"),
             EnemyActionType.SpawnDecayTile   => L.Get("enemy.action.spawn.body"),
             EnemyActionType.SpawnIceTile     => L.Get("enemy.action.spawn.body"),
+            EnemyActionType.FloodGemColor    => L.Get("enemy.action.flood.body", Mathf.Max(1, secondary)),
             EnemyActionType.WeakenAttack     => L.Get("enemy.action.weaken_attack.body", value, secondary),
             EnemyActionType.MirrorAttack     => L.Get("enemy.action.mirror.body"),
             EnemyActionType.MirrorDefense    => L.Get("enemy.action.mirror.body"),

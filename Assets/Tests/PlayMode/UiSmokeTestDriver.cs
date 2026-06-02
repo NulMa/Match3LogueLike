@@ -40,6 +40,20 @@ namespace Match3.Tests
             return null;
         }
 
+        public static TMP_Text FindTextByText(GameObject root, string text)
+        {
+            if (root == null) return null;
+
+            var labels = root.GetComponentsInChildren<TMP_Text>(true);
+            foreach (var label in labels)
+            {
+                if (label.text == text)
+                    return label;
+            }
+
+            return null;
+        }
+
         public static void ClickThroughGraphicRaycaster(GameObject canvasObject, Button button)
         {
             var target = RaycastButton(canvasObject, button);

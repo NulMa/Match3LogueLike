@@ -25,6 +25,11 @@ namespace Match3.Board
         [SerializeField] private float            _cascadeFlashDuration = 0.16f;
         [SerializeField] private float            _cascadeStepDelay = 0.04f;
 
+        [Header("Portrait Viewport Fit")]
+        [SerializeField] private bool  _fitPortraitViewport = true;
+        [SerializeField] private float _portraitBottomWorldMargin = 0.395f;
+        [SerializeField] private float _gemVisualHalfExtent = 0.58f;
+
         [Header("타일")]
         [SerializeField] private int _cursedTileDamage  = 3;
         [SerializeField] private int _decayTileDamage   = 8;
@@ -51,6 +56,10 @@ namespace Match3.Board
 
         private readonly Collider2D[] _inputHitBuffer = new Collider2D[8];
         private ContactFilter2D _inputContactFilter = ContactFilter2D.noFilter;
+        private int _lastFitScreenWidth = -1;
+        private int _lastFitScreenHeight = -1;
+        private float _lastFitCameraY;
+        private float _lastFitCameraSize;
 
         private void Awake()
         {
@@ -109,20 +118,33 @@ namespace Match3.Board
 
         private void OnGemConvertRequest(GemConvertRequestEvent evt)
         {
-            var candidates = new System.Collections.Generic.List<Vector2Int>();
-            for (int x = 0; x < COLS; x++)
-                for (int y = 0; y < ROWS; y++)
-                {
-                    var gem = _grid[x, y];
-                    if (gem != null && gem.GemType == GemType.Normal && gem.Color != evt.TargetColor)
-                        candidates.Add(new Vector2Int(x, y));
-                }
-            if (candidates.Count == 0) return;
-
-            var pick = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+            int count = Mathf.Max(1, evt.Count);
             GemColorData data = null;
-            foreach (var d in _gemColorData) { if (d.Color == evt.TargetColor) { data = d; break; } }
-            if (data != null) _grid[pick.x, pick.y].Initialize(data);
+            foreach (var d in _gemColorData)
+            {
+                if (d.Color == evt.TargetColor)
+                {
+                    data = d;
+                    break;
+                }
+            }
+            if (data == null) return;
+
+            for (int converted = 0; converted < count; converted++)
+            {
+                var candidates = new List<Vector2Int>();
+                for (int x = 0; x < COLS; x++)
+                    for (int y = 0; y < ROWS; y++)
+                    {
+                        var gem = _grid[x, y];
+                        if (gem != null && gem.GemType == GemType.Normal && !gem.HasTile && gem.Color != evt.TargetColor)
+                            candidates.Add(new Vector2Int(x, y));
+                    }
+                if (candidates.Count == 0) return;
+
+                var pick = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+                _grid[pick.x, pick.y].Initialize(data);
+            }
         }
 
         private void OnSwapUsed(SwapUsedEvent evt)
@@ -157,7 +179,9 @@ namespace Match3.Board
                 int j = Random.Range(i, candidates.Count);
                 (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
             }
-            int counter = evt.TileType == BoardTileType.Decay ? _decayInitialTurns : 0;
+            int counter = evt.TileType == BoardTileType.Decay
+                ? (evt.InitialCounter > 0 ? evt.InitialCounter : _decayInitialTurns)
+                : 0;
             for (int i = 0; i < count; i++)
                 _grid[candidates[i].x, candidates[i].y].SetTile(evt.TileType, counter);
         }
@@ -179,6 +203,7 @@ namespace Match3.Board
         {
             if (_mainCamera == null)
                 _mainCamera = Camera.main;
+            ApplyViewportFitIfNeeded(true);
 
             // 유물 보석 가중치 적용 (CombatSetup 브릿지)
             if (CombatSetup.GemWeights != null)
@@ -192,6 +217,8 @@ namespace Match3.Board
 
         private void Update()
         {
+            ApplyViewportFitIfNeeded(false);
+
             if (_isProcessing)
             {
                 if (DebugBoardInput && IsPressingThisFrame(out var blockedPos))
@@ -1168,6 +1195,70 @@ namespace Match3.Board
         }
 
         private static float EaseOut(float t) => 1f - (1f - t) * (1f - t);
+
+        private void ApplyViewportFitIfNeeded(bool force)
+        {
+            if (!_fitPortraitViewport || _mainCamera == null || !_mainCamera.orthographic)
+                return;
+
+            int width = Screen.width;
+            int height = Screen.height;
+            float cameraY = _mainCamera.transform.position.y;
+            float cameraSize = _mainCamera.orthographicSize;
+
+            if (width <= 0 || height <= 0 || cameraSize <= 0f)
+                return;
+
+            if (!force &&
+                _lastFitScreenWidth == width &&
+                _lastFitScreenHeight == height &&
+                Mathf.Approximately(_lastFitCameraY, cameraY) &&
+                Mathf.Approximately(_lastFitCameraSize, cameraSize))
+            {
+                return;
+            }
+
+            _lastFitScreenWidth = width;
+            _lastFitScreenHeight = height;
+            _lastFitCameraY = cameraY;
+            _lastFitCameraSize = cameraSize;
+
+            var position = transform.position;
+            float fittedY = CalculatePortraitViewportFittedY(
+                position.y,
+                cameraY,
+                cameraSize,
+                width,
+                height,
+                _cellSize,
+                _gemVisualHalfExtent,
+                _portraitBottomWorldMargin);
+
+            if (!Mathf.Approximately(position.y, fittedY))
+                transform.position = new Vector3(position.x, fittedY, position.z);
+        }
+
+        private static float CalculatePortraitViewportFittedY(
+            float currentY,
+            float cameraY,
+            float orthographicSize,
+            int screenWidth,
+            int screenHeight,
+            float cellSize,
+            float gemVisualHalfExtent,
+            float bottomWorldMargin)
+        {
+            if (screenWidth <= 0 || screenHeight <= 0 || screenHeight < screenWidth || orthographicSize <= 0f)
+                return currentY;
+
+            float boardCenterHalfHeight = (ROWS - 1) * cellSize * 0.5f;
+            float boardVisualBottom = currentY - boardCenterHalfHeight - Mathf.Max(0f, gemVisualHalfExtent);
+            float minimumBottom = cameraY - orthographicSize + Mathf.Max(0f, bottomWorldMargin);
+            if (boardVisualBottom >= minimumBottom)
+                return currentY;
+
+            return currentY + (minimumBottom - boardVisualBottom);
+        }
 
         private bool WorldToGrid(Vector3 world, out Vector2Int result)
         {

@@ -1,0 +1,35 @@
+{
+  "id": "phase2-relic-reward-duplicate-filter",
+  "lane": "roguelike-tests",
+  "task": "phase2-relic-reward-duplicate-filter",
+  "goal": "Prevent duplicate relic references from appearing as duplicate relic reward choices when a RelicLibrary or pool contains repeated entries.",
+  "base_ref": "main",
+  "allowed_paths": [
+    "Assets/_Project/Scripts/Roguelike/**",
+    "Assets/Tests/EditMode/**",
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "dotnet build Match3.Roguelike.csproj --no-restore",
+    "dotnet build Match3.Tests.EditMode.csproj --no-restore",
+    "git diff --check -- Assets/_Project/Scripts/Roguelike/ItemDropSystem.cs Assets/Tests/EditMode/ItemDropWeightTests.cs",
+    "Unity MCP EditMode ItemDropWeightTests (not completed: MCP initialize timeout in current session)"
+  ],
+  "handoff": ".agents/handoffs/20260602-phase2-relic-reward-duplicate-filter.md",
+  "open_questions": [
+    "Retry Unity MCP EditMode ItemDropWeightTests after Editor/MCP stdio recovers."
+  ]
+}

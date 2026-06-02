@@ -1,0 +1,33 @@
+{
+  "id": "verify-battlescreen-exact-portrait-matrix-capture",
+  "lane": "verify",
+  "task": "verify-battlescreen-exact-portrait-matrix-capture",
+  "goal": "Capture direct BattleScreen GemView evidence at exact 720x1280 and 1080x1920 portrait sizes without scene, prefab, ScriptableObject, package, or project setting edits.",
+  "base_ref": "main",
+  "allowed_paths": [
+    ".agents/tasks/**",
+    ".agents/evidence/**",
+    ".agents/handoffs/**",
+    "documents/dev/**"
+  ],
+  "blocked_paths": [
+    "Assets/**/*.unity",
+    "Assets/**/*.unity.meta",
+    "Assets/_Project/Prefabs/**",
+    "Assets/_Project/Scenes/**",
+    "Assets/_Project/ScriptableObjects/**/*.asset",
+    "Assets/Resources/**/*.asset",
+    "Packages/**",
+    "ProjectSettings/**"
+  ],
+  "verification": [
+    "powershell -ExecutionPolicy Bypass -File .agents/scripts/test-unity-mcp-stdio.ps1",
+    "MCP execute_code: open BattleScreen, enter PlayMode, use auxiliary floating GameView, verify Screen.width/height for 720x1280 and 1080x1920",
+    "MCP manage_camera screenshots plus PNG dimension checks",
+    "MCP read_console after clearing verification logs"
+  ],
+  "handoff": ".agents/handoffs/20260602-verify-battlescreen-exact-portrait-matrix-capture.md",
+  "open_questions": [
+    "720x1280 bottom-board breathing room is tight even though the gems remain readable."
+  ]
+}

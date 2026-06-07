@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-06-06 01:30:04",
+  "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\treant.png",
+  "source": "C:\\Unity\\ComfyUI\\output\\match3_single_regen\\treant_droopy_cautious_v1_00001_.png",
+  "seed": 606090101,
+  "modelStack": {
+    "unet": "z_image_turbo_bf16.safetensors",
+    "clip": "qwen_3_4b.safetensors",
+    "vae": "ae.safetensors",
+    "lora": "zimage_flat_color_v2.1.safetensors",
+    "loraStrength": 0.52,
+    "steps": 9,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple"
+  },
+  "referenceDirection": "Treant mossling: droopy sagging moss silhouette, shadowed face, small round cautious yellow eyes looking around, bark body, twig hands, root feet, avoid dryad queen/shaman/mushroom overlap.",
+  "prompt": "A high-quality polished flat-color anime mobile RPG enemy sprite, one single female-coded chibi treant mossling creature, full body visible from moss hood to root feet, centered with clear empty margin, three-quarter front view. Less human but cute design: small ancient forest guardian, rounded body made of moss, old bark, leaves, and dangling vines, soft female-coded silhouette only through a gentle cloak shape and small waist, not a beautiful human dryad. Droopy sagging silhouette, shaggy moss hood slumps over the head like wet forest moss, leafy moss cloak hangs heavily downward in layered uneven clumps, long soft vine tassels droop from the sleeves and hem. Shadowed face mostly hidden under the shaggy moss hood, two small round warm yellow eyes opened wide as if cautiously looking around, curious alert expression, tiny calm mouth, shy forest-creature personality. Short branch arms with small twig fingers, root-like legs and little root feet, old bark body visible through gaps in moss, soft moss patches, a few tiny pink wildflowers and small sprouts growing from the moss. Palette of muted moss green, deep forest green, old bark brown, small warm yellow eye glow, subtle flower accents. Monster identity is moss hood, bark body, drooping leafy cloak, twig hands, root feet, small flowers, and cautious round eyes; keep a cute forest guardian creature, not a human woman. Plain white background, no scenery, no text, no watermark. Clean cel-shaded flat color blocks, crisp readable small-game sprite, subtle dark edge shapes, limited appealing palette, close to the keep goblin simple flat chibi RPG style.",
+  "negativePromptAdditions": ", beautiful dryad woman, elegant forest queen, human face, human skin, long human hair, sexy body, tall adult body, detailed human body, flower crown queen, antler crown, regal crown, staff, ritual mask, shaman outfit, mage outfit, mushroom cap, fungal gills, glowing cyan spiral eyes, mycelium, slime, goblin ears, animal ears, horns, armor, weapon, angry expression, scary monster face, huge eyes covering face, blank eyeless face, too many vines, complex background, forest background, scenery, extra characters, extra creatures, realistic bark texture, noisy painterly texture, heavy lineart, sketchy art, portrait, close-up, cropped body, missing feet, missing hands, text, logo, watermark, signature"
+}

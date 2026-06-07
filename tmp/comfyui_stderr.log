@@ -1,0 +1,138 @@
+[32m[INFO][0m setup plugin alembic.autogenerate.schemas
+[32m[INFO][0m setup plugin alembic.autogenerate.tables
+[32m[INFO][0m setup plugin alembic.autogenerate.types
+[32m[INFO][0m setup plugin alembic.autogenerate.constraints
+[32m[INFO][0m setup plugin alembic.autogenerate.defaults
+[32m[INFO][0m setup plugin alembic.autogenerate.comments
+[1m[33m[WARNING][0m WARNING: You need pytorch with cu130 or higher to use optimized CUDA operations.
+[32m[INFO][0m Found comfy_kitchen backend triton: {'available': False, 'disabled': True, 'unavailable_reason': "ImportError: No module named 'triton'", 'capabilities': []}
+[32m[INFO][0m Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'apply_rope_split_half', 'apply_rope_split_half1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'gemv_awq_w4a16', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8']}
+[32m[INFO][0m Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'apply_rope_split_half', 'apply_rope_split_half1', 'dequantize_mxfp8', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'gemv_awq_w4a16', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'scaled_mm_mxfp8', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8']}
+[32m[INFO][0m Checkpoint files will always be loaded safely.
+[32m[INFO][0m Total VRAM 8192 MB, total RAM 32717 MB
+[32m[INFO][0m pytorch version: 2.11.0+cu128
+[32m[INFO][0m Set vram state to: NORMAL_VRAM
+[32m[INFO][0m Device: cuda:0 NVIDIA GeForce RTX 2080 SUPER : cudaMallocAsync
+[32m[INFO][0m Using async weight offloading with 2 streams
+[32m[INFO][0m Enabled pinned memory 13086.0
+[32m[INFO][0m Using pytorch attention
+[32m[INFO][0m Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+[32m[INFO][0m ComfyUI version: 0.24.0
+[32m[INFO][0m comfy-aimdo version: 0.4.8
+[32m[INFO][0m comfy-kitchen version: 0.2.10
+[1m[33m[WARNING][0m Dynamic vram disabled with argument. If you have any issues with dynamic vram enabled please give us a detailed reports as this argument will be removed soon.
+[32m[INFO][0m comfyui-frontend-package version: 1.44.19
+[32m[INFO][0m comfyui-workflow-templates version: 0.9.94
+[32m[INFO][0m comfyui-embedded-docs version: 0.5.2
+[32m[INFO][0m comfy-kitchen version: 0.2.10
+[32m[INFO][0m comfy-aimdo version: 0.4.8
+[32m[INFO][0m [Prompt Server] web root: C:\Unity\ComfyUI\.venv\Lib\site-packages\comfyui_frontend_package\static
+[32m[INFO][0m Asset seeder disabled
+[32m[INFO][0m 
+Import times for custom nodes:
+[32m[INFO][0m    0.0 seconds: C:\Unity\ComfyUI\custom_nodes\websocket_image_save.py
+[32m[INFO][0m 
+[32m[INFO][0m Context impl SQLiteImpl.
+[32m[INFO][0m Will assume non-transactional DDL.
+[32m[INFO][0m Using RAM pressure cache.
+[32m[INFO][0m Starting server
+
+[32m[INFO][0m To see the GUI go to: http://127.0.0.1:8188
+[32m[INFO][0m got prompt
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cuda:0, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m Requested to load ZImageTEModel_
+[32m[INFO][0m loaded partially; 5671.80 MB usable, 5432.25 MB loaded, 2240.00 MB offloaded, 237.50 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Unloaded partially: 272.87 MB freed, 5159.38 MB remains loaded, 237.50 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m model weight dtype torch.float8_e4m3fn, manual cast: torch.float16
+[32m[INFO][0m model_type FLOW
+[32m[INFO][0m Requested to load Lumina2
+[32m[INFO][0m loaded partially; 5635.67 MB usable, 5565.36 MB loaded, 304.41 MB offloaded, 70.31 MB buffer reserved, lowvram patches: 0
+  0%|          | 0/9 [00:00<?, ?it/s] 11%|#1        | 1/9 [00:00<00:03,  2.01it/s] 22%|##2       | 2/9 [00:01<00:04,  1.72it/s] 33%|###3      | 3/9 [00:01<00:03,  1.65it/s] 44%|####4     | 4/9 [00:02<00:03,  1.63it/s] 56%|#####5    | 5/9 [00:03<00:02,  1.61it/s] 67%|######6   | 6/9 [00:03<00:01,  1.60it/s] 78%|#######7  | 7/9 [00:04<00:01,  1.59it/s] 89%|########8 | 8/9 [00:04<00:00,  1.59it/s]100%|##########| 9/9 [00:05<00:00,  1.58it/s]100%|##########| 9/9 [00:05<00:00,  1.62it/s]
+[32m[INFO][0m Requested to load AutoencodingEngine
+[32m[INFO][0m Unloaded partially: 2105.99 MB freed, 3459.38 MB remains loaded, 187.50 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m loaded completely; 814.50 MB usable, 319.75 MB loaded, full load: True
+[32m[INFO][0m [32mPrompt executed in 00:12:47[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Requested to load ZImageTEModel_
+[32m[INFO][0m loaded partially; 5632.68 MB usable, 5394.75 MB loaded, 2277.50 MB offloaded, 237.50 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Unloaded partially: 330.37 MB freed, 5064.38 MB remains loaded, 237.50 MB buffer reserved, lowvram patches: 0
+[32m[INFO][0m Requested to load Lumina2
+[32m[INFO][0m loaded partially; 5632.67 MB usable, 5534.24 MB loaded, 335.53 MB offloaded, 98.44 MB buffer reserved, lowvram patches: 45
+  0%|          | 0/9 [00:00<?, ?it/s] 11%|#1        | 1/9 [00:15<02:00, 15.11s/it][32m[INFO][0m Global interrupt (no prompt_id specified)
+ 11%|#1        | 1/9 [00:18<02:28, 18.62s/it]
+[32m[INFO][0m Processing interrupted
+[32m[INFO][0m [32mPrompt executed in 53.53 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m model weight dtype torch.float16, manual cast: None
+[32m[INFO][0m model_type EPS
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cuda:0, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m Requested to load SDXLClipModel
+[32m[INFO][0m loaded completely;  1560.80 MB loaded, full load: True
+[32m[INFO][0m CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cuda:0, dtype: torch.float16
+[32m[INFO][0m Requested to load SDXLClipModel
+[32m[INFO][0m loaded completely; 5630.68 MB usable, 1560.80 MB loaded, full load: True
+[32m[INFO][0m Requested to load SDXL
+[32m[INFO][0m Unloaded partially: 1560.80 MB freed, 0.00 MB remains loaded, 446.76 MB buffer reserved, lowvram patches: 264
+[32m[INFO][0m loaded completely; 5630.67 MB usable, 4897.05 MB loaded, full load: True
+  0%|          | 0/28 [00:00<?, ?it/s]  4%|3         | 1/28 [00:00<00:20,  1.31it/s]  7%|7         | 2/28 [00:01<00:17,  1.51it/s] 11%|#         | 3/28 [00:01<00:14,  1.74it/s] 14%|#4        | 4/28 [00:02<00:11,  2.14it/s] 18%|#7        | 5/28 [00:02<00:09,  2.50it/s] 21%|##1       | 6/28 [00:02<00:07,  2.77it/s] 25%|##5       | 7/28 [00:02<00:07,  2.99it/s] 29%|##8       | 8/28 [00:03<00:06,  3.14it/s] 32%|###2      | 9/28 [00:03<00:05,  3.25it/s] 36%|###5      | 10/28 [00:03<00:05,  3.34it/s] 39%|###9      | 11/28 [00:04<00:05,  3.40it/s] 43%|####2     | 12/28 [00:04<00:04,  3.44it/s] 46%|####6     | 13/28 [00:04<00:04,  3.47it/s] 50%|#####     | 14/28 [00:04<00:04,  3.48it/s] 54%|#####3    | 15/28 [00:05<00:03,  3.49it/s] 57%|#####7    | 16/28 [00:05<00:03,  3.50it/s] 61%|######    | 17/28 [00:05<00:03,  3.51it/s] 64%|######4   | 18/28 [00:06<00:02,  3.51it/s] 68%|######7   | 19/28 [00:06<00:02,  3.51it/s] 71%|#######1  | 20/28 [00:06<00:02,  3.51it/s] 75%|#######5  | 21/28 [00:06<00:01,  3.51it/s] 79%|#######8  | 22/28 [00:07<00:01,  3.52it/s] 82%|########2 | 23/28 [00:07<00:01,  3.52it/s] 86%|########5 | 24/28 [00:07<00:01,  3.53it/s] 89%|########9 | 25/28 [00:08<00:00,  3.54it/s] 93%|#########2| 26/28 [00:08<00:00,  3.53it/s] 96%|#########6| 27/28 [00:08<00:00,  3.54it/s]100%|##########| 28/28 [00:08<00:00,  3.54it/s]100%|##########| 28/28 [00:08<00:00,  3.14it/s]
+[32m[INFO][0m Requested to load AutoencoderKL
+[32m[INFO][0m Unloaded partially: 3896.27 MB freed, 1000.82 MB remains loaded, 187.52 MB buffer reserved, lowvram patches: 682
+[32m[INFO][0m loaded completely; 548.55 MB usable, 319.11 MB loaded, full load: True
+[32m[INFO][0m [32mPrompt executed in 36.97 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m model weight dtype torch.float16, manual cast: None
+[32m[INFO][0m model_type EPS
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cuda:0, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m Requested to load SD1ClipModel
+[32m[INFO][0m loaded completely; 5630.68 MB usable, 235.84 MB loaded, full load: True
+[32m[INFO][0m Requested to load BaseModel
+[32m[INFO][0m loaded completely; 5394.83 MB usable, 1639.41 MB loaded, full load: True
+  0%|          | 0/28 [00:00<?, ?it/s]  4%|3         | 1/28 [00:00<00:03,  7.35it/s]  7%|7         | 2/28 [00:00<00:06,  3.84it/s] 11%|#         | 3/28 [00:00<00:06,  4.02it/s] 14%|#4        | 4/28 [00:00<00:05,  4.09it/s] 18%|#7        | 5/28 [00:01<00:05,  4.15it/s] 21%|##1       | 6/28 [00:01<00:05,  4.18it/s] 25%|##5       | 7/28 [00:01<00:04,  4.21it/s] 29%|##8       | 8/28 [00:01<00:04,  4.20it/s] 32%|###2      | 9/28 [00:02<00:04,  4.20it/s] 36%|###5      | 10/28 [00:02<00:04,  4.21it/s] 39%|###9      | 11/28 [00:02<00:04,  4.22it/s] 43%|####2     | 12/28 [00:02<00:03,  4.22it/s] 46%|####6     | 13/28 [00:03<00:03,  4.22it/s] 50%|#####     | 14/28 [00:03<00:03,  4.22it/s] 54%|#####3    | 15/28 [00:03<00:03,  4.22it/s] 57%|#####7    | 16/28 [00:03<00:02,  4.23it/s] 61%|######    | 17/28 [00:04<00:02,  4.22it/s] 64%|######4   | 18/28 [00:04<00:02,  4.22it/s] 68%|######7   | 19/28 [00:04<00:02,  4.21it/s] 71%|#######1  | 20/28 [00:04<00:01,  4.22it/s] 75%|#######5  | 21/28 [00:04<00:01,  4.20it/s] 79%|#######8  | 22/28 [00:05<00:01,  4.21it/s] 82%|########2 | 23/28 [00:05<00:01,  4.20it/s] 86%|########5 | 24/28 [00:05<00:00,  4.21it/s] 89%|########9 | 25/28 [00:05<00:00,  4.22it/s] 93%|#########2| 26/28 [00:06<00:00,  4.22it/s] 96%|#########6| 27/28 [00:06<00:00,  4.21it/s]100%|##########| 28/28 [00:06<00:00,  4.24it/s]100%|##########| 28/28 [00:06<00:00,  4.22it/s]
+[32m[INFO][0m Requested to load AutoencoderKL
+[32m[INFO][0m Unloaded partially: 488.40 MB freed, 1151.01 MB remains loaded, 46.89 MB buffer reserved, lowvram patches: 177
+[32m[INFO][0m loaded completely; 398.36 MB usable, 319.11 MB loaded, full load: True
+[32m[INFO][0m [32mPrompt executed in 11.50 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Requested to load SD1ClipModel
+[32m[INFO][0m loaded completely; 4160.55 MB usable, 235.84 MB loaded, full load: True
+[32m[INFO][0m Requested to load BaseModel
+[32m[INFO][0m loaded completely; 5075.72 MB usable, 1639.41 MB loaded, full load: True
+  0%|          | 0/30 [00:00<?, ?it/s]  3%|3         | 1/30 [00:00<00:03,  7.45it/s]  7%|6         | 2/30 [00:00<00:07,  3.87it/s] 10%|#         | 3/30 [00:00<00:06,  3.98it/s] 13%|#3        | 4/30 [00:00<00:06,  4.03it/s] 17%|#6        | 5/30 [00:01<00:06,  4.05it/s] 20%|##        | 6/30 [00:01<00:05,  4.08it/s] 23%|##3       | 7/30 [00:01<00:05,  4.10it/s] 27%|##6       | 8/30 [00:01<00:05,  4.08it/s] 30%|###       | 9/30 [00:02<00:05,  4.10it/s] 33%|###3      | 10/30 [00:02<00:04,  4.10it/s] 37%|###6      | 11/30 [00:02<00:04,  4.12it/s] 40%|####      | 12/30 [00:02<00:04,  4.11it/s] 43%|####3     | 13/30 [00:03<00:04,  4.11it/s] 47%|####6     | 14/30 [00:03<00:03,  4.11it/s] 50%|#####     | 15/30 [00:03<00:03,  4.10it/s] 53%|#####3    | 16/30 [00:03<00:03,  4.09it/s] 57%|#####6    | 17/30 [00:04<00:03,  4.09it/s] 60%|######    | 18/30 [00:04<00:02,  4.10it/s] 63%|######3   | 19/30 [00:04<00:02,  4.09it/s] 67%|######6   | 20/30 [00:04<00:02,  4.10it/s] 70%|#######   | 21/30 [00:05<00:02,  4.11it/s] 73%|#######3  | 22/30 [00:05<00:01,  4.11it/s] 77%|#######6  | 23/30 [00:05<00:01,  4.10it/s] 80%|########  | 24/30 [00:05<00:01,  4.11it/s] 83%|########3 | 25/30 [00:06<00:01,  4.10it/s] 87%|########6 | 26/30 [00:06<00:00,  4.09it/s] 90%|######### | 27/30 [00:06<00:00,  4.09it/s] 93%|#########3| 28/30 [00:06<00:00,  4.09it/s] 97%|#########6| 29/30 [00:07<00:00,  4.09it/s]100%|##########| 30/30 [00:07<00:00,  4.10it/s]100%|##########| 30/30 [00:07<00:00,  4.11it/s]
+[32m[INFO][0m Unloaded partially: 434.08 MB freed, 1205.34 MB remains loaded, 23.44 MB buffer reserved, lowvram patches: 174
+[32m[INFO][0m [32mPrompt executed in 9.44 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Requested to load SD1ClipModel
+[32m[INFO][0m loaded completely; 4106.22 MB usable, 235.84 MB loaded, full load: True
+[32m[INFO][0m Requested to load BaseModel
+[32m[INFO][0m loaded completely; 5075.72 MB usable, 1639.41 MB loaded, full load: True
+  0%|          | 0/26 [00:00<?, ?it/s]  4%|3         | 1/26 [00:00<00:07,  3.18it/s]  8%|7         | 2/26 [00:00<00:07,  3.28it/s] 12%|#1        | 3/26 [00:00<00:06,  3.30it/s] 15%|#5        | 4/26 [00:01<00:06,  3.32it/s] 19%|#9        | 5/26 [00:01<00:06,  3.34it/s] 23%|##3       | 6/26 [00:01<00:05,  3.34it/s] 27%|##6       | 7/26 [00:02<00:05,  3.35it/s] 31%|###       | 8/26 [00:02<00:05,  3.35it/s] 35%|###4      | 9/26 [00:02<00:05,  3.35it/s] 38%|###8      | 10/26 [00:02<00:04,  3.35it/s] 42%|####2     | 11/26 [00:03<00:04,  3.36it/s] 46%|####6     | 12/26 [00:03<00:04,  3.36it/s] 50%|#####     | 13/26 [00:03<00:03,  3.35it/s] 54%|#####3    | 14/26 [00:04<00:03,  3.36it/s] 58%|#####7    | 15/26 [00:04<00:03,  3.35it/s] 62%|######1   | 16/26 [00:04<00:02,  3.35it/s] 65%|######5   | 17/26 [00:05<00:02,  3.35it/s] 69%|######9   | 18/26 [00:05<00:02,  3.35it/s] 73%|#######3  | 19/26 [00:05<00:02,  3.36it/s] 77%|#######6  | 20/26 [00:05<00:01,  3.35it/s] 81%|########  | 21/26 [00:06<00:01,  3.35it/s] 85%|########4 | 22/26 [00:06<00:01,  3.36it/s] 88%|########8 | 23/26 [00:06<00:00,  3.35it/s] 92%|#########2| 24/26 [00:07<00:00,  3.36it/s] 96%|#########6| 25/26 [00:07<00:00,  3.35it/s]100%|##########| 26/26 [00:07<00:00,  3.36it/s]100%|##########| 26/26 [00:07<00:00,  3.35it/s]
+[32m[INFO][0m [32mPrompt executed in 10.21 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Requested to load SD1ClipModel
+[32m[INFO][0m loaded completely; 3672.15 MB usable, 235.84 MB loaded, full load: True
+[32m[INFO][0m Requested to load BaseModel
+[32m[INFO][0m loaded completely; 5075.72 MB usable, 1639.41 MB loaded, full load: True
+  0%|          | 0/28 [00:00<?, ?it/s]  4%|3         | 1/28 [00:00<00:04,  5.89it/s] 11%|#         | 3/28 [00:00<00:02,  8.75it/s] 18%|#7        | 5/28 [00:00<00:02,  9.53it/s] 25%|##5       | 7/28 [00:00<00:02,  9.81it/s] 32%|###2      | 9/28 [00:00<00:01, 10.08it/s] 39%|###9      | 11/28 [00:01<00:01, 10.16it/s] 46%|####6     | 13/28 [00:01<00:01, 10.32it/s] 54%|#####3    | 15/28 [00:01<00:01, 10.38it/s] 61%|######    | 17/28 [00:01<00:01, 10.43it/s] 68%|######7   | 19/28 [00:01<00:00, 10.48it/s] 75%|#######5  | 21/28 [00:02<00:00, 10.48it/s] 82%|########2 | 23/28 [00:02<00:00, 10.49it/s] 89%|########9 | 25/28 [00:02<00:00, 10.50it/s] 96%|#########6| 27/28 [00:02<00:00, 10.50it/s]100%|##########| 28/28 [00:02<00:00, 10.20it/s]
+[32m[INFO][0m [32mPrompt executed in 4.10 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Requested to load SD1ClipModel
+[32m[INFO][0m loaded completely; 3670.15 MB usable, 235.84 MB loaded, full load: True
+[32m[INFO][0m Requested to load BaseModel
+[32m[INFO][0m loaded completely; 5073.72 MB usable, 1639.41 MB loaded, full load: True
+  0%|          | 0/30 [00:00<?, ?it/s]  3%|3         | 1/30 [00:00<00:03,  9.29it/s]  7%|6         | 2/30 [00:00<00:03,  9.27it/s] 10%|#         | 3/30 [00:00<00:02,  9.24it/s] 13%|#3        | 4/30 [00:00<00:02,  9.18it/s] 17%|#6        | 5/30 [00:00<00:02,  9.20it/s] 20%|##        | 6/30 [00:00<00:02,  9.32it/s] 23%|##3       | 7/30 [00:00<00:02,  9.27it/s] 27%|##6       | 8/30 [00:00<00:02,  9.20it/s] 30%|###       | 9/30 [00:00<00:02,  9.23it/s] 33%|###3      | 10/30 [00:01<00:02,  9.19it/s] 37%|###6      | 11/30 [00:01<00:02,  9.20it/s] 40%|####      | 12/30 [00:01<00:01,  9.20it/s] 43%|####3     | 13/30 [00:01<00:01,  9.16it/s] 47%|####6     | 14/30 [00:01<00:01,  9.19it/s] 50%|#####     | 15/30 [00:01<00:01,  9.12it/s] 53%|#####3    | 16/30 [00:01<00:01,  9.19it/s] 57%|#####6    | 17/30 [00:01<00:01,  9.24it/s] 60%|######    | 18/30 [00:01<00:01,  9.19it/s] 63%|######3   | 19/30 [00:02<00:01,  8.76it/s] 67%|######6   | 20/30 [00:02<00:01,  8.84it/s] 70%|#######   | 21/30 [00:02<00:00,  9.05it/s] 73%|#######3  | 22/30 [00:02<00:00,  9.13it/s] 77%|#######6  | 23/30 [00:02<00:00,  9.23it/s] 80%|########  | 24/30 [00:02<00:00,  9.31it/s] 83%|########3 | 25/30 [00:02<00:00,  9.32it/s] 87%|########6 | 26/30 [00:02<00:00,  9.39it/s] 90%|######### | 27/30 [00:02<00:00,  9.41it/s] 93%|#########3| 28/30 [00:03<00:00,  9.43it/s] 97%|#########6| 29/30 [00:03<00:00,  9.40it/s]100%|##########| 30/30 [00:03<00:00,  9.43it/s]100%|##########| 30/30 [00:03<00:00,  9.23it/s]
+[32m[INFO][0m [32mPrompt executed in 4.66 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cuda:0, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m Global interrupt (no prompt_id specified)

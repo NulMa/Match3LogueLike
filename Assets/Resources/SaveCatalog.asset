@@ -14,8 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.SaveCatalog
   Skills:
   - {fileID: 11400000, guid: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6, type: 2}
+  - {fileID: 11400000, guid: 1f0a8b2c3d4e5f60718293a4b5c6d7e8, type: 2}
+  - {fileID: 11400000, guid: 2a1b9c3d4e5f60718293a4b5c6d7e8f9, type: 2}
+  - {fileID: 11400000, guid: 3b2ca4d5e6f708192a3b4c5d6e7f8091, type: 2}
   - {fileID: 11400000, guid: e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0, type: 2}
+  - {fileID: 11400000, guid: 6e5fd708192a3b4c5d6e7f8091a2b3c4, type: 2}
   - {fileID: 11400000, guid: ddc7f0ebfc1ee544bbaccbf2d276b886, type: 2}
+  - {fileID: 11400000, guid: 7f608192a3b4c5d6e7f8091a2b3c4d5e, type: 2}
   - {fileID: 11400000, guid: f17ff5d74f36bcd45becd9a80af28565, type: 2}
+  - {fileID: 11400000, guid: 4c3db5e6f708192a3b4c5d6e7f8091a2, type: 2}
   - {fileID: 11400000, guid: b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7, type: 2}
+  - {fileID: 11400000, guid: 5d4ec6f708192a3b4c5d6e7f8091a2b3, type: 2}
   - {fileID: 11400000, guid: d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9, type: 2}
+  - {fileID: 11400000, guid: 8091a2b3c4d5e6f708192a3b4c5d6e7f, type: 2}
+  - {fileID: 11400000, guid: 91a2b3c4d5e6f708192a3b4c5d6e7f80, type: 2}

@@ -27,10 +27,10 @@ namespace Match3.UI
 
         private const string INPUT_BLOCK_SOURCE = "NodeOverlay";
 
-        // ìƒì  ì„¸ì…˜ ë‚´ êµ¬ë§¤ ì™„ë£Œ ì•„ì´í…œ í‚¤ (SO name ë˜ëŠ” "potion")
+        // ?ì  ?¸ì…˜ ??êµ¬ë§¤ ?„ë£Œ ?„ì´????(SO name ?ëŠ” "potion")
         private readonly HashSet<string> _shopSold = new HashSet<string>();
 
-        // â”€â”€ ìƒëª…ì£¼ê¸° â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?ëª…ì£¼ê¸° ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void Awake()     => BuildCanvas();
         private void OnEnable()  => EventBus.Subscribe<ShowNodeOverlayEvent>(OnShow);
@@ -42,7 +42,7 @@ namespace Match3.UI
             if (_canvas != null) Destroy(_canvas.gameObject);
         }
 
-        // â”€â”€ Canvas êµ¬ì„± â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ Canvas êµ¬ì„± ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildCanvas()
         {
@@ -61,11 +61,11 @@ namespace Match3.UI
             go.AddComponent<GraphicRaycaster>();
             var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", go.transform);
 
-            // ë°˜íˆ¬ëª… ë”¤
+            // ë°˜íˆ¬ëª???
             var dim = MakePanel("Dim", go.transform, new Color(0f, 0f, 0f, 0.42f));
             FillParent(dim);
 
-            // ì½˜í…ì¸  ì¹´ë“œ
+            // ì½˜í…ì¸?ì¹´ë“œ
             var card = MakePanel("Content", safeRoot, new Color(0.1f, 0.11f, 0.16f, 1f));
             var rt   = card.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.05f, 0.2f);
@@ -77,7 +77,7 @@ namespace Match3.UI
             _canvas.gameObject.SetActive(false);
         }
 
-        // â”€â”€ ì´ë²¤íŠ¸ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?´ë²¤???€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void OnShow(ShowNodeOverlayEvent evt)
         {
@@ -128,7 +128,7 @@ namespace Match3.UI
                 Destroy(t.gameObject);
         }
 
-        // â”€â”€ REST 0ë‹¨ê³„: íšŒë³µ vs ìŠ¤í‚¬ ê°•í™” ì„ íƒ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ REST 0?¨ê³„: ?Œë³µ vs ?¤í‚¬ ê°•í™” ? íƒ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildRestChoice()
         {
@@ -145,14 +145,14 @@ namespace Match3.UI
             MakeBtn(L.Get("node.exit"), 0.15f, new Color(0.35f, 0.35f, 0.35f), Complete);
         }
 
-        // â”€â”€ REST 1ë‹¨ê³„: ìŠ¤í‚¬ ì„ íƒ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ REST 1?¨ê³„: ?¤í‚¬ ? íƒ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildRestSkillSelect()
         {
             MakeLabel(L.Get("node.rest.title"), 48, 0.88f);
             MakeLabel(L.Get("node.rest.subtitle"), 28, 0.76f);
 
-            // RunManager ì‹œì‘ ìŠ¤í‚¬ + ëŸ° ì¤‘ í•´ê¸ˆ ìŠ¤í‚¬ í•©ì‚° (ì¤‘ë³µ ì œê±°)
+            // RunManager ?œì‘ ?¤í‚¬ + ??ì¤??´ê¸ˆ ?¤í‚¬ ?©ì‚° (ì¤‘ë³µ ?œê±°)
             var skills = new List<SkillData>(RunManager.PlayerSkills);
             foreach (var s in RunState.UnlockedSkills)
                 if (!skills.Contains(s)) skills.Add(s);
@@ -177,7 +177,7 @@ namespace Match3.UI
             MakeBtn(L.Get("node.exit"), 0.1f, new Color(0.35f, 0.35f, 0.35f), Complete);
         }
 
-        // â”€â”€ REST 2ë‹¨ê³„: ëª¨ë””íŒŒì´ì–´ 5ì„ íƒ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ REST 2?¨ê³„: ëª¨ë””?Œì´??5? íƒ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildRestModifierSelect(SkillData skill)
         {
@@ -212,7 +212,7 @@ namespace Match3.UI
             MakeBtn(L.Get("node.back"), 0.08f, new Color(0.35f, 0.35f, 0.35f), BuildRestSkillSelect);
         }
 
-        // ì‹œë“œ ê¸°ë°˜ Fisher-Yates, countê°œ ë½‘ê¸°
+        // ?œë“œ ê¸°ë°˜ Fisher-Yates, countê°?ë½‘ê¸°
         private static List<T> PickRandom<T>(List<T> pool, int count, int seed)
         {
             var copy = new List<T>(pool);
@@ -226,7 +226,7 @@ namespace Match3.UI
             return copy.GetRange(0, count);
         }
 
-        // â”€â”€ EVENT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ EVENT ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildEvent()
         {
@@ -325,7 +325,7 @@ namespace Match3.UI
             _                            => new Color(0.3f, 0.3f, 0.3f),
         };
 
-        // â”€â”€ SHOP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ SHOP ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private class ShopEntry
         {
@@ -384,7 +384,7 @@ namespace Match3.UI
             int potionHeal  = _shopConfig ? _shopConfig.PotionHealPercent : 30;
             float discount  = Mathf.Clamp(RelicManager.GetShopDiscount(), 0f, 100f);
 
-            // ìŠ¤í‚¬ (í”Œë ˆì´ì–´ ë¯¸ë³´ìœ  ì¤‘ ëœë¤)
+            // ?¤í‚¬ (?Œë ˆ?´ì–´ ë¯¸ë³´??ì¤??œë¤)
             if (_saveCatalog != null)
             {
                 var skills = SkillRewardSystem.PickUnlockCandidatesSeeded(
@@ -408,7 +408,7 @@ namespace Match3.UI
                 }
             }
 
-            // ìœ ë¬¼ (ë¯¸ë³´ìœ  ì¤‘ ëœë¤)
+            // ? ë¬¼ (ë¯¸ë³´??ì¤??œë¤)
             var relicPicks = RelicDropSystem.PickRelicsSeeded(
                 RelicDropSystem.ResolveRelicPool(_relicLibrary),
                 relicCount,
@@ -427,7 +427,7 @@ namespace Match3.UI
                 });
             }
 
-            // í¬ì…˜ (í•­ìƒ 1ê°œ)
+            // ?¬ì…˜ (??ƒ 1ê°?
             int healPct = potionHeal;
             entries.Add(new ShopEntry
             {
@@ -441,7 +441,7 @@ namespace Match3.UI
             return entries;
         }
 
-        // â”€â”€ UI ë¹Œë” ìœ í‹¸ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ UI ë¹Œë” ? í‹¸ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private GameObject MakePanel(string name, Transform parent, Color color)
         {
@@ -465,7 +465,7 @@ namespace Match3.UI
             rt.offsetMax = Vector2.zero;
         }
 
-        // anchorY: ì¹´ë“œ ë‚´ ì„¸ë¡œ ìœ„ì¹˜ (0=í•˜ë‹¨, 1=ìƒë‹¨)
+        // anchorY: ì¹´ë“œ ???¸ë¡œ ?„ì¹˜ (0=?˜ë‹¨, 1=?ë‹¨)
         private void MakeLabel(string text, int fontSize, float anchorY)
         {
             var go  = new GameObject("Label");
@@ -488,7 +488,7 @@ namespace Match3.UI
             tmp.fontSizeMin = Mathf.Max(18, readableFontSize - 12);
             tmp.fontSizeMax = readableFontSize;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.overflowMode = TextOverflowModes.Truncate;
             tmp.raycastTarget = false;
         }
 
@@ -545,7 +545,7 @@ namespace Match3.UI
             tmp.fontSizeMin        = 22f;
             tmp.fontSizeMax        = 36f;
             tmp.textWrappingMode   = TextWrappingModes.Normal;
-            tmp.overflowMode       = TextOverflowModes.Ellipsis;
+            tmp.overflowMode       = TextOverflowModes.Truncate;
         }
 
         private static Color SaturateButtonColor(Color color)

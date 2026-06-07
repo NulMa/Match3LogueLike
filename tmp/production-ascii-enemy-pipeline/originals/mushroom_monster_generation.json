@@ -1,0 +1,18 @@
+﻿{
+    "generatedAt":  "2026-06-06 01:13:37",
+    "target":  "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\mushroom_monster.png",
+    "source":  "C:\\Unity\\ComfyUI\\output\\match3_single_regen\\mushroom_monster_cute_less_human_v6_00001_.png",
+    "seed":  606080106,
+    "modelStack":  {
+                       "unet":  "z_image_turbo_bf16.safetensors",
+                       "clip":  "qwen_3_4b.safetensors",
+                       "vae":  "ae.safetensors",
+                       "lora":  "zimage_flat_color_v2.1.safetensors",
+                       "loraStrength":  0.52,
+                       "steps":  9,
+                       "cfg":  1,
+                       "sampler":  "euler",
+                       "scheduler":  "simple"
+                   },
+    "referenceDirection":  "Cute less-human myconid variation: reduce huge scary eyes, restore cute tiny mouth, keep dark face, glowing gills, small spiral eyes, fungal cloak and mycelium silhouette."
+}

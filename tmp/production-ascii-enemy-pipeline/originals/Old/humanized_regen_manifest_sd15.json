@@ -1,0 +1,155 @@
+{
+  "generatedAt": "2026-06-05 20:15:04",
+  "backupDir": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old_regen_backups\\20260605_201347_sd15",
+  "preservedDir": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\keep",
+  "modelStack": {
+    "checkpoint": "counterfeitV30_v30_fp16.safetensors",
+    "lora": "simple_chibi_artstyle_v1_sd15.safetensors",
+    "loraStrength": 0.58,
+    "clipSkip": -2,
+    "steps": 26,
+    "cfg": 6.4,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal"
+  },
+  "results": [
+    {
+      "enemyId": "goblin_archer",
+      "seed": 606060102,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\goblin_archer_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\goblin_archer.png"
+    },
+    {
+      "enemyId": "mushroom_monster",
+      "seed": 606060103,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\mushroom_monster_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\mushroom_monster.png"
+    },
+    {
+      "enemyId": "treant",
+      "seed": 606060105,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\treant_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\treant.png"
+    },
+    {
+      "enemyId": "kobold",
+      "seed": 606060106,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\kobold_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\kobold.png"
+    },
+    {
+      "enemyId": "ogre",
+      "seed": 606060107,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\ogre_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\ogre.png"
+    },
+    {
+      "enemyId": "shaman",
+      "seed": 606060109,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\shaman_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\shaman.png"
+    },
+    {
+      "enemyId": "forest_lord",
+      "seed": 606060110,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\forest_lord_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\forest_lord.png"
+    },
+    {
+      "enemyId": "lizardman",
+      "seed": 606060111,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\lizardman_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\lizardman.png"
+    },
+    {
+      "enemyId": "fire_bat",
+      "seed": 606060112,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\fire_bat_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\fire_bat.png"
+    },
+    {
+      "enemyId": "lava_slime",
+      "seed": 606060113,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\lava_slime_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\lava_slime.png"
+    },
+    {
+      "enemyId": "drake",
+      "seed": 606060114,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\drake_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\drake.png"
+    },
+    {
+      "enemyId": "dragon_sorcerer",
+      "seed": 606060115,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\dragon_sorcerer_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\dragon_sorcerer.png"
+    },
+    {
+      "enemyId": "fire_golem",
+      "seed": 606060116,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\fire_golem_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\fire_golem.png"
+    },
+    {
+      "enemyId": "dragon_knight",
+      "seed": 606060117,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\dragon_knight_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\dragon_knight.png"
+    },
+    {
+      "enemyId": "lava_dragon",
+      "seed": 606060118,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\lava_dragon_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\lava_dragon.png"
+    },
+    {
+      "enemyId": "skeleton",
+      "seed": 606060119,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\skeleton_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\skeleton.png"
+    },
+    {
+      "enemyId": "zombie",
+      "seed": 606060120,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\zombie_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\zombie.png"
+    },
+    {
+      "enemyId": "ghost",
+      "seed": 606060121,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\ghost_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\ghost.png"
+    },
+    {
+      "enemyId": "wraith",
+      "seed": 606060122,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\wraith_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\wraith.png"
+    },
+    {
+      "enemyId": "possessed_armor",
+      "seed": 606060123,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\possessed_armor_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\possessed_armor.png"
+    },
+    {
+      "enemyId": "lich",
+      "seed": 606060124,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\lich_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\lich.png"
+    },
+    {
+      "enemyId": "dark_knight",
+      "seed": 606060125,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\dark_knight_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\dark_knight.png"
+    },
+    {
+      "enemyId": "demon_king",
+      "seed": 606060126,
+      "source": "C:\\Unity\\ComfyUI\\output\\match3_old_regen_sd15\\demon_king_humanized_00001_.png",
+      "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\Old\\demon_king.png"
+    }
+  ]
+}

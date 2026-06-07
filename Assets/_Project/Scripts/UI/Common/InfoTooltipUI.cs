@@ -16,6 +16,7 @@ namespace Match3.UI
         {
             _cg = GetComponent<CanvasGroup>();
             if (_cg == null) _cg = gameObject.AddComponent<CanvasGroup>();
+            TextMeshProStyleUtility.ApplyDefaultFontToChildren(transform);
             Hide();
         }
 

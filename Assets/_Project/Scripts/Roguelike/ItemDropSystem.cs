@@ -120,6 +120,9 @@ namespace Match3.Roguelike
         {
             if (library != null && library.Relics != null && library.Relics.Length > 0)
                 return library.Relics;
+            library = Resources.Load<RelicLibrary>("RelicLibrary");
+            if (library != null && library.Relics != null && library.Relics.Length > 0)
+                return library.Relics;
             return Resources.LoadAll<RelicData>("Relics");
         }
 

@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
   RelicName: Purple Lens
   Description: Purple gems appear more frequently on the board.
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: 70e1e9dba9a52f90f063572f98fc45e5, type: 3}
   Rarity: 1
   EffectType: 7
   Value: 2
   SecondaryValue: 0
   TargetColor: 4
+

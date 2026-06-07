@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 using Match3.Combat;
 using Match3.Core;
 using Match3.Data;
@@ -10,6 +11,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Match3.Tests
 {
@@ -132,6 +134,51 @@ namespace Match3.Tests
             Assert.IsTrue(outline.enabled);
         }
 
+        [UnityTest]
+        public IEnumerator MapNodesUseConfiguredIconWhenAvailable()
+        {
+            EventBus.Clear();
+            SaveManager.DeleteSave();
+            LocalizationManager.SetLanguage("en");
+            RunManager.StartRun(maxHp: 80, seed: 20260602);
+
+            var node = FirstAvailableNode();
+            node.Type = NodeType.Shop;
+
+            var icon = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            var config = ScriptableObject.CreateInstance<MapNodeConfig>();
+            config.Visuals = new[]
+            {
+                new MapNodeConfig.NodeVisual
+                {
+                    Type = NodeType.Shop,
+                    Color = Color.blue,
+                    Icon = icon
+                }
+            };
+
+            var map = CreateMapScreenHost();
+            SetNodeConfig(map, config);
+            map.Show();
+
+            yield return null;
+
+            var nodeObject = UiSmokeTestDriver.FindByName($"Node_{node.Row}_{node.Col}");
+            Assert.NotNull(nodeObject);
+
+            var iconImage = FindChildImage(nodeObject, "NodeIcon");
+            Assert.NotNull(iconImage);
+            Assert.IsTrue(iconImage.gameObject.activeSelf);
+            Assert.AreSame(icon, iconImage.sprite);
+
+            var label = FindChildText(nodeObject, "TypeLabel");
+            Assert.NotNull(label);
+            Assert.AreEqual(string.Empty, label.text);
+
+            Object.DestroyImmediate(config);
+            Object.DestroyImmediate(icon);
+        }
+
         private static MapScreenUI CreateMapScreenHost()
         {
             var host = new GameObject("MapScreenEventSystemTestHost");
@@ -152,6 +199,21 @@ namespace Match3.Tests
                 if (text.gameObject.name == name)
                     return text;
             return null;
+        }
+
+        private static Image FindChildImage(GameObject root, string name)
+        {
+            foreach (var image in root.GetComponentsInChildren<Image>(true))
+                if (image.gameObject.name == name)
+                    return image;
+            return null;
+        }
+
+        private static void SetNodeConfig(MapScreenUI map, MapNodeConfig config)
+        {
+            typeof(MapScreenUI)
+                .GetField("_nodeConfig", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(map, config);
         }
 
         private static void DestroyByName(string objectName)

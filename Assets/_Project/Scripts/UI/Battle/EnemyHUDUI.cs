@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Text;
 using Match3.Core;
 using Match3.Data;
 using TMPro;
@@ -9,7 +11,7 @@ using UnityEngine.UI;
 
 namespace Match3.UI
 {
-    // 적 HUD: HP바 + 다음 행동 아이콘(1~2개) + 특성·상태이상 아이콘
+    // Enemy HUD: HP, intent, traits, status, and animated portrait.
     public class EnemyHUDUI : MonoBehaviour
     {
         [Header("HP")]
@@ -20,25 +22,51 @@ namespace Match3.UI
         [Header("Portrait")]
         [SerializeField] private Image _enemyPortrait;
 
-        [Header("인텐트")]
+        [Header("ASCII Portrait Layout")]
+        [SerializeField] private RectTransform _asciiPortraitAnchor;
+        [SerializeField] private Vector2 _asciiPortraitSize = new Vector2(560f, 500f);
+        [SerializeField] private Vector2 _asciiPortraitOffset = new Vector2(0f, -35f);
+        [SerializeField] private float _asciiFontSize = 9f;
+        [SerializeField] private TextAlignmentOptions _asciiAlignment = TextAlignmentOptions.Justified;
+        [SerializeField, Range(40f, 140f)] private float _asciiLineHeightPercent = 82f;
+        [SerializeField, Range(0.1f, 1f)] private float _asciiMonospaceEm = 0.36f;
+        [SerializeField, Range(0f, 1f)] private float _asciiColorMinBrightness = 0f;
+
+        [Header("Intent")]
         [SerializeField] private Transform    _intentIconsRoot;
         [SerializeField] private TMP_Text     _intentValueText;
         [SerializeField] private InfoTooltipUI _tooltip;
 
-        [Header("특성 & 상태이상 (같은 줄)")]
+        [Header("Traits & Status")]
         [SerializeField] private Transform        _traitsRoot;
         [SerializeField] private HUDDisplayRegistry _registry;
 
         private EnemySpecialBehavior _currentTraits;
+        private Sprite[] _enemyIdleFrames;
+        private int _enemyIdleFrameIndex;
+        private float _enemyIdleFrameTimer;
+        private float _enemyIdleFrameSeconds = 0.16f;
+        private TextMeshProUGUI _asciiPortrait;
+        private string[] _asciiIdleFrames;
+        private string _currentAsciiResourceId;
+        private int _asciiFrameIndex;
+        private float _asciiFrameTimer;
+        private static EnemyHUDUI _activeInstance;
         private static Sprite _defaultSprite;
+        private static TMP_FontAsset _asciiFontAsset;
         private const float PortraitSize = 144f;
         private const float PortraitGapOffsetY = -470f;
+        private const float AsciiFrameSeconds = 0.24f;
+        private const string AsciiResourceRoot = "EnemyAsciiArt/";
+        private const string AsciiFontResource = "Fonts/neodgm_code";
         private const float IntentIconSize = 56f;
         private const float TraitIconSize = 48f;
         private const float IconSpacing = 6f;
 
         private void Awake()
         {
+            _activeInstance = this;
+
             if (_defaultSprite == null)
                 _defaultSprite = Sprite.Create(
                     Texture2D.whiteTexture,
@@ -47,12 +75,35 @@ namespace Match3.UI
 
             ConfigureLayout();
             EnsureEnemyPortrait();
+            TextMeshProStyleUtility.ApplyDefaultFontToChildren(transform);
         }
 
-        // ── 이벤트 구독 ───────────────────────────────────────────────────
+        private void OnValidate()
+        {
+            _asciiPortraitSize.x = Mathf.Max(1f, _asciiPortraitSize.x);
+            _asciiPortraitSize.y = Mathf.Max(1f, _asciiPortraitSize.y);
+            _asciiFontSize = Mathf.Max(0.1f, _asciiFontSize);
+
+            if (!Application.isPlaying)
+                return;
+
+            ApplyAsciiPortraitLayout();
+            if (!string.IsNullOrEmpty(_currentAsciiResourceId))
+            {
+                _asciiIdleFrames = LoadAsciiFrames(_currentAsciiResourceId);
+                _asciiFrameIndex = 0;
+                if (_asciiPortrait != null && _asciiIdleFrames != null && _asciiIdleFrames.Length > 0)
+                {
+                    SetAsciiPortraitText(_asciiIdleFrames[0]);
+                }
+            }
+        }
+
+        // Event subscriptions.
 
         private void OnEnable()
         {
+            _activeInstance = this;
             EventBus.Subscribe<CombatStartedEvent>(OnCombatStarted);
             EventBus.Subscribe<EnemyHpChangedEvent>(OnHpChanged);
             EventBus.Subscribe<EnemyCountdownChangedEvent>(OnNextAction);
@@ -65,9 +116,25 @@ namespace Match3.UI
             EventBus.Unsubscribe<EnemyHpChangedEvent>(OnHpChanged);
             EventBus.Unsubscribe<EnemyCountdownChangedEvent>(OnNextAction);
             EventBus.Unsubscribe<EnemyStatusChangedEvent>(OnStatusChanged);
+            if (_activeInstance == this)
+                _activeInstance = null;
         }
 
-        // ── 이벤트 핸들러 ─────────────────────────────────────────────────
+        public static bool TryGetEnemyPortraitAnchor(out RectTransform anchor)
+        {
+            anchor = null;
+            if (_activeInstance == null)
+                return false;
+
+            anchor = _activeInstance._asciiPortraitAnchor != null
+                ? _activeInstance._asciiPortraitAnchor
+                : _activeInstance._enemyPortrait != null
+                    ? _activeInstance._enemyPortrait.rectTransform
+                    : null;
+            return anchor != null;
+        }
+
+        // Event handlers.
 
         private void OnCombatStarted(CombatStartedEvent evt)
         {
@@ -78,8 +145,14 @@ namespace Match3.UI
                 _nameText.text = string.IsNullOrWhiteSpace(evt.EnemyName)
                     ? L.Get("enemy.name.unknown")
                     : evt.EnemyName;
-            SetEnemyPortrait(evt.EnemySprite);
+            SetEnemyPortrait(evt.EnemyName, evt.EnemySprite, evt.EnemyIdleFrames, evt.EnemyIdleFrameSeconds);
             _currentTraits = evt.EnemyTraits;
+        }
+
+        private void Update()
+        {
+            AnimateEnemyPortrait();
+            AnimateAsciiPortrait();
         }
 
         private void OnHpChanged(EnemyHpChangedEvent evt)
@@ -91,7 +164,7 @@ namespace Match3.UI
         private void OnStatusChanged(EnemyStatusChangedEvent evt)
             => RebuildIconRow(evt.ActiveEffects);
 
-        // ── HP ────────────────────────────────────────────────────────────
+        // HP.
 
         private void RefreshHp(int current, int max)
         {
@@ -105,7 +178,7 @@ namespace Match3.UI
                 _hpText.SetText("{0}/{1}", current, max);
         }
 
-        // ── 인텐트 아이콘 빌드 ───────────────────────────────────────────
+        // Intent icon row.
 
         private void BuildIntentIcons(EnemyActionData[] actions, int displayAttackValue = 0)
         {
@@ -216,7 +289,7 @@ namespace Match3.UI
             _                               => new Color(0.18f, 0.18f, 0.24f, 0.92f),
         };
 
-        // ── 특성 + 상태이상 통합 아이콘 줄 ─────────────────────────────────
+        // Trait and status icon row.
 
         private void RebuildIconRow(StatusEffect[] effects)
         {
@@ -225,7 +298,7 @@ namespace Match3.UI
             for (int i = _traitsRoot.childCount - 1; i >= 0; i--)
                 Destroy(_traitsRoot.GetChild(i).gameObject);
 
-            // 고유 특성 아이콘 (registry 순서대로)
+            // Trait icons in registry order.
             if (_registry != null && _registry.Traits != null && _currentTraits != EnemySpecialBehavior.None)
             {
                 foreach (var data in _registry.Traits)
@@ -241,7 +314,7 @@ namespace Match3.UI
                 }
             }
 
-            // 상태이상 아이콘 (동적, 스택/지속 수치 표시)
+            // Runtime status icons with stack or duration badges.
             if (effects != null && _registry != null)
             {
                 foreach (var effect in effects)
@@ -332,10 +405,11 @@ namespace Match3.UI
             tmp.color         = Color.white;
             tmp.raycastTarget = false;
             tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.overflowMode = TextOverflowModes.Truncate;
+            TextMeshProStyleUtility.ApplyDefaultFont(tmp, true);
         }
 
-        // ── 호버 감지 ────────────────────────────────────────────────────
+        // Tooltip hover handling.
 
         private void RegisterHoverTrigger(GameObject target, Action onEnter)
         {
@@ -373,13 +447,18 @@ namespace Match3.UI
             ConfigureValueLabel(_hpText);
             ConfigureValueLabel(_nameText);
             ConfigureValueLabel(_intentValueText);
+            AlignLabelToBar(_hpText, _hpBar, 0f, 100f);
             ConfigureIconRow(_intentIconsRoot, IconSpacing);
             ConfigureIconRow(_traitsRoot, IconSpacing);
         }
 
         private void EnsureEnemyPortrait()
         {
-            if (_enemyPortrait != null) return;
+            if (_enemyPortrait != null)
+            {
+                ConfigureEnemyPortraitImage(_enemyPortrait);
+                return;
+            }
 
             if (GetComponent<RectTransform>() == null)
                 gameObject.AddComponent<RectTransform>();
@@ -402,29 +481,453 @@ namespace Match3.UI
             _enemyPortrait.preserveAspect = true;
             _enemyPortrait.raycastTarget = false;
 
-            var outline = go.AddComponent<Outline>();
+            ConfigureEnemyPortraitImage(_enemyPortrait);
+        }
+
+        private static void ConfigureEnemyPortraitImage(Image image)
+        {
+            if (image == null) return;
+
+            var rt = image.rectTransform;
+            if (rt != null)
+            {
+                rt.anchorMin = new Vector2(0.5f, 1f);
+                rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(PortraitSize, PortraitSize);
+                rt.anchoredPosition = new Vector2(0f, PortraitGapOffsetY);
+            }
+
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+
+            var layout = image.GetComponent<LayoutElement>();
+            if (layout == null)
+                layout = image.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+
+            var outline = image.GetComponent<Outline>();
+            if (outline == null)
+                outline = image.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0f, 0f, 0f, 0.75f);
             outline.effectDistance = new Vector2(2f, -2f);
         }
 
-        private void SetEnemyPortrait(Sprite sprite)
+        private void SetEnemyPortrait(string enemyName, Sprite sprite, Sprite[] idleFrames, float frameSeconds)
         {
             EnsureEnemyPortrait();
             if (_enemyPortrait == null) return;
 
-            bool hasSprite = sprite != null;
-            _enemyPortrait.sprite = hasSprite ? sprite : _defaultSprite;
+            if (TrySetAsciiPortrait(enemyName))
+                return;
+
+            if (_asciiPortrait != null)
+                _asciiPortrait.gameObject.SetActive(false);
+            _asciiIdleFrames = null;
+            _currentAsciiResourceId = string.Empty;
+
+            _enemyIdleFrames = HasAnimationFrames(idleFrames) ? idleFrames : null;
+            _enemyIdleFrameIndex = 0;
+            _enemyIdleFrameTimer = 0f;
+            _enemyIdleFrameSeconds = Mathf.Max(0.05f, frameSeconds);
+
+            Sprite displaySprite = _enemyIdleFrames != null ? _enemyIdleFrames[0] : sprite;
+            bool hasSprite = displaySprite != null;
+            _enemyPortrait.sprite = hasSprite ? displaySprite : _defaultSprite;
             _enemyPortrait.color = hasSprite
                 ? Color.white
                 : new Color(0.62f, 0.14f, 0.14f, 0.96f);
             _enemyPortrait.enabled = true;
         }
 
+        private bool TrySetAsciiPortrait(string enemyName)
+        {
+            string resourceId = EnemyNameToAsciiResourceId(enemyName);
+            if (string.IsNullOrEmpty(resourceId))
+                return false;
+
+            string[] frames = LoadAsciiFrames(resourceId);
+            if (frames == null || frames.Length == 0)
+                return false;
+
+            EnsureAsciiPortrait();
+            if (_asciiPortrait == null)
+                return false;
+
+            ApplyAsciiPortraitLayout();
+            _enemyIdleFrames = null;
+            _enemyPortrait.enabled = false;
+            _currentAsciiResourceId = resourceId;
+            _asciiIdleFrames = frames;
+            _asciiFrameIndex = 0;
+            _asciiFrameTimer = 0f;
+            SetAsciiPortraitText(_asciiIdleFrames[0]);
+            _asciiPortrait.gameObject.SetActive(true);
+            return true;
+        }
+
+        private void AnimateEnemyPortrait()
+        {
+            if (_enemyPortrait == null || _enemyIdleFrames == null || _enemyIdleFrames.Length <= 1)
+                return;
+
+            _enemyIdleFrameTimer += Time.deltaTime;
+            if (_enemyIdleFrameTimer < _enemyIdleFrameSeconds)
+                return;
+
+            _enemyIdleFrameTimer -= _enemyIdleFrameSeconds;
+            _enemyIdleFrameIndex++;
+            if (_enemyIdleFrameIndex >= _enemyIdleFrames.Length)
+                _enemyIdleFrameIndex = 0;
+
+            var sprite = _enemyIdleFrames[_enemyIdleFrameIndex];
+            if (sprite != null)
+                _enemyPortrait.sprite = sprite;
+        }
+
+        private void AnimateAsciiPortrait()
+        {
+            if (_asciiPortrait == null || _asciiIdleFrames == null || _asciiIdleFrames.Length <= 1)
+                return;
+
+            _asciiFrameTimer += Time.deltaTime;
+            if (_asciiFrameTimer < AsciiFrameSeconds)
+                return;
+
+            _asciiFrameTimer -= AsciiFrameSeconds;
+            _asciiFrameIndex++;
+            if (_asciiFrameIndex >= _asciiIdleFrames.Length)
+                _asciiFrameIndex = 0;
+
+            SetAsciiPortraitText(_asciiIdleFrames[_asciiFrameIndex]);
+        }
+
+        private void EnsureAsciiPortrait()
+        {
+            EnsureEnemyPortrait();
+            if (_enemyPortrait == null) return;
+
+            if (_asciiPortrait != null)
+            {
+                ApplyAsciiPortraitLayout();
+                return;
+            }
+
+            var go = new GameObject("AsciiPortrait");
+            go.transform.SetParent(_asciiPortraitAnchor != null ? _asciiPortraitAnchor : _enemyPortrait.transform.parent, false);
+            go.layer = _enemyPortrait.gameObject.layer;
+            _asciiPortrait = go.AddComponent<TextMeshProUGUI>();
+            ApplyAsciiPortraitLayout();
+            _asciiPortrait.gameObject.SetActive(false);
+        }
+
+        private void ApplyAsciiPortraitLayout()
+        {
+            if (_asciiPortrait == null || _enemyPortrait == null) return;
+
+            ApplyAsciiTextLayout(_asciiPortrait);
+        }
+
+        private void ApplyAsciiTextLayout(TextMeshProUGUI text)
+        {
+            if (text == null || _enemyPortrait == null) return;
+
+            var rt = text.rectTransform;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+
+            if (_asciiPortraitAnchor != null && rt.parent == _asciiPortraitAnchor)
+            {
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.anchoredPosition = Vector2.zero;
+                rt.sizeDelta = Vector2.zero;
+            }
+            else if (_asciiPortraitAnchor != null)
+            {
+                rt.anchorMin = _asciiPortraitAnchor.anchorMin;
+                rt.anchorMax = _asciiPortraitAnchor.anchorMax;
+                rt.anchoredPosition = _asciiPortraitAnchor.anchoredPosition;
+                rt.sizeDelta = _asciiPortraitAnchor.sizeDelta;
+            }
+            else
+            {
+                var source = _enemyPortrait.rectTransform;
+                rt.anchorMin = source.anchorMin;
+                rt.anchorMax = source.anchorMax;
+                rt.anchoredPosition = source.anchoredPosition + _asciiPortraitOffset;
+                rt.sizeDelta = _asciiPortraitSize;
+            }
+
+            text.alignment = _asciiAlignment;
+            text.color = Color.white;
+            text.enableAutoSizing = false;
+            text.fontSize = Mathf.Max(0.1f, _asciiFontSize);
+            text.fontSizeMin = 2f;
+            text.fontSizeMax = 6f;
+            text.fontStyle = FontStyles.Normal;
+            text.richText = true;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.characterSpacing = 0f;
+            text.wordSpacing = 0f;
+            text.lineSpacing = 0f;
+            text.paragraphSpacing = 0f;
+            text.margin = Vector4.zero;
+            text.raycastTarget = false;
+            text.maskable = false;
+            ApplyAsciiFont(text);
+            text.transform.SetAsLastSibling();
+
+            var layout = text.GetComponent<LayoutElement>();
+            if (layout == null)
+                layout = text.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+        }
+
+        private void SetAsciiPortraitText(string text)
+        {
+            if (_asciiPortrait != null)
+                _asciiPortrait.text = text;
+        }
+
+        private static void ApplyAsciiFont(TMP_Text text)
+        {
+            if (text == null) return;
+
+            var fontAsset = AsciiFontAsset;
+            if (fontAsset != null)
+                text.font = fontAsset;
+
+            text.fontStyle = FontStyles.Normal;
+            text.fontWeight = FontWeight.Regular;
+            text.outlineWidth = 0f;
+            text.outlineColor = Color.clear;
+        }
+
+        private static TMP_FontAsset AsciiFontAsset
+        {
+            get
+            {
+                if (_asciiFontAsset != null) return _asciiFontAsset;
+
+                var font = Resources.Load<Font>(AsciiFontResource);
+                if (font == null)
+                    return null;
+
+                _asciiFontAsset = TMP_FontAsset.CreateFontAsset(font);
+                _asciiFontAsset.name = font.name + " TMP Dynamic";
+                _asciiFontAsset.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+                return _asciiFontAsset;
+            }
+        }
+
+        private string[] LoadAsciiFrames(string resourceId)
+        {
+            var asset = Resources.Load<TextAsset>(AsciiResourceRoot + resourceId);
+            if (asset == null)
+                return null;
+
+            var art = JsonUtility.FromJson<EnemyAsciiArt>(asset.text);
+            if (art == null || art.chars == null || art.colors == null || art.chars.Length == 0)
+                return null;
+
+            return new[] { BuildAsciiRichText(art) };
+        }
+
+        private string BuildAsciiRichText(EnemyAsciiArt art)
+        {
+            int rowCount = Mathf.Min(art.rows > 0 ? art.rows : art.chars.Length, art.chars.Length);
+            int columns = Mathf.Max(1, art.columns);
+            var builder = new StringBuilder(rowCount * columns * 18);
+            builder.Append("<line-height=");
+            builder.Append(Mathf.Clamp(_asciiLineHeightPercent, 40f, 140f).ToString("0.#", CultureInfo.InvariantCulture));
+            builder.Append("%><mspace=");
+            builder.Append(Mathf.Clamp(_asciiMonospaceEm, 0.1f, 1f).ToString("0.###", CultureInfo.InvariantCulture));
+            builder.Append("em>");
+
+            for (int y = 0; y < rowCount; y++)
+            {
+                string row = art.chars[y] ?? string.Empty;
+                string colorRow = y < art.colors.Length ? art.colors[y] : string.Empty;
+                int rowColumns = Mathf.Min(columns, row.Length);
+                for (int x = 0; x < rowColumns; x++)
+                {
+                    char ch = row[x];
+                    if (ch == ' ')
+                    {
+                        builder.Append(' ');
+                        continue;
+                    }
+
+                    builder.Append("<color=#");
+                    builder.Append(CellColor(colorRow, x));
+                    builder.Append('>');
+                    AppendAsciiChar(builder, ch);
+                    builder.Append("</color>");
+                }
+
+                if (y < rowCount - 1)
+                    builder.Append('\n');
+            }
+
+            builder.Append("</mspace></line-height>");
+            return builder.ToString();
+        }
+
+        private string CellColor(string colorRow, int column)
+        {
+            int start = column * 6;
+            if (string.IsNullOrEmpty(colorRow) || start + 6 > colorRow.Length)
+                return "c0c0c0";
+
+            return BoostReadableColor(colorRow.Substring(start, 6));
+        }
+
+        private string BoostReadableColor(string hex)
+        {
+            if (!int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int value))
+                return "c0c0c0";
+
+            float minBrightness = Mathf.Clamp01(_asciiColorMinBrightness);
+            if (minBrightness <= 0f)
+                return hex;
+
+            float r = ((value >> 16) & 0xff) / 255f;
+            float g = ((value >> 8) & 0xff) / 255f;
+            float b = (value & 0xff) / 255f;
+            float max = Mathf.Max(r, Mathf.Max(g, b));
+
+            if (max < 0.02f)
+            {
+                r = minBrightness;
+                g = minBrightness;
+                b = minBrightness;
+            }
+            else if (max < minBrightness)
+            {
+                float scale = minBrightness / max;
+                r = Mathf.Clamp01(r * scale);
+                g = Mathf.Clamp01(g * scale);
+                b = Mathf.Clamp01(b * scale);
+            }
+
+            return HexByte(r) + HexByte(g) + HexByte(b);
+        }
+
+        private static string HexByte(float value)
+        {
+            int channel = Mathf.RoundToInt(Mathf.Clamp01(value) * 255f);
+            return channel.ToString("x2", CultureInfo.InvariantCulture);
+        }
+
+        private static void AppendAsciiChar(StringBuilder builder, char ch)
+        {
+            if (ch == '<')
+                builder.Append("<noparse><</noparse>");
+            else
+                builder.Append(ch);
+        }
+
+        private static string EnemyNameToAsciiResourceId(string enemyName)
+        {
+            if (string.IsNullOrWhiteSpace(enemyName))
+                return string.Empty;
+
+            string id = ToSnakeCase(enemyName);
+            return id switch
+            {
+                "ancient_giant" => "ogre",
+                "bone_mage" => "lich",
+                "cinder_imp" => "fire_bat",
+                "demon_warlord" => "demon_king",
+                "doom_priest" => "wraith",
+                "ember_hound" => "wolf",
+                "goblin_chief" => "goblin",
+                "guardian_of_time" => "lich",
+                "poison_witch" => "shaman",
+                "stone_golem" => "fire_golem",
+                _ => id,
+            };
+        }
+
+        private static string ToSnakeCase(string value)
+        {
+            var builder = new StringBuilder(value.Length + 4);
+            bool pendingSeparator = false;
+
+            for (int i = 0; i < value.Length; i++)
+            {
+                char ch = value[i];
+                if (char.IsLetterOrDigit(ch))
+                {
+                    if (pendingSeparator && builder.Length > 0)
+                        builder.Append('_');
+                    builder.Append(char.ToLowerInvariant(ch));
+                    pendingSeparator = false;
+                }
+                else
+                {
+                    pendingSeparator = builder.Length > 0;
+                }
+            }
+
+            return builder.ToString();
+        }
+
+        [Serializable]
+        private class EnemyAsciiArt
+        {
+            public string id = string.Empty;
+            public int columns = 1;
+            public int rows = 1;
+            public float frameSeconds = AsciiFrameSeconds;
+            public string[] chars = Array.Empty<string>();
+            public string[] colors = Array.Empty<string>();
+            public string source = string.Empty;
+        }
+
+        private static bool HasAnimationFrames(Sprite[] frames)
+        {
+            if (frames == null || frames.Length <= 1)
+                return false;
+
+            for (int i = 0; i < frames.Length; i++)
+            {
+                if (frames[i] != null)
+                    return true;
+            }
+
+            return false;
+        }
+
         private static void ConfigureValueLabel(TMP_Text text)
         {
             if (text == null) return;
+            TextMeshProStyleUtility.ApplyDefaultFont(text, true);
+            text.enabled = true;
+            text.color = Color.white;
+            text.alpha = 1f;
+            text.fontStyle |= FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.Center;
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.overflowMode = TextOverflowModes.Truncate;
+            text.transform.SetAsLastSibling();
+        }
+
+        private static void AlignLabelToBar(TMP_Text text, Slider bar, float yOffset, float height)
+        {
+            if (text == null || bar == null) return;
+
+            var barRect = bar.GetComponent<RectTransform>();
+            var textRect = text.rectTransform;
+            if (barRect == null || textRect == null) return;
+
+            textRect.anchorMin = barRect.anchorMin;
+            textRect.anchorMax = barRect.anchorMax;
+            textRect.pivot = barRect.pivot;
+            textRect.anchoredPosition = barRect.anchoredPosition + new Vector2(0f, yOffset);
+            textRect.sizeDelta = new Vector2(barRect.sizeDelta.x, height);
+            text.transform.SetAsLastSibling();
         }
 
         private static void ConfigureIconRow(Transform root, float spacing)
@@ -457,7 +960,8 @@ namespace Match3.UI
             tmp.color = Color.white;
             tmp.raycastTarget = false;
             tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.overflowMode = TextOverflowModes.Truncate;
+            TextMeshProStyleUtility.ApplyDefaultFont(tmp, true);
             return tmp;
         }
 
@@ -493,7 +997,7 @@ namespace Match3.UI
             return !string.IsNullOrEmpty(fallbackName) ? fallbackName.Substring(0, 1) : L.Get("enemy.action.short.default");
         }
 
-        // ── 인텐트 텍스트 ────────────────────────────────────────────────
+        // Intent tooltip text.
 
         private static string ActionTitle(EnemyActionType type) => type switch
         {

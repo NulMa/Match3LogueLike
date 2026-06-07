@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.SkillData
   SkillName: Strike
   Description: "\uC801\uC5D0\uAC8C \uD53C\uD574\uB97C \uC785\uD78C\uB2E4."
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: c72f093a23404f873bdcb4d46c3f43e0, type: 3}
   Category: 0
   Costs:
   - Color: 0
@@ -24,3 +24,4 @@ MonoBehaviour:
   BaseShield: 0
   BaseHeal: 0
   ModifierPool: []
+

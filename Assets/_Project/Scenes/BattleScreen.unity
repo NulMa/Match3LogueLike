@@ -384,6 +384,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fae9c80b118674e40a946952d6450726, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Match3.Core::Match3.Core.GameManager
+  _targetFrameRate: 60
 --- !u!1 &400
 GameObject:
   m_ObjectHideFlags: 0
@@ -442,6 +443,17 @@ MonoBehaviour:
   _gemPrefab: {fileID: 100000, guid: 68ea05e9e8b94a7f92e8b251ec21167a, type: 3}
   _cellSize: 0.85
   _hintDelay: 3
+  _swapMoveDuration: 0.12
+  _gravityMoveDuration: 0.16
+  _specialFlashDuration: 0.18
+  _cascadeFlashDuration: 0.16
+  _cascadeStepDelay: 0.04
+  _fitPortraitViewport: 1
+  _portraitBottomWorldMargin: 0.395
+  _gemVisualHalfExtent: 0.58
+  _cursedTileDamage: 3
+  _decayTileDamage: 8
+  _decayInitialTurns: 3
 --- !u!1 &500
 GameObject:
   m_ObjectHideFlags: 0
@@ -673,7 +685,7 @@ RectTransform:
   m_GameObject: {fileID: 31097132}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 778567093}
@@ -1961,7 +1973,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1080, y: 814}
+  m_SizeDelta: {x: 1080, y: 1000}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &800000001
 GameObject:
@@ -4665,7 +4677,7 @@ RectTransform:
   m_GameObject: {fileID: 1065215013}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 351036233}
@@ -6079,6 +6091,7 @@ RectTransform:
   - {fileID: 1029931303}
   - {fileID: 2121912757}
   - {fileID: 1995964904}
+  - {fileID: 2147000002}
   m_Father: {fileID: 778567093}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -6139,6 +6152,15 @@ MonoBehaviour:
   _hpBar: {fileID: 1209049045}
   _hpText: {fileID: 844533151}
   _nameText: {fileID: 1001603617}
+  _enemyPortrait: {fileID: 0}
+  _asciiPortraitAnchor: {fileID: 2147000002}
+  _asciiPortraitSize: {x: 560, y: 500}
+  _asciiPortraitOffset: {x: -45, y: -75}
+  _asciiFontSize: 11
+  _asciiAlignment: 520
+  _asciiLineHeightPercent: 82
+  _asciiMonospaceEm: 0.36
+  _asciiColorMinBrightness: 0
   _intentIconsRoot: {fileID: 2121912757}
   _intentValueText: {fileID: 1995964905}
   _tooltip: {fileID: 613182308}
@@ -6364,6 +6386,41 @@ RectTransform:
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 171, y: 201}
   m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &2147000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2147000002}
+  m_Layer: 5
+  m_Name: AsciiPortraitAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2147000002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147000001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2070007830}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: -45, y: -565}
+  m_SizeDelta: {x: 560, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-06-06 15:36:18",
+  "backupDir": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\RevisionBackups\\20260606_152531",
+  "results": [
+    {
+      "enemyId": "dark_knight",
+      "seed": 606061201,
+      "prompt": "A polished flat-color anime mobile RPG female fantasy enemy character design, one single chibi girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, readable silhouette at small game size. Absolutely smooth head silhouette with no horns and no antlers. Species identity must be expressed only through skin color, ears, scales, outfit, weapon, armor, robe, aura, tail, wings away from the head, or magical materials. Do not use horns, antlers, horned headpieces, or horn-shaped hair ornaments for any character. Strict no-horn revision: hornless dark knight girl with a smooth head silhouette, plain black hair, no head protrusions, no horn ornaments, no antlers, no crown horns. Pale sky-blue skin, cold unsmiling eyes, detached expression, black iron armor motifs, icy blue cape, heavy greatblade, compact grounded stance. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\dark_knight.png"
+    },
+    {
+      "enemyId": "ghost",
+      "seed": 606061202,
+      "prompt": "A polished flat-color anime mobile RPG female fantasy enemy character design, one single chibi girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, readable silhouette at small game size. Absolutely smooth head silhouette with no horns and no antlers. Species identity must be expressed only through skin color, ears, scales, outfit, weapon, armor, robe, aura, tail, wings away from the head, or magical materials. Do not use horns, antlers, horned headpieces, or horn-shaped hair ornaments for any character. Strict no-horn revision: hornless gentle ghost girl with smooth flowing white hair only, no head protrusions, no horn ornaments, no antlers, no animal ears. White semi-transparent skin, faint blue-cyan translucent dress edges, soft glow, tiny spirit lantern, sad shy eyes, light floating pose. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\ghost.png"
+    },
+    {
+      "enemyId": "kobold",
+      "seed": 606061203,
+      "prompt": "A polished flat-color anime mobile RPG female fantasy enemy character design, one single chibi girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, readable silhouette at small game size. Absolutely smooth head silhouette with no horns and no antlers. Species identity must be expressed only through skin color, ears, scales, outfit, weapon, armor, robe, aura, tail, wings away from the head, or magical materials. Do not use horns, antlers, horned headpieces, or horn-shaped hair ornaments for any character. Strict no-horn revision: hornless kobold miner-raider girl with smooth rust-brown hair and scale-pattern hood, no head protrusions, no horn ornaments, no antlers. Khaki and olive accents, subtle scale patches on cheeks shoulders and tail, one small pickaxe instead of a spear, defiant sharp eyes. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\kobold.png"
+    },
+    {
+      "enemyId": "lizardman",
+      "seed": 606061204,
+      "prompt": "A polished flat-color anime mobile RPG female fantasy enemy character design, one single chibi girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, readable silhouette at small game size. Absolutely smooth head silhouette with no horns and no antlers. Species identity must be expressed only through skin color, ears, scales, outfit, weapon, armor, robe, aura, tail, wings away from the head, or magical materials. Do not use horns, antlers, horned headpieces, or horn-shaped hair ornaments for any character. Strict no-horn revision: hornless lizard lancer girl with smooth olive hair and small crest-fin hair accents only, no head protrusions, no horn ornaments, no antlers. Sleepy half-lidded eyes, scale cheek markings, thin tail, short spear, round shield, khaki olive palette. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\lizardman.png"
+    },
+    {
+      "enemyId": "wraith",
+      "seed": 606061205,
+      "prompt": "A polished flat-color anime mobile RPG female fantasy enemy character design, one single chibi girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, readable silhouette at small game size. Absolutely smooth head silhouette with no horns and no antlers. Species identity must be expressed only through skin color, ears, scales, outfit, weapon, armor, robe, aura, tail, wings away from the head, or magical materials. Do not use horns, antlers, horned headpieces, or horn-shaped hair ornaments for any character. Strict no-horn revision: hornless wraith girl with a plain violet hood and pale bangs, smooth hood silhouette, no head protrusions, no horn ornaments, no antlers, not demonic. Smoky lower hem, shadow sleeve motifs, glowing drain orb, cold distant eyes, narrow spell-draining pose. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\wraith.png"
+    }
+  ]
+}

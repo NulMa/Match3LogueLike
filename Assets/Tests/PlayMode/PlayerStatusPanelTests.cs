@@ -306,6 +306,49 @@ namespace Match3.Tests
         }
 
         [UnityTest]
+        public IEnumerator EnemyHudUsesAsciiPortraitWhenResourceExists()
+        {
+            EventBus.Clear();
+            LocalizationManager.SetLanguage("en");
+
+            var host = new GameObject("EnemyHudPortraitTestHost");
+            host.AddComponent<RectTransform>();
+            var hud = host.AddComponent<EnemyHUDUI>();
+            var hpBar = CreateChild(host.transform, "EnemyHpBar").AddComponent<Slider>();
+            var nameText = CreateLabel(host.transform, "EnemyNameText");
+            var hpText = CreateLabel(host.transform, "EnemyHpText");
+
+            SetPrivateField(hud, "_hpBar", hpBar);
+            SetPrivateField(hud, "_hpText", hpText);
+            SetPrivateField(hud, "_nameText", nameText);
+
+            EventBus.Emit(new CombatStartedEvent
+            {
+                EnemyMaxHp = 20,
+                EnemyCurrentHp = 20,
+                EnemyName = "Wolf",
+            });
+
+            yield return null;
+            yield return null;
+
+            var portraitTransform = host.transform.Find("EnemyPortrait");
+            Assert.NotNull(portraitTransform);
+            var portrait = portraitTransform.GetComponent<Image>();
+            Assert.NotNull(portrait);
+            Assert.IsFalse(portrait.enabled);
+
+            var asciiPortrait = host.transform.Find("AsciiPortrait");
+            Assert.NotNull(asciiPortrait);
+            Assert.IsTrue(asciiPortrait.gameObject.activeSelf);
+
+            var asciiText = asciiPortrait.GetComponent<TextMeshProUGUI>();
+            Assert.NotNull(asciiText);
+            StringAssert.Contains("<color=#", asciiText.text);
+
+        }
+
+        [UnityTest]
         public IEnumerator EnemyHudShowsFloodGemColorIntentWithLocalizedTooltip()
         {
             EventBus.Clear();

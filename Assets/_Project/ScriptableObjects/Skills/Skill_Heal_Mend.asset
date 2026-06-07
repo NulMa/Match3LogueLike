@@ -1,0 +1,37 @@
+﻿%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c9c531b2d3fd6d4ebbfa88d10fefb11, type: 3}
+  m_Name: Skill_Heal_Mend
+  m_EditorClassIdentifier: Match3.Data::Match3.Data.SkillData
+  SkillName: Mend
+  Description: Restore a small amount of HP.
+  Icon: {fileID: 21300000, guid: d0303d6a1ec5654c0aa5a1112f8106fb, type: 3}
+  Rarity: 0
+  Category: 2
+  Costs:
+  - Color: 2
+    Amount: 25
+  BaseAttackBonus: 0
+  BaseDamage: 0
+  BaseHits: 0
+  BaseShield: 0
+  BaseHeal: 6
+  BasePoisonStacks: 0
+  BasePoisonDamage: 1
+  BaseBleedStacks: 0
+  BaseBleedDamage: 1
+  BaseWeaknessPercent: 20
+  BaseWeaknessDuration: 0
+  WeightBonusColor: 0
+  WeightBonusAmount: 0
+  ModifierPool: []
+

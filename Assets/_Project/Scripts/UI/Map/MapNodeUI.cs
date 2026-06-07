@@ -13,6 +13,7 @@ namespace Match3.UI
         private MapNodeConfig _config;
         private Button        _button;
         private Image         _bg;
+        private Image         _icon;
         private GameObject    _currentMarker;
         private TMP_Text      _label;
         private Outline       _outline;
@@ -27,6 +28,7 @@ namespace Match3.UI
             MapNodeConfig config,
             Button btn,
             Image bg,
+            Image icon,
             GameObject currentMarker = null,
             TMP_Text label = null,
             Outline outline = null)
@@ -35,6 +37,7 @@ namespace Match3.UI
             _config = config;
             _button = btn;
             _bg = bg;
+            _icon = icon;
             _currentMarker = currentMarker;
             _label = label;
             _outline = outline;
@@ -70,12 +73,14 @@ namespace Match3.UI
                     : isAvailable ? baseColor : Color.Lerp(baseColor, UnavailableTint, 0.55f);
             }
 
+            RefreshIcon(isPast);
+
             if (_currentMarker != null)
                 _currentMarker.SetActive(isCurrent);
 
             if (_label != null)
             {
-                _label.text = L.Get(NodeLabelKey(_node.Type));
+                _label.text = HasIcon() ? string.Empty : L.Get(NodeLabelKey(_node.Type));
                 _label.alpha = isPast ? 0.55f : 1f;
             }
 
@@ -86,6 +91,24 @@ namespace Match3.UI
                 _outline.effectDistance = isCurrent ? new Vector2(5f, -5f) : new Vector2(3f, -3f);
             }
         }
+
+        private void RefreshIcon(bool isPast)
+        {
+            if (_icon == null) return;
+
+            var icon = _config != null ? _config.Get(_node.Type).Icon : null;
+            bool hasIcon = icon != null;
+            _icon.gameObject.SetActive(hasIcon);
+            if (!hasIcon) return;
+
+            _icon.sprite = icon;
+            _icon.color = isPast
+                ? new Color(1f, 1f, 1f, 0.46f)
+                : new Color(1f, 1f, 1f, 0.92f);
+        }
+
+        private bool HasIcon() =>
+            _icon != null && _config != null && _config.Get(_node.Type).Icon != null;
 
         private static string NodeLabelKey(NodeType type)
         {

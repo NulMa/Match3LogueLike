@@ -7,7 +7,7 @@ using L = Match3.Core.LocalizationManager;
 
 namespace Match3.UI
 {
-    // BattleScreen ì”¬ì— ë°°ì¹˜. ShowRelicRewardEvent ìˆ˜ì‹  ì‹œ ë™ì  Canvasë¡œ ë ë¦­ 3íƒ1 UI í‘œì‹œ.
+    // BattleScreen ?¬ì— ë°°ì¹˜. ShowRelicRewardEvent ?˜ì‹  ???™ì  Canvasë¡??ë¦­ 3?? UI ?œì‹œ.
     public class RelicRewardUI : MonoBehaviour
     {
         [SerializeField] private Material _uiMaterial;
@@ -20,12 +20,12 @@ namespace Match3.UI
 
         private static readonly Color[] RARITY_COLORS =
         {
-            new Color(0.7f, 0.7f, 0.7f),   // Common  â€” íšŒìƒ‰
-            new Color(0.9f, 0.7f, 0.1f),   // Rare    â€” ê¸ˆìƒ‰
-            new Color(0.6f, 0.2f, 0.8f),   // Cursed  â€” ë³´ë¼
+            new Color(0.7f, 0.7f, 0.7f),   // Common  ???Œìƒ‰
+            new Color(0.9f, 0.7f, 0.1f),   // Rare    ??ê¸ˆìƒ‰
+            new Color(0.6f, 0.2f, 0.8f),   // Cursed  ??ë³´ë¼
         };
 
-        // â”€â”€ ìƒëª…ì£¼ê¸° â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?ëª…ì£¼ê¸° ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void Awake()     => BuildCanvas();
         private void OnEnable()  => EventBus.Subscribe<ShowRelicRewardEvent>(OnShow);
@@ -37,7 +37,7 @@ namespace Match3.UI
             if (_canvas != null) Destroy(_canvas.gameObject);
         }
 
-        // â”€â”€ Canvas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ Canvas ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildCanvas()
         {
@@ -74,7 +74,7 @@ namespace Match3.UI
             _canvas.gameObject.SetActive(false);
         }
 
-        // â”€â”€ í‘œì‹œ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?œì‹œ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void OnShow(ShowRelicRewardEvent evt)
         {
@@ -190,7 +190,7 @@ namespace Match3.UI
             });
         }
 
-        // â”€â”€ ìœ í‹¸ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ? í‹¸ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private GameObject MakeImg(string name, Transform parent, Color color)
         {
@@ -247,7 +247,7 @@ namespace Match3.UI
             tmp.alignment          = alignment;
             tmp.color              = color;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.overflowMode     = TextOverflowModes.Ellipsis;
+            tmp.overflowMode     = TextOverflowModes.Truncate;
             tmp.raycastTarget     = false;
             ApplyTextReadability(tmp, Mathf.Max(14f, fontSize * 0.72f), fontSize, TextWrappingModes.Normal);
             return tmp;
@@ -263,7 +263,7 @@ namespace Match3.UI
             tmp.fontSizeMin = minSize;
             tmp.fontSizeMax = maxSize;
             tmp.textWrappingMode = wrapping;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.overflowMode = TextOverflowModes.Truncate;
             tmp.margin = new Vector4(8f, 4f, 8f, 4f);
             TextMeshProStyleUtility.DisableOutline(tmp);
         }

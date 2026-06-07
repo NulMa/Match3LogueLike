@@ -13,19 +13,25 @@ MonoBehaviour:
   m_Name: Event_HpChoice
   m_EditorClassIdentifier: Match3.Data::Match3.Data.EventData
   Title: "Ancient Spring"
+  TitleKey: event.hp_choice.title
   Description: "The spring offers its blessing."
+  DescriptionKey: event.hp_choice.description
+  Illustration: {fileID: 0}
   Choices:
   - Label: "Max HP +10"
+    LabelKey: event.hp_choice.max_hp
     OutcomeType: 5
     Value: 10
     SecondaryOutcome: 0
     SecondaryValue: 0
   - Label: "Heal 30% HP"
+    LabelKey: event.hp_choice.heal
     OutcomeType: 3
     Value: 30
     SecondaryOutcome: 0
     SecondaryValue: 0
   - Label: "Refuse"
+    LabelKey: event.common.refuse
     OutcomeType: 0
     Value: 0
     SecondaryOutcome: 0

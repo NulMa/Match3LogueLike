@@ -239,7 +239,7 @@ namespace Match3.UI
             text.margin = new Vector4(6f, 4f, 6f, 4f);
             text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.Normal;
-            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.overflowMode = TextOverflowModes.Truncate;
             TextMeshProStyleUtility.DisableOutline(text);
             return text;
         }

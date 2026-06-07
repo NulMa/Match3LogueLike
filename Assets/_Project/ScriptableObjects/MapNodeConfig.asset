@@ -14,23 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.UI::Match3.UI.MapNodeConfig
   Visuals:
   - Type: 0
-    Color: {r: 1, g: 1, b: 1, a: 1}
-    Icon: {fileID: 0}
+    Color: {r: 0.72, g: 0.2, b: 0.18, a: 1}
+    Icon: {fileID: 21300000, guid: e007f7b464694351b6c55306982cd324, type: 3}
   - Type: 1
-    Color: {r: 1, g: 0, b: 0, a: 1}
-    Icon: {fileID: 0}
+    Color: {r: 0.78, g: 0.28, b: 0.82, a: 1}
+    Icon: {fileID: 21300000, guid: c37b5801be784ed18f5324b440987035, type: 3}
   - Type: 2
-    Color: {r: 0, g: 0, b: 0, a: 1}
-    Icon: {fileID: 0}
+    Color: {r: 0.55, g: 0.12, b: 0.12, a: 1}
+    Icon: {fileID: 21300000, guid: f6773b8f715a4601a98c95c570b9e089, type: 3}
   - Type: 3
-    Color: {r: 0.09244192, g: 1, b: 0, a: 1}
-    Icon: {fileID: 0}
+    Color: {r: 0.18, g: 0.5, b: 0.9, a: 1}
+    Icon: {fileID: 21300000, guid: a98c07ee80614a4987ab92d58ffd4e4a, type: 3}
   - Type: 4
-    Color: {r: 0.9942949, g: 1, b: 0, a: 1}
-    Icon: {fileID: 0}
+    Color: {r: 0.9, g: 0.68, b: 0.18, a: 1}
+    Icon: {fileID: 21300000, guid: 66a958ff738645a782878d50a4603de4, type: 3}
   - Type: 5
-    Color: {r: 0.72264147, g: 1, b: 0.7449859, a: 1}
-    Icon: {fileID: 0}
+    Color: {r: 0.18, g: 0.62, b: 0.36, a: 1}
+    Icon: {fileID: 21300000, guid: 727b955421464b83a958f5774408b869, type: 3}
   - Type: 6
-    Color: {r: 0, g: 0.4566037, b: 0.010390084, a: 1}
-    Icon: {fileID: 0}
+    Color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    Icon: {fileID: 21300000, guid: ade77ce6d6564d2cb747a14b4e4b5b57, type: 3}

@@ -18,6 +18,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 466f05acbd64636fa7a07888b2db6807, type: 2}
   - {fileID: 11400000, guid: 847ae1a6ef3584d1b00750480e1c7ef9, type: 2}
   - {fileID: 11400000, guid: 49efe93a1519cbf543e5848511a054b2, type: 2}
+  - {fileID: 11400000, guid: ad02c1de000000000000000000000001, type: 2}
+  - {fileID: 11400000, guid: ad02c1de000000000000000000000002, type: 2}
   EliteEnemies:
   - {fileID: 11400000, guid: 5e611436f157e8a2001ea11ee6bb074e, type: 2}
   - {fileID: 11400000, guid: 8c79d06a686d80d06be9af58dafd11b2, type: 2}

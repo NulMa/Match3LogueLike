@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
   RelicName: Adventurer's Potion
   Description: Heal +4 HP at the start of combat.
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: 4550853a8b96fc9c1e098790f6bf0fae, type: 3}
   Rarity: 0
   EffectType: 11
   Value: 4
   SecondaryValue: 0
   TargetColor: 0
+

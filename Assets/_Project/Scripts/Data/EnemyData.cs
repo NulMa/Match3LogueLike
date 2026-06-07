@@ -7,6 +7,8 @@ namespace Match3.Data
     {
         public string EnemyName;
         public Sprite EnemySprite;
+        public Sprite[] IdleFrames;
+        public float IdleFrameSeconds = 0.16f;
         public int    BaseHp;
         public int    GoldDrop;
 

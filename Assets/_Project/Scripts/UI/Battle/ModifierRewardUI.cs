@@ -11,9 +11,9 @@ using UnityEngine.UI;
 
 namespace Match3.UI
 {
-    // 전투 승리 후 보상:
-    //   - 기존 스킬 선택 → 모디파이어 3택 (강화)
-    //   - 잠금 해제 가능한 스킬 선택 → 즉시 해금 (덱에 추가)
+    // ?꾪닾 ?밸━ ??蹂댁긽:
+    //   - 湲곗〈 ?ㅽ궗 ?좏깮 ??紐⑤뵒?뚯씠??3??(媛뺥솕)
+    //   - ?좉툑 ?댁젣 媛?ν븳 ?ㅽ궗 ?좏깮 ??利됱떆 ?닿툑 (?깆뿉 異붽?)
     public class ModifierRewardUI : MonoBehaviour
     {
         [SerializeField] private TMP_Text           _titleText;
@@ -21,7 +21,7 @@ namespace Match3.UI
         [SerializeField] private Transform          _skillRoot;
         [SerializeField] private ModifierLibrary    _library;
         [SerializeField] private ModifierDropConfig _dropConfig;
-        [SerializeField] private SkillData[]        _unlockableSkills; // Inspector에서 잠금 해제 후보 등록
+        [SerializeField] private SkillData[]        _unlockableSkills; // Inspector?먯꽌 ?좉툑 ?댁젣 ?꾨낫 ?깅줉
 
         private CanvasGroup         _canvasGroup;
         private List<SkillInstance> _skills;
@@ -36,6 +36,7 @@ namespace Match3.UI
         {
             _canvasGroup = GetComponent<CanvasGroup>();
             if (_canvasGroup == null) _canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            TextMeshProStyleUtility.ApplyDefaultFontToChildren(transform);
             Hide();
         }
 
@@ -78,17 +79,17 @@ namespace Match3.UI
             ShowSkillChoice();
         }
 
-        // ── Step 1: skill selection ──────────────────────────────────────
+        // ?? Step 1: skill selection ??????????????????????????????????????
 
         private void ShowSkillChoice()
         {
             ClearChildren(_skillRoot);
             bool hasChoices = CreateUpgradeChoiceButtons();
 
-            // Existing skills → upgrade
+            // Existing skills ??upgrade
             hasChoices = CreateUnlockChoiceButtons() || hasChoices;
 
-            // Unlockable skills not yet in deck → unlock
+            // Unlockable skills not yet in deck ??unlock
             if (!hasChoices)
             {
                 EventBus.Emit(new ModifierSelectedEvent());
@@ -102,7 +103,7 @@ namespace Match3.UI
             Show();
         }
 
-        // ── Step 2a: modifier selection (upgrade path) ───────────────────
+        // ?? Step 2a: modifier selection (upgrade path) ???????????????????
 
         private bool CreateUpgradeChoiceButtons()
         {
@@ -197,7 +198,7 @@ namespace Match3.UI
         private int ResolveModifierChoiceCount() =>
             Mathf.Max(0, _dropConfig != null ? _dropConfig.ModifierChoiceCount : 3);
 
-        // ── Step 2b: skill unlock path ───────────────────────────────────
+        // ?? Step 2b: skill unlock path ???????????????????????????????????
 
         private void OnSkillUnlockPicked(SkillData data)
         {
@@ -217,7 +218,7 @@ namespace Match3.UI
             Hide();
         }
 
-        // ── 유틸 ─────────────────────────────────────────────────────────
+        // ?? ?좏떥 ?????????????????????????????????????????????????????????
 
         private void CreateButton(Transform parent, string label, System.Action onClick)
         {
@@ -262,8 +263,9 @@ namespace Match3.UI
             txt.fontSize           = 26;
             txt.color              = Color.white;
             txt.textWrappingMode = TextWrappingModes.Normal;
-            txt.overflowMode     = TextOverflowModes.Ellipsis;
+            txt.overflowMode     = TextOverflowModes.Truncate;
             txt.raycastTarget     = false;
+            TextMeshProStyleUtility.ApplyDefaultFont(txt, true);
         }
 
         private static void ClearChildren(Transform t)

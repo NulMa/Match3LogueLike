@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
   RelicName: Serpent Fang
   Description: Attacks apply +1 Poison stack on hit.
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: dae5e9bad8c10e1767063523eb8d362f, type: 3}
   Rarity: 0
   EffectType: 13
   Value: 1
   SecondaryValue: 0
   TargetColor: 0
+

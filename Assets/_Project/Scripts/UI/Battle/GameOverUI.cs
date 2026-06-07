@@ -8,9 +8,9 @@ using L = Match3.Core.LocalizationManager;
 
 namespace Match3.UI
 {
-    // íŒ¨ë°° ì‹œ ì „ì²´í™”ë©´ ì˜¤ë²„ë ˆì´.
-    // RunEndEvent(IsVictory=false) ìˆ˜ì‹  â†’ í‘œì‹œ.
-    // GameFlowController.Instance.RestartRun()ìœ¼ë¡œ ëŸ° ì¬ì‹œì‘.
+    // ?¨ë°° ???„ì²´?”ë©´ ?¤ë²„?ˆì´.
+    // RunEndEvent(IsVictory=false) ?˜ì‹  ???œì‹œ.
+    // GameFlowController.Instance.RestartRun()?¼ë¡œ ???¬ì‹œ??
     public class GameOverUI : MonoBehaviour
     {
         private static readonly bool DebugGameOverUi = false;
@@ -44,7 +44,7 @@ namespace Match3.UI
             SetGameplayInputBlocked(false);
         }
 
-        // â”€â”€ Canvas êµ¬ì„± â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ Canvas êµ¬ì„± ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildCanvas()
         {
@@ -63,7 +63,7 @@ namespace Match3.UI
             go.AddComponent<GraphicRaycaster>();
             var safeRoot = SafeAreaFitter.CreateRoot("SafeArea", go.transform);
 
-            // ë°°ê²½ ë”¤
+            // ë°°ê²½ ??
             MakeImage("Dim", go.transform, new Color(0f, 0f, 0f, 0.85f), Vector2.zero, Vector2.one);
 
             // ì¹´ë“œ
@@ -74,17 +74,17 @@ namespace Match3.UI
             cardOutline.effectColor = new Color(0.95f, 0.45f, 0.45f, 0.65f);
             cardOutline.effectDistance = new Vector2(2f, -2f);
 
-            // ì œëª©
+            // ?œëª©
             _titleText = MakeLabel(card.transform, L.Get("gameover.title"), 80,
                 new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.95f));
             _titleText.color = new Color(0.9f, 0.3f, 0.3f);
 
-            // ë¶€ì œ (ê³¨ë“œ ë“±)
+            // ë¶€??(ê³¨ë“œ ??
             _subText = MakeLabel(card.transform, "", 38,
                 new Vector2(0.05f, 0.52f), new Vector2(0.95f, 0.70f));
             _subText.color = new Color(0.8f, 0.8f, 0.8f);
 
-            // ë‹¤ì‹œ ì‹œì‘ ë²„íŠ¼
+            // ?¤ì‹œ ?œì‘ ë²„íŠ¼
             MakeButton(card.transform, L.Get("gameover.restart"),
                 new Vector2(0.1f, 0.28f), new Vector2(0.9f, 0.46f),
                 new Color(0.2f, 0.45f, 0.2f), OnRestart);
@@ -97,7 +97,7 @@ namespace Match3.UI
             _canvas.gameObject.SetActive(false);
         }
 
-        // â”€â”€ ë²„íŠ¼ ì•¡ì…˜ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ë²„íŠ¼ ?¡ì…˜ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void OnRestart()
         {
@@ -140,7 +140,7 @@ namespace Match3.UI
             });
         }
 
-        // â”€â”€ UI ìœ í‹¸ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ UI ? í‹¸ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private static GameObject MakeImage(string name, Transform parent,
             Color color, Vector2 anchorMin, Vector2 anchorMax)
@@ -222,7 +222,7 @@ namespace Match3.UI
             tmp.fontSizeMin = minSize;
             tmp.fontSizeMax = maxSize;
             tmp.textWrappingMode = wrapping;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.overflowMode = TextOverflowModes.Truncate;
             tmp.margin = new Vector4(8f, 4f, 8f, 4f);
             TextMeshProStyleUtility.DisableOutline(tmp);
         }

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Match3.UI
 {
-    // 스킬 홀드 시 표시되는 상세 정보 팝업. SkillSlotUI가 Show/Hide 호출.
+    // ?�킬 ?�?????�시?�는 ?�세 ?�보 ?�업. SkillSlotUI가 Show/Hide ?�출.
     public class SkillInfoPopupUI : MonoBehaviour
     {
         [SerializeField] private TMP_Text _nameText;
@@ -108,8 +108,9 @@ namespace Match3.UI
         private static void ConfigureHeading(TMP_Text text)
         {
             if (text == null) return;
+            TextMeshProStyleUtility.ApplyDefaultFont(text, true);
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.overflowMode = TextOverflowModes.Truncate;
             text.enableAutoSizing = true;
             text.fontSizeMin = 18f;
             text.fontSizeMax = Mathf.Max(text.fontSize, 24f);
@@ -118,8 +119,9 @@ namespace Match3.UI
         private static void ConfigureBody(TMP_Text text, bool wrap)
         {
             if (text == null) return;
+            TextMeshProStyleUtility.ApplyDefaultFont(text);
             text.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
-            text.overflowMode = wrap ? TextOverflowModes.Truncate : TextOverflowModes.Ellipsis;
+            text.overflowMode = wrap ? TextOverflowModes.Truncate : TextOverflowModes.Truncate;
             text.enableAutoSizing = true;
             text.fontSizeMin = 14f;
             text.fontSizeMax = Mathf.Max(text.fontSize, 20f);

@@ -14,13 +14,13 @@ namespace Match3.UI
     {
         [Header("Config")]
         [SerializeField] private MapNodeConfig _nodeConfig;
-        [SerializeField] private Material      _uiMaterial; // Sprites-Default í• ë‹¹
+        [SerializeField] private Material      _uiMaterial; // Sprites-Default ? ë‹¹
 
         [Header("Layout")]
         [SerializeField] private float   _rowHeight    = 160f;
         [SerializeField] private float   _colSpacing   = 220f;
         [SerializeField] private float   _lineWidth    = 6f;
-        [SerializeField] private float   _jitterAmount = 55f; // í–‰ ë‚´ x ëœë¤ í”ë“¤ë¦¼ (STS ìŠ¤íƒ€ì¼)
+        [SerializeField] private float   _jitterAmount = 55f; // ????x ?œë¤ ?”ë“¤ë¦?(STS ?¤í???
         [SerializeField] private Vector2 _nodeSize     = new Vector2(110f, 110f);
 
         private RectTransform            _mapContent;
@@ -29,10 +29,10 @@ namespace Match3.UI
         private TextMeshProUGUI          _hpText;
         private TextMeshProUGUI          _hapticsText;
 
-        // í–‰Ã—ì—´ â†’ x ì˜¤í”„ì…‹ (ì‹œë“œ ê¸°ë°˜ ëœë¤, ì„  ê·¸ë¦¬ê¸°ì—ì„œë„ ì¬ì‚¬ìš©)
+        // ?‰Ã—ì—´ ??x ?¤í”„??(?œë“œ ê¸°ë°˜ ?œë¤, ??ê·¸ë¦¬ê¸°ì—?œë„ ?¬ì‚¬??
         private readonly Dictionary<(int, int), float> _xJitter = new Dictionary<(int, int), float>();
 
-        // â”€â”€ ìƒëª…ì£¼ê¸° â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?ëª…ì£¼ê¸° ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void Awake()     => BuildCanvasHierarchy();
         private void OnEnable()
@@ -49,7 +49,7 @@ namespace Match3.UI
             EventBus.Unsubscribe<RunHpChangedEvent>(OnHpChanged);
         }
 
-        // â”€â”€ ì™¸ë¶€ í˜¸ì¶œ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?¸ë? ?¸ì¶œ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         public void Show()
         {
@@ -59,7 +59,7 @@ namespace Match3.UI
 
         public void Hide() => gameObject.SetActive(false);
 
-        // â”€â”€ Canvas ê³„ì¸µ ìƒì„± â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ Canvas ê³„ì¸µ ?ì„± ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildCanvasHierarchy()
         {
@@ -85,7 +85,7 @@ namespace Match3.UI
                 esGO.AddComponent<InputSystemUIInputModule>();
             }
 
-            // â”€â”€ HP í‘œì‹œ (ìƒë‹¨ ê³ ì •) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ?€?€ HP ?œì‹œ (?ë‹¨ ê³ ì •) ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
             var hpBarGO = MakeRT("HpBar", safeRoot);
             var hpBarRT = hpBarGO.GetComponent<RectTransform>();
             hpBarRT.anchorMin        = new Vector2(0f, 0.93f);
@@ -128,7 +128,7 @@ namespace Match3.UI
             _hapticsText.color     = Color.white;
             RefreshHapticsText();
 
-            // â”€â”€ ìƒˆ ëŸ° ë²„íŠ¼ (ìš°ì¸¡) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ?€?€ ????ë²„íŠ¼ (?°ì¸¡) ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
             var newRunGO = MakeRT("NewRunBtn", hpBarGO.transform);
             var newRunRT = newRunGO.GetComponent<RectTransform>();
             newRunRT.anchorMin = new Vector2(0.76f, 0.1f);
@@ -155,7 +155,7 @@ namespace Match3.UI
             newRunTmp.alignment = TextAlignmentOptions.Center;
             newRunTmp.color     = Color.white;
 
-            // â”€â”€ ë§µ ìŠ¤í¬ë¡¤ ì˜ì—­ (HP ë°” ì•„ë˜) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ?€?€ ë§??¤í¬ë¡??ì—­ (HP ë°??„ë˜) ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
             var scrollGO = MakeRT("MapScroll", safeRoot);
             var scrollRT = scrollGO.GetComponent<RectTransform>();
             scrollRT.anchorMin = new Vector2(0f, 0f);
@@ -183,6 +183,8 @@ namespace Match3.UI
             contentRT.sizeDelta        = new Vector2(800f, 2000f);
             _mapContent = contentRT;
             _scrollRect.content = contentRT;
+
+            TextMeshProStyleUtility.ApplyDefaultFontToChildren(canvasGO.transform);
         }
 
         private void OnDestroy()
@@ -191,7 +193,7 @@ namespace Match3.UI
                 Destroy(_mapContent.root.gameObject);
         }
 
-        // â”€â”€ ë§µ ìƒì„± â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ë§??ì„± ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void BuildMap(ActMap map)
         {
@@ -199,7 +201,7 @@ namespace Match3.UI
                 Destroy(child.gameObject);
             _allNodeUIs.Clear();
 
-            // ì‹œë“œ ê¸°ë°˜ x ì§€í„° ìƒì„± â€” ì—´ì´ 1ê°œì¸ í–‰(ë³´ìŠ¤Â·íœ´ì‹)ì€ í”ë“¤ë¦¼ ì—†ìŒ
+            // ?œë“œ ê¸°ë°˜ x ì§€???ì„± ???´ì´ 1ê°œì¸ ??ë³´ìŠ¤Â·?´ì‹)?€ ?”ë“¤ë¦??†ìŒ
             _xJitter.Clear();
             var rng = new System.Random(RunManager.Seed ^ 0x1234_ABCD);
             for (int row = 0; row < ActMap.TOTAL_ROWS; row++)
@@ -214,17 +216,17 @@ namespace Match3.UI
                 }
             }
 
-            // ì‹œì‘ ë…¸ë“œ (row 0 ì•„ë˜ì— í•œ í–‰ ê°„ê²©, ë°ì´í„° ì—†ëŠ” ìˆœìˆ˜ ì‹œê° ìš”ì†Œ)
-            // NodePosì˜ yëŠ” _rowHeight ë§Œí¼ ì˜¬ë ¤ì ¸ ìˆìœ¼ë¯€ë¡œ startPosëŠ” ê·¸ëƒ¥ 0.5 * _rowHeight
+            // ?œì‘ ?¸ë“œ (row 0 ?„ë˜??????ê°„ê²©, ?°ì´???†ëŠ” ?œìˆ˜ ?œê° ?”ì†Œ)
+            // NodePos??y??_rowHeight ë§Œí¼ ?¬ë ¤???ˆìœ¼ë¯€ë¡?startPos??ê·¸ëƒ¥ 0.5 * _rowHeight
             Vector2 startPos = new Vector2(0f, _rowHeight * 0.5f);
             CreateStartNode(startPos);
 
-            // row 0 ë…¸ë“œë“¤ê³¼ ì‹œì‘ ë…¸ë“œ ì—°ê²°ì„ 
+            // row 0 ?¸ë“œ?¤ê³¼ ?œì‘ ?¸ë“œ ?°ê²°??
             var row0 = map.Nodes[0];
             for (int col = 0; col < row0.Length; col++)
                 DrawLine(startPos, NodePos(0, col, row0.Length));
 
-            // ë…¸ë“œ
+            // ?¸ë“œ
             for (int row = 0; row < ActMap.TOTAL_ROWS; row++)
             {
                 var rowNodes = map.Nodes[row];
@@ -240,7 +242,7 @@ namespace Match3.UI
                 }
             }
 
-            // ì—°ê²°ì„  (ë…¸ë“œë³´ë‹¤ ë¨¼ì € ê·¸ë ¤ì§€ë„ë¡ SetAsFirstSibling)
+            // ?°ê²°??(?¸ë“œë³´ë‹¤ ë¨¼ì? ê·¸ë ¤ì§€?„ë¡ SetAsFirstSibling)
             for (int row = 0; row < ActMap.TOTAL_ROWS - 1; row++)
             {
                 var from = map.Nodes[row];
@@ -255,7 +257,7 @@ namespace Match3.UI
             StartCoroutine(ScrollNextFrame());
         }
 
-        // â”€â”€ ì‹œì‘ ë…¸ë“œ (ì‹œê° ì „ìš©) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?œì‘ ?¸ë“œ (?œê° ?„ìš©) ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void CreateStartNode(Vector2 pos)
         {
@@ -266,10 +268,10 @@ namespace Match3.UI
             rt.pivot            = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = pos;
             rt.sizeDelta        = _nodeSize * 0.8f;
-            SetImg(go, new Color(1f, 0.85f, 0.2f)); // ê¸ˆìƒ‰ ë³„ ëŠë‚Œ
+            SetImg(go, new Color(1f, 0.85f, 0.2f)); // ê¸ˆìƒ‰ ë³??ë‚Œ
         }
 
-        // â”€â”€ ë…¸ë“œ ìƒì„± â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?¸ë“œ ?ì„± ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private MapNodeUI CreateNodeUI(MapNode node)
         {
@@ -284,7 +286,7 @@ namespace Match3.UI
             var btn    = go.AddComponent<Button>();
             btn.targetGraphic = bg;
             var colors = btn.colors;
-            colors.disabledColor = Color.white; // interactable=falseì—¬ë„ ìƒ‰ìƒ ë³€ê²½ ì—†ìŒ
+            colors.disabledColor = Color.white; // interactable=false?¬ë„ ?‰ìƒ ë³€ê²??†ìŒ
             btn.colors = colors;
 
             var outline = go.AddComponent<Outline>();
@@ -301,7 +303,19 @@ namespace Match3.UI
             TextMeshProStyleUtility.DisableOutline(labelText);
             labelText.raycastTarget = false;
             labelText.textWrappingMode = TextWrappingModes.NoWrap;
-            labelText.overflowMode = TextOverflowModes.Ellipsis;
+            labelText.overflowMode = TextOverflowModes.Truncate;
+
+            var iconGO = MakeRT("NodeIcon", go.transform);
+            var iconRT = iconGO.GetComponent<RectTransform>();
+            iconRT.anchorMin = new Vector2(0.5f, 0.5f);
+            iconRT.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRT.pivot = new Vector2(0.5f, 0.5f);
+            iconRT.sizeDelta = new Vector2(58f, 58f);
+            iconRT.anchoredPosition = Vector2.zero;
+            var icon = iconGO.AddComponent<Image>();
+            icon.raycastTarget = false;
+            icon.preserveAspect = true;
+            iconGO.SetActive(false);
 
             var marker = MakeRT("Marker", go.transform);
             var mRT    = marker.GetComponent<RectTransform>();
@@ -315,11 +329,11 @@ namespace Match3.UI
             marker.SetActive(false);
 
             var nodeUI = go.AddComponent<MapNodeUI>();
-            nodeUI.Init(node, _nodeConfig, btn, bg, marker, labelText, outline);
+            nodeUI.Init(node, _nodeConfig, btn, bg, icon, marker, labelText, outline);
             return nodeUI;
         }
 
-        // â”€â”€ ì—°ê²°ì„  ìƒì„± â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ?°ê²°???ì„± ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private void DrawLine(Vector2 from, Vector2 to)
         {
@@ -339,7 +353,7 @@ namespace Match3.UI
             SetImg(go, new Color(0.55f, 0.55f, 0.55f, 0.7f));
         }
 
-        // â”€â”€ ìœ í‹¸ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ?€?€ ? í‹¸ ?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€?€
 
         private static GameObject MakeRT(string name, Transform parent)
         {
@@ -392,7 +406,7 @@ namespace Match3.UI
         {
             float baseX = (col - (colCount - 1) * 0.5f) * _colSpacing;
             _xJitter.TryGetValue((row, col), out float jitter);
-            // +_rowHeight: ì‹œì‘ ë…¸ë“œ ê³µê°„ í™•ë³´ (row 0ì´ startPos ë°”ë¡œ ìœ„ì— ìœ„ì¹˜)
+            // +_rowHeight: ?œì‘ ?¸ë“œ ê³µê°„ ?•ë³´ (row 0??startPos ë°”ë¡œ ?„ì— ?„ì¹˜)
             float y = _rowHeight + row * _rowHeight + _rowHeight * 0.5f;
             return new Vector2(baseX + jitter, y);
         }

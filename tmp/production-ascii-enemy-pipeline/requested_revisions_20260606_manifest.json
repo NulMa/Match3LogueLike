@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-06-06 15:11:23",
+  "backupDir": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\RevisionBackups\\20260606_144307",
+  "modelStack": {
+    "unet": "z_image_turbo_bf16.safetensors",
+    "clip": "qwen_3_4b.safetensors",
+    "vae": "ae.safetensors",
+    "lora": "zimage_flat_color_v2.1.safetensors",
+    "loraStrength": 0.5,
+    "steps": 9,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple"
+  },
+  "results": [
+    {
+      "enemyId": "dark_knight",
+      "name": "Dark Knight",
+      "seed": 606061001,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: dark knight girl with pale sky-blue skin, no horns, no horned headpiece, no crown horns. Black iron armor motifs, icy blue cape, heavy greatblade, visible black hair, cold distant eyes, narrow unsmiling mouth, emotionally detached expression. Keep a compact grounded stance and a clear feminine chibi face. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\dark_knight.png"
+    },
+    {
+      "enemyId": "demon_king",
+      "name": "Demon King",
+      "seed": 606061002,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: demon queen boss with long white hair, pale skin, red eyes, red-and-black point color palette, royal black cape with red lining, small red-black demon tail, sigil shield. Confident dangerous monarch expression, glossy red eyes, compact battle stance. Avoid gold as a major accent. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\demon_king.png"
+    },
+    {
+      "enemyId": "ghost",
+      "name": "Ghost",
+      "seed": 606061003,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: gentle ghost girl with no horns and no horn-like hair ornaments. White skin with semi-transparent ghostly body, faint blue-cyan translucency on dress edges, flowing white hair wisps, soft glow, one small spirit lantern. Kind sad eyes, faint shy smile, light floating pose. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\ghost.png"
+    },
+    {
+      "enemyId": "goblin",
+      "name": "Goblin",
+      "seed": 606061004,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: goblin rogue girl with vivid green skin, black messy hair, large sideways pointed goblin ears, sharp slanted eyes, visible small fangs, ragged warm-brown poncho, rope belt, one small curved dagger held low. Mischievous predatory grin and low ready pose. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\goblin.png"
+    },
+    {
+      "enemyId": "kobold",
+      "name": "Kobold",
+      "seed": 606061005,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: kobold miner-raider girl with khaki and olive accent palette, no horns, no horn hair ornaments, subtle scale patches on cheeks, shoulders, and tail. Rust-brown hair, thin pointed tail, scrappy leather wraps, one small pickaxe instead of a spear. Defiant eyes and quick forward stance. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\kobold.png"
+    },
+    {
+      "enemyId": "lava_dragon",
+      "name": "Lava Dragon",
+      "seed": 606061006,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: lava dragon queen girl with visible molten lava identity. Obsidian-black skin accents, molten orange cracks, broad dark wings, horn crown, long tail, mouth open in a dumb drooling expression with glowing lava dripping from the mouth like saliva. Silly vacant eyes but still a boss silhouette. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\lava_dragon.png"
+    },
+    {
+      "enemyId": "lava_slime",
+      "name": "Lava Slime",
+      "seed": 606061007,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: lava slime girl whose skin and hair are entirely soft wobbling molten lava material. Translucent orange-red jelly body, glossy liquid hair, black basalt flecks embedded in the slime, molten skirt shape, bubble crown. Playful bouncing pose and soft silly smile. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\lava_slime.png"
+    },
+    {
+      "enemyId": "lizardman",
+      "name": "Lizardman",
+      "seed": 606061008,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: lizard lancer girl with no horns and no horn-like ornaments. Olive hair, sleepy half-lidded eyes, scale cheek markings, crest-fin hair accents, thin tail, short spear and round shield. Khaki olive palette, guarded relaxed stance. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\lizardman.png"
+    },
+    {
+      "enemyId": "ogre",
+      "name": "Ogre",
+      "seed": 606061009,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: ogre bruiser girl with lower-saturation moss green skin, sharp intimidating eyes, large visible fangs, slightly muscular inverted-triangle upper body within chibi proportions, sturdy arms, thick side ponytail, patchwork skirt, one oversized wooden club. Fierce confident expression. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\ogre.png"
+    },
+    {
+      "enemyId": "possessed_armor",
+      "name": "Possessed Armor",
+      "seed": 606061010,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: possessed armor spirit girl. Keep the cold steel armor pieces, pauldron, floating gauntlet, and mirror shield, but make the inner body semi-transparent with blue-violet ghost skin and visible spirit glow. Anxious haunted eyes, defensive posture, face visible through the spirit body. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\possessed_armor.png"
+    },
+    {
+      "enemyId": "skeleton",
+      "name": "Skeleton",
+      "seed": 606061011,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: skeleton enemy girl less human and less clean. Grayish bone skin tone, rough uneven bone motifs, shabby improvised armor, scratched gray shield, small sword, skull hair ornament, cyan eye glow. Crude defensive gear, dusty and worn, not pure white, still a readable chibi face. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\skeleton.png"
+    },
+    {
+      "enemyId": "wraith",
+      "name": "Wraith",
+      "seed": 606061012,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: wraith girl with no horns and no horn-like ornaments. Violet hood, pale bangs, smoky lower hem, shadow sleeve motifs, glowing drain orb, cold distant eyes, narrow spell-draining pose. Make the silhouette hooded and smoky, not demonic. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\wraith.png"
+    },
+    {
+      "enemyId": "zombie",
+      "name": "Zombie",
+      "seed": 606061013,
+      "prompt": "A subculture anime mobile RPG monster-girl enemy character design, one single demi-human girl, full body, centered composition, three-quarter front view, cute fantasy battle unit, chibi bishoujo proportions, oversized head, small compact body, clearly feminine anime face, visible stylized hair, large glossy eyes, soft cheeks, small mouth, playful confident expression. Humanoid girl base with monster traits added as design motifs, not a pure creature. Distinct species features such as horns, ears, tail, wings, unusual skin color, scales, fur accents, bone ornaments, plant ornaments, armor, robe, weapon, or magical accessory. Strong readable silhouette at small game size, unique role identity, simple animation-ready pose. Design revision: zombie girl dirtier and dumber-looking. Very pale green-gray skin, messy bob hair, stained ragged dress, stitched cheek marks, bandaged arm, heavy dark circles under the eyes, vacant unfocused eyes, slack silly mouth, weak slouching pose. Cute but grimy undead mood, no gore. Flat color, clean cel-shaded anime color blocks, subtle dark edge shapes, no heavy outlines, limited palette, vector-like mobile game asset, high contrast between face hair outfit and accessories, plain white background, no scenery, no text, no watermark.",
+      "output": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\zombie.png"
+    }
+  ]
+}

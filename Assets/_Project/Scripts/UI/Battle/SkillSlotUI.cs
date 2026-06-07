@@ -35,6 +35,8 @@ namespace Match3.UI
         private Image                        _buttonImage;
         private TextMeshProUGUI              _fallbackLabel;
         private Color                        _baseButtonColor = Color.white;
+        private Image                        _categoryFrame;
+        private Image                        _costBadge;
 
         public void Initialize(SkillInstance skill, System.Action<SkillInstance> onClicked, SkillInfoPopupUI infoPopup, System.Func<int> getRelicCostDelta = null)
         {
@@ -44,17 +46,23 @@ namespace Match3.UI
             _getRelicCostDelta = getRelicCostDelta;
             _baseScale         = transform.localScale;
             _buttonImage       = _button != null ? _button.GetComponent<Image>() : null;
-            if (_icon == null && _buttonImage != null) _icon = _buttonImage;
+            if (_icon == null && _buttonImage != null) _icon = CreateRuntimeIconLayer();
             if (_icon != null) _baseIconColor = _icon.color;
-            if (_costText != null) _baseCostColor = _costText.color;
+            if (_costText != null)
+            {
+                TextMeshProStyleUtility.ApplyDefaultFont(_costText, true);
+                _baseCostColor = _costText.color;
+            }
             if (_buttonImage != null) _baseButtonColor = _buttonImage.color;
+            EnsureCategoryFrame();
+            EnsureCostBadge();
 
             ApplyIconVisual(skill.Base);
 
             _button.onClick.RemoveAllListeners();
             _button.onClick.AddListener(OnButtonClick);
 
-            // 버튼 GO에 직접 EventTrigger 등록 — Button 계층 관계와 무관하게 확실히 수신
+            // Register hold detection on the button GameObject itself.
             RegisterHoldTriggers(_button.gameObject);
 
             RefreshCostText();
@@ -99,7 +107,7 @@ namespace Match3.UI
             _hasUsableState  = true;
         }
 
-        // ── 홀드 감지 ─────────────────────────────────────────────────────
+        // Hold detection.
 
         private void RegisterHoldTriggers(GameObject target)
         {
@@ -201,6 +209,13 @@ namespace Match3.UI
                 _buttonImage.color = usable
                     ? Color.Lerp(_baseButtonColor, Color.white, 0.08f)
                     : Color.Lerp(_baseButtonColor, Color.black, 0.28f);
+
+            if (_categoryFrame != null)
+            {
+                var frameColor = _categoryFrame.color;
+                frameColor.a = usable ? 1f : 0.42f;
+                _categoryFrame.color = frameColor;
+            }
         }
 
         private void ApplyIconVisual(SkillData data)
@@ -211,6 +226,7 @@ namespace Match3.UI
             bool hasIcon = data.Icon != null;
             _icon.sprite = hasIcon ? data.Icon : null;
             _icon.color  = hasIcon ? _baseIconColor : CategoryColor(data.Category);
+            ApplyCategoryFrame(data.Category);
 
             if (_fallbackLabel != null)
             {
@@ -220,6 +236,95 @@ namespace Match3.UI
             }
 
             _baseIconColor = _icon.color;
+        }
+
+        private void EnsureCategoryFrame()
+        {
+            if (_categoryFrame != null) return;
+
+            var go = new GameObject("CategoryFrame");
+            go.transform.SetParent(transform, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(2f, 2f);
+            rt.offsetMax = new Vector2(-2f, -2f);
+
+            _categoryFrame = go.AddComponent<Image>();
+            _categoryFrame.sprite = CreateFrameSprite();
+            _categoryFrame.type = Image.Type.Sliced;
+            _categoryFrame.raycastTarget = false;
+            _categoryFrame.color = new Color(0.8f, 0.8f, 0.8f, 0.88f);
+            go.transform.SetAsLastSibling();
+        }
+
+        private Image CreateRuntimeIconLayer()
+        {
+            var go = new GameObject("Icon");
+            go.transform.SetParent(transform, false);
+
+            var rt = go.AddComponent<RectTransform>();
+            var sourceRt = _button != null
+                ? _button.GetComponent<RectTransform>()
+                : GetComponent<RectTransform>();
+            if (sourceRt != null)
+            {
+                rt.anchorMin = sourceRt.anchorMin;
+                rt.anchorMax = sourceRt.anchorMax;
+                rt.pivot = sourceRt.pivot;
+                rt.anchoredPosition = sourceRt.anchoredPosition;
+                rt.sizeDelta = sourceRt.sizeDelta;
+            }
+            else
+            {
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+            }
+
+            rt.offsetMin += new Vector2(10f, 10f);
+            rt.offsetMax -= new Vector2(10f, 10f);
+
+            var image = go.AddComponent<Image>();
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            image.color = Color.white;
+            return image;
+        }
+
+        private void EnsureCostBadge()
+        {
+            if (_costBadge != null || _costText == null) return;
+
+            var go = new GameObject("CostBadge");
+            go.transform.SetParent(transform, false);
+            var rt = go.AddComponent<RectTransform>();
+            var textRt = _costText.rectTransform;
+            rt.anchorMin = textRt.anchorMin;
+            rt.anchorMax = textRt.anchorMax;
+            rt.pivot = textRt.pivot;
+            rt.anchoredPosition = textRt.anchoredPosition;
+            rt.sizeDelta = new Vector2(Mathf.Max(42f, textRt.sizeDelta.x + 14f), Mathf.Max(30f, textRt.sizeDelta.y + 8f));
+
+            _costBadge = go.AddComponent<Image>();
+            _costBadge.sprite = CreateSolidSprite();
+            _costBadge.type = Image.Type.Sliced;
+            _costBadge.color = new Color(0.05f, 0.06f, 0.09f, 0.88f);
+            _costBadge.raycastTarget = false;
+
+            go.transform.SetSiblingIndex(Mathf.Max(0, _costText.transform.GetSiblingIndex()));
+            _costText.transform.SetAsLastSibling();
+        }
+
+        private void ApplyCategoryFrame(SkillCategory category)
+        {
+            if (_categoryFrame == null || _buttonImage == null) return;
+
+            var accent = CategoryAccentColor(category);
+            _categoryFrame.color = accent;
+            _buttonImage.color = CategoryBackgroundColor(category);
+            _baseButtonColor = _buttonImage.color;
         }
 
         private void EnsureFallbackLabel()
@@ -258,7 +363,7 @@ namespace Match3.UI
             TextMeshProStyleUtility.DisableOutline(_fallbackLabel);
             _fallbackLabel.raycastTarget = false;
             _fallbackLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _fallbackLabel.overflowMode = TextOverflowModes.Ellipsis;
+            _fallbackLabel.overflowMode = TextOverflowModes.Truncate;
         }
 
         private static string ShortSkillLabel(SkillData data)
@@ -291,6 +396,72 @@ namespace Match3.UI
             SkillCategory.Buff    => new Color(0.55f, 0.38f, 0.10f, 1f),
             _                     => new Color(0.28f, 0.28f, 0.34f, 1f),
         };
+
+        private static Color CategoryAccentColor(SkillCategory category) => category switch
+        {
+            SkillCategory.Attack  => new Color(0.96f, 0.42f, 0.28f, 0.94f),
+            SkillCategory.Defense => new Color(0.38f, 0.76f, 1f, 0.94f),
+            SkillCategory.Heal    => new Color(0.42f, 0.94f, 0.56f, 0.94f),
+            SkillCategory.Debuff  => new Color(0.74f, 0.42f, 1f, 0.94f),
+            SkillCategory.Buff    => new Color(1f, 0.78f, 0.26f, 0.94f),
+            _                     => new Color(0.68f, 0.70f, 0.78f, 0.9f),
+        };
+
+        private static Color CategoryBackgroundColor(SkillCategory category) => category switch
+        {
+            SkillCategory.Attack  => new Color(0.16f, 0.07f, 0.07f, 0.96f),
+            SkillCategory.Defense => new Color(0.06f, 0.10f, 0.16f, 0.96f),
+            SkillCategory.Heal    => new Color(0.06f, 0.14f, 0.09f, 0.96f),
+            SkillCategory.Debuff  => new Color(0.12f, 0.07f, 0.16f, 0.96f),
+            SkillCategory.Buff    => new Color(0.15f, 0.12f, 0.06f, 0.96f),
+            _                     => new Color(0.09f, 0.09f, 0.12f, 0.96f),
+        };
+
+        private static Sprite _frameSprite;
+        private static Sprite _solidSprite;
+
+        private static Sprite CreateFrameSprite()
+        {
+            if (_frameSprite != null) return _frameSprite;
+
+            const int size = 12;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+
+            var clear = new Color32(0, 0, 0, 0);
+            var white = new Color32(255, 255, 255, 255);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    bool edge = x <= 1 || y <= 1 || x >= size - 2 || y >= size - 2;
+                    bool corner = (x <= 1 || x >= size - 2) && (y <= 1 || y >= size - 2);
+                    texture.SetPixel(x, y, edge && !corner ? white : clear);
+                }
+            }
+            texture.Apply(false, true);
+
+            _frameSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 12f, 0, SpriteMeshType.FullRect, new Vector4(3f, 3f, 3f, 3f));
+            return _frameSprite;
+        }
+
+        private static Sprite CreateSolidSprite()
+        {
+            if (_solidSprite != null) return _solidSprite;
+
+            var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var white = new Color32(255, 255, 255, 255);
+            for (int y = 0; y < 4; y++)
+                for (int x = 0; x < 4; x++)
+                    texture.SetPixel(x, y, white);
+            texture.Apply(false, true);
+
+            _solidSprite = Sprite.Create(texture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f, 0, SpriteMeshType.FullRect, new Vector4(1f, 1f, 1f, 1f));
+            return _solidSprite;
+        }
 
         private void PlayReadyPulse()
         {

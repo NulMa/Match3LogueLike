@@ -16,7 +16,7 @@ namespace Match3.UI
         [SerializeField] private TMP_Text _hpText;
         [SerializeField] private TMP_Text _shieldText;
 
-        [Header("상태이상")]
+        [Header("Status")]
         [SerializeField] private Transform          _statusRoot;
         [SerializeField] private InfoTooltipUI      _tooltip;
         [SerializeField] private HUDDisplayRegistry _registry;
@@ -37,6 +37,7 @@ namespace Match3.UI
                     new Vector2(0.5f, 0.5f));
 
             ConfigureLayout();
+            TextMeshProStyleUtility.ApplyDefaultFontToChildren(transform);
         }
 
         private void OnEnable()
@@ -114,18 +115,22 @@ namespace Match3.UI
             }
 
             if (_hpText != null)
-                _hpText.SetText("{0}/{1}", current, max);
+            {
+                if (shield > 0)
+                    _hpText.SetText("{0}/{1}  <color=#6FD5FF>[{2}]</color>", current, max, shield);
+                else
+                    _hpText.SetText("{0}/{1}", current, max);
+                _hpText.ForceMeshUpdate(true, true);
+            }
 
             if (_shieldText != null)
             {
-                if (shield > 0)
-                    _shieldText.SetText("[{0}]", shield);
-                else
-                    _shieldText.text = string.Empty;
+                _shieldText.text = string.Empty;
+                _shieldText.gameObject.SetActive(false);
             }
         }
 
-        // ── 상태이상 아이콘 ───────────────────────────────────────────────
+        // Player status icon row.
 
         private void RebuildStatusIcons()
         {
@@ -283,7 +288,7 @@ namespace Match3.UI
                                     TextAlignmentOptions.Center, Vector2.zero, Vector2.one);
                 tmp.fontStyle = FontStyles.Bold;
                 tmp.textWrappingMode = TextWrappingModes.NoWrap;
-                tmp.overflowMode = TextOverflowModes.Ellipsis;
+                tmp.overflowMode = TextOverflowModes.Truncate;
             }
 
             var trigger = go.AddComponent<EventTrigger>();
@@ -325,7 +330,8 @@ namespace Match3.UI
             tmp.color         = Color.white;
             tmp.raycastTarget = false;
             tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.overflowMode = TextOverflowModes.Truncate;
+            TextMeshProStyleUtility.ApplyDefaultFont(tmp);
             return tmp;
         }
 
@@ -333,6 +339,9 @@ namespace Match3.UI
         {
             ConfigureValueLabel(_hpText);
             ConfigureValueLabel(_shieldText);
+            AlignLabelToBar(_hpText, _hpBar, 0f, 100f);
+            if (_shieldText != null)
+                _shieldText.gameObject.SetActive(false);
 
             if (_statusRoot != null)
             {
@@ -350,8 +359,32 @@ namespace Match3.UI
         private static void ConfigureValueLabel(TMP_Text text)
         {
             if (text == null) return;
+            TextMeshProStyleUtility.ApplyDefaultFont(text, true);
+            text.enabled = true;
+            text.color = Color.white;
+            text.alpha = 1f;
+            text.fontStyle |= FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.Center;
+            text.richText = true;
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.overflowMode = TextOverflowModes.Truncate;
+            text.transform.SetAsLastSibling();
+        }
+
+        private static void AlignLabelToBar(TMP_Text text, Slider bar, float yOffset, float height)
+        {
+            if (text == null || bar == null) return;
+
+            var barRect = bar.GetComponent<RectTransform>();
+            var textRect = text.rectTransform;
+            if (barRect == null || textRect == null) return;
+
+            textRect.anchorMin = barRect.anchorMin;
+            textRect.anchorMax = barRect.anchorMax;
+            textRect.pivot = barRect.pivot;
+            textRect.anchoredPosition = barRect.anchoredPosition + new Vector2(0f, yOffset);
+            textRect.sizeDelta = new Vector2(barRect.sizeDelta.x, height);
+            text.transform.SetAsLastSibling();
         }
 
         private static string DefaultTitleKey(StatusEffectType type) => type switch

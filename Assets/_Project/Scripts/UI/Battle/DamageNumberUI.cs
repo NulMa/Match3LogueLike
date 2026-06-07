@@ -22,14 +22,16 @@ namespace Match3.UI
         private ObjectPool<TMP_Text> _damageTextPool;
         private RectTransform _poolRoot;
         private Vector2 _prefabAnchoredPosition;
+        private static DamageNumberUI _activeInstance;
 
         private static readonly Color EnemyDamageColor  = new Color(1f, 0.88f, 0.42f);
         private static readonly Color PlayerDamageColor = new Color(1f, 0.34f, 0.28f);
         private static readonly Color HealColor         = new Color(0.38f, 1f, 0.48f);
-        private static readonly Color ShieldColor       = new Color(0.42f, 0.82f, 1f);
 
         private void Awake()
         {
+            _activeInstance = this;
+            TextMeshProStyleUtility.ApplyDefaultFont(_damageTextPrefab, true);
             EnsurePool();
         }
 
@@ -47,6 +49,21 @@ namespace Match3.UI
             EventBus.Unsubscribe<PlayerHpChangedEvent>(OnPlayerHpChanged);
             StopAllCoroutines();
             ReleaseActiveTexts();
+            if (_activeInstance == this)
+                _activeInstance = null;
+        }
+
+        public static bool TryGetCombatAnchors(out RectTransform enemyAnchor, out RectTransform playerAnchor)
+        {
+            enemyAnchor = null;
+            playerAnchor = null;
+
+            if (_activeInstance == null)
+                return false;
+
+            enemyAnchor = _activeInstance._enemyAnchor;
+            playerAnchor = _activeInstance._playerAnchor;
+            return enemyAnchor != null || playerAnchor != null;
         }
 
         private void OnDamage(DamageEvent evt)
@@ -72,11 +89,7 @@ namespace Match3.UI
                 return;
             }
 
-            int delta = evt.Shield - _lastPlayerShield;
             _lastPlayerShield = evt.Shield;
-
-            if (_playerAnchor == null || delta <= 0) return;
-            StartCoroutine(SpawnRoutine($"+{delta}", _playerAnchor, ShieldColor, 0.82f));
         }
 
         private IEnumerator SpawnRoutine(string text, RectTransform anchor, Color color, float scale)
@@ -155,6 +168,7 @@ namespace Match3.UI
         {
             if (txt == null) return;
 
+            TextMeshProStyleUtility.ApplyDefaultFont(txt, true);
             txt.text = string.Empty;
             txt.color = Color.white;
             var rect = txt.rectTransform;

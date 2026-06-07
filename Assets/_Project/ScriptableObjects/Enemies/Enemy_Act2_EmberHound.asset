@@ -1,0 +1,40 @@
+﻿%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2b125c1fb19c9b4480af4013a771455, type: 3}
+  m_Name: Enemy_Act2_EmberHound
+  m_EditorClassIdentifier: Match3.Data::Match3.Data.EnemyData
+  EnemyName: Ember Hound
+  EnemySprite: {fileID: 21300000, guid: 9f5445edb55e6fd954b328f74faa8fc0, type: 3}
+  IdleFrames:
+  - {fileID: 21300000, guid: 9f5445edb55e6fd954b328f74faa8fc0, type: 3}
+  - {fileID: 21300000, guid: b1e7e83aab2c7c8b7b27b779a882616e, type: 3}
+  IdleFrameSeconds: 0.22
+  BaseHp: 230
+  GoldDrop: 17
+  ActionSequence:
+  - {fileID: 11400000, guid: d136ab374e9664ab6f2b5893e027016b, type: 2}
+  - {fileID: 11400000, guid: c8600fbf6aa1666ba17f2aa4c13fc4eb, type: 2}
+  Phases: []
+  SpecialBehavior: 512
+  FleeHpThreshold: 0.5
+  FleeCountdownTurns: 3
+  BonusDmgMultiplier: 1.5
+  ShieldAbsorbPercent: 50
+  ReviveHpPercent: 0.3
+  ReviveExplosionMultiplier: 3
+  SkillGaugeReduceAmount: 2
+  SpawnTileType: 1
+  SpawnTileCount: 2
+  BossShieldPercent: 0.2
+  BossShieldRegenPercent: 0.05
+  BossChargeturns: 5
+

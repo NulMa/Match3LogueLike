@@ -101,10 +101,40 @@ namespace Match3.UI
 
     internal static class TextMeshProStyleUtility
     {
+        private static TMP_FontAsset _regularFontAsset;
+        private static TMP_FontAsset _boldFontAsset;
+
+        public static void ApplyDefaultFont(TMP_Text text, bool bold = false)
+        {
+            if (text == null) return;
+
+            var fontAsset = BoldFontAsset != null ? BoldFontAsset : RegularFontAsset;
+            if (fontAsset != null)
+                text.font = fontAsset;
+
+            text.fontStyle |= FontStyles.Bold;
+            text.fontWeight = FontWeight.Black;
+            ClearOutline(text);
+        }
+
+        public static void ApplyDefaultFontToChildren(Transform root)
+        {
+            if (root == null) return;
+
+            var texts = root.GetComponentsInChildren<TMP_Text>(true);
+            for (int i = 0; i < texts.Length; i++)
+                ApplyDefaultFont(texts[i], true);
+        }
+
         public static void DisableOutline(TMP_Text text)
         {
             if (text == null) return;
 
+            ApplyDefaultFont(text, true);
+        }
+
+        private static void ClearOutline(TMP_Text text)
+        {
             if (text.fontMaterial != null)
                 text.fontMaterial = new Material(text.fontMaterial);
 
@@ -113,6 +143,37 @@ namespace Match3.UI
 
             if (text.fontMaterial != null)
                 text.fontMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
+        }
+
+        private static TMP_FontAsset RegularFontAsset
+        {
+            get
+            {
+                if (_regularFontAsset != null) return _regularFontAsset;
+                _regularFontAsset = CreateFontAsset("Fonts/NotoSansKR-Regular");
+                return _regularFontAsset;
+            }
+        }
+
+        private static TMP_FontAsset BoldFontAsset
+        {
+            get
+            {
+                if (_boldFontAsset != null) return _boldFontAsset;
+                _boldFontAsset = CreateFontAsset("Fonts/NotoSansKR-Bold");
+                return _boldFontAsset != null ? _boldFontAsset : RegularFontAsset;
+            }
+        }
+
+        private static TMP_FontAsset CreateFontAsset(string resourcePath)
+        {
+            var font = Resources.Load<Font>(resourcePath);
+            if (font == null) return null;
+
+            var asset = TMP_FontAsset.CreateFontAsset(font);
+            asset.name = font.name + " TMP Dynamic";
+            asset.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+            return asset;
         }
     }
 }

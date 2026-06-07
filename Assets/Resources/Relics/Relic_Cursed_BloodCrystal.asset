@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Match3.Data::Match3.Data.RelicData
   RelicName: "Blood Crystal"
   Description: "Earn +50% gold. Lose 5 HP at combat start."
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: 70e1e9dba9a52f90f063572f98fc45e5, type: 3}
   Rarity: 2
   EffectType: 3
   Value: 50
+

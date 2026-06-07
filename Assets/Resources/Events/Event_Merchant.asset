@@ -13,19 +13,25 @@ MonoBehaviour:
   m_Name: Event_Merchant
   m_EditorClassIdentifier: Match3.Data::Match3.Data.EventData
   Title: "Wandering Merchant"
+  TitleKey: event.merchant.title
   Description: "A strange merchant approaches you."
+  DescriptionKey: event.merchant.description
+  Illustration: {fileID: 0}
   Choices:
   - Label: "Gold +30"
+    LabelKey: event.merchant.gold
     OutcomeType: 1
     Value: 30
     SecondaryOutcome: 0
     SecondaryValue: 0
   - Label: "HP -10, Gold +60"
+    LabelKey: event.merchant.risk_gold
     OutcomeType: 4
     Value: 10
     SecondaryOutcome: 1
     SecondaryValue: 60
   - Label: "Refuse"
+    LabelKey: event.common.refuse
     OutcomeType: 0
     Value: 0
     SecondaryOutcome: 0

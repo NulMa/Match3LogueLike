@@ -9,6 +9,11 @@ namespace Match3.UI
     {
         [SerializeField] private TMP_Text _swapCountText;
 
+        private void Awake()
+        {
+            TextMeshProStyleUtility.ApplyDefaultFontToChildren(transform);
+        }
+
         private void OnEnable()
         {
             EventBus.Subscribe<CombatStartedEvent>(OnCombatStarted);

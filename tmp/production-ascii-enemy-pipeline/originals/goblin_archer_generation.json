@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-06-05 22:18:12",
+  "target": "C:\\Unity\\Match3LogueLike\\tmp\\production-ascii-enemy-pipeline\\originals\\goblin_archer.png",
+  "source": "C:\\Unity\\ComfyUI\\output\\match3_single_regen\\goblin_archer_bow_fang_v7_00001_.png",
+  "seed": 606070107,
+  "modelStack": {
+    "unet": "z_image_turbo_bf16.safetensors",
+    "clip": "qwen_3_4b.safetensors",
+    "vae": "ae.safetensors",
+    "lora": "zimage_flat_color_v2.1.safetensors",
+    "loraStrength": 0.52,
+    "steps": 9,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple"
+  },
+  "referenceDirection": "Preserve goblin hair/ears/scavenger outfit; improve bow silhouette and make exactly two small fangs visible.",
+  "prompt": "A high-quality polished flat-color anime mobile RPG enemy sprite, one single adult female goblin scout archer, full body, centered, three-quarter front view, cute chibi fantasy roguelike enemy proportions, oversized head, compact small body, clearly feminine silhouette with visible slim waist, modest fitted ragged dress shape, slim arms and legs. Strong goblin identity, not an elf: pale muted olive-lime green skin, very large sideways flared goblin ears, big messy dark green-black hair, uneven side bangs, wild loose hair tufts, hair clearly visible. Expressive yellow amber eyes, sharp raised eyebrows, soft feminine cheeks, mischievous open fang grin showing exactly two small white triangular canine fangs, clear visible fangs, wary clever scavenger expression. Primitive handmade scavenger outfit with polished illustration quality: ragged brown-gray cloth top, torn leaf-and-hide skirt, uneven stitched leather vest, frayed bandage wraps, crude leather belt, patched pouch, rough brown boots. She holds exactly one crude primitive wooden short bow clearly in front of her right side, fully visible and separated from the body. The bow is a single continuous crooked C-shaped branch with exactly one upper tip, exactly one lower tip, and exactly one taut dark bowstring connecting only those two tips. The bowstring does not cross her face, does not cross her torso, and does not run behind the body. No arrow is nocked; arrows stay only in a small rough quiver. Bow silhouette is simple, clean, readable, not forked, not split, not branched, not decorative. Plain white background, no scenery, no text, no watermark. Clean cel-shaded flat color blocks, crisp readable small-game sprite, subtle dark edge shapes, limited appealing palette, close to the keep goblin simple flat chibi RPG style.",
+  "negativePromptAdditions": ", bald, hairless, hidden hair, tiny hair, hood hiding hair, elf, elegant elf ranger, noble archer, graceful longbow pose, clean hooded cloak, polished armor, fancy costume, noble costume, maid outfit, gothic dress, beautiful elf ears, human skin, closed mouth, no fangs, hidden fangs, teeth not visible, many sharp teeth, horror teeth, monster mouth, monster jaw, huge teeth, low quality drawing, crude art quality, sloppy rendering, messy face, shapeless body, androgynous body, mascot body, bulky cloak hiding torso, bare feet, missing boots, cropped feet, bow behind body, bowstring behind body, bowstring crossing face, bowstring crossing torso, bowstring across chest, oversized bow around body, arrow on bow, nocked arrow, three-prong bow, trident bow, forked bow, split bow limbs, branched bow, Y-shaped bow, double bow, multiple bows, extra bow arms, crossbar through bow, spear attached to bow, antler bow, ornate bow, complex bow, broken bow shape, extra strings, disconnected string, mask, skull ornament, face covering, metal armor"
+}

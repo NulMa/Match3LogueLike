@@ -204,6 +204,8 @@ namespace Match3.Combat
                 EnemyCurrentHp  = _enemy.CurrentHp,
                 EnemyName       = enemyData != null ? enemyData.EnemyName : string.Empty,
                 EnemySprite     = enemyData != null ? enemyData.EnemySprite : null,
+                EnemyIdleFrames = enemyData != null ? enemyData.IdleFrames : null,
+                EnemyIdleFrameSeconds = enemyData != null ? enemyData.IdleFrameSeconds : 0.16f,
                 EnemyTraits     = enemyData != null ? enemyData.SpecialBehavior : EnemySpecialBehavior.None,
             });
             EmitEnemyStatusChanged();

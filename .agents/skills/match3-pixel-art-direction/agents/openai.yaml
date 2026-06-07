@@ -1,0 +1,4 @@
+interface:
+  display_name: "Match3 Pixel Art Direction"
+  short_description: "Evaluate pixel-art asset fit for Match3LogueLike."
+  default_prompt: "Use match3-pixel-art-direction to review candidate assets for visual fit before importing."

@@ -1,0 +1,186 @@
+[32m[INFO][0m setup plugin alembic.autogenerate.schemas
+[32m[INFO][0m setup plugin alembic.autogenerate.tables
+[32m[INFO][0m setup plugin alembic.autogenerate.types
+[32m[INFO][0m setup plugin alembic.autogenerate.constraints
+[32m[INFO][0m setup plugin alembic.autogenerate.defaults
+[32m[INFO][0m setup plugin alembic.autogenerate.comments
+[1m[33m[WARNING][0m WARNING: You need pytorch with cu130 or higher to use optimized CUDA operations.
+[32m[INFO][0m Found comfy_kitchen backend triton: {'available': False, 'disabled': True, 'unavailable_reason': "ImportError: No module named 'triton'", 'capabilities': []}
+[32m[INFO][0m Found comfy_kitchen backend eager: {'available': True, 'disabled': False, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'apply_rope_split_half', 'apply_rope_split_half1', 'dequantize_mxfp8', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'gemv_awq_w4a16', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'scaled_mm_mxfp8', 'scaled_mm_nvfp4', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8']}
+[32m[INFO][0m Found comfy_kitchen backend cuda: {'available': True, 'disabled': True, 'unavailable_reason': None, 'capabilities': ['apply_rope', 'apply_rope1', 'apply_rope_split_half', 'apply_rope_split_half1', 'dequantize_nvfp4', 'dequantize_per_tensor_fp8', 'gemv_awq_w4a16', 'quantize_mxfp8', 'quantize_nvfp4', 'quantize_per_tensor_fp8', 'quantize_svdquant_w4a4', 'scaled_mm_svdquant_w4a4', 'stochastic_rounding_fp8']}
+[32m[INFO][0m Checkpoint files will always be loaded safely.
+[32m[INFO][0m Total VRAM 8192 MB, total RAM 32717 MB
+[32m[INFO][0m pytorch version: 2.11.0+cu128
+[32m[INFO][0m Set vram state to: NORMAL_VRAM
+[32m[INFO][0m Device: cuda:0 NVIDIA GeForce RTX 2080 SUPER : cudaMallocAsync
+[32m[INFO][0m Using async weight offloading with 2 streams
+[32m[INFO][0m Enabled pinned memory 13086.0
+[32m[INFO][0m Using pytorch attention
+aimdo: src-win/cuda-detour.c:38:INFO:aimdo_setup_hooks: installing 6 hooks
+aimdo: src-win/cuda-detour.c:28:DEBUG:install_hook_entries: hooks successfully installed
+aimdo: src-win/shmem-detect.c:80:INFO:comfy-aimdo WDDM adapter match: NVIDIA GeForce RTX 2080 SUPER runtime_luid=00000000:00011506 dxgi_luid=00000000:00011506
+aimdo: src/control.c:241:INFO:comfy-aimdo inited for GPU: NVIDIA GeForce RTX 2080 SUPER (VRAM: 8191 MB)
+[32m[INFO][0m DynamicVRAM support detected and enabled
+[32m[INFO][0m Python version: 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+[32m[INFO][0m ComfyUI version: 0.24.0
+[32m[INFO][0m comfy-aimdo version: 0.4.8
+[32m[INFO][0m comfy-kitchen version: 0.2.10
+[32m[INFO][0m comfyui-frontend-package version: 1.44.19
+[32m[INFO][0m comfyui-workflow-templates version: 0.9.94
+[32m[INFO][0m comfyui-embedded-docs version: 0.5.2
+[32m[INFO][0m comfy-kitchen version: 0.2.10
+[32m[INFO][0m comfy-aimdo version: 0.4.8
+[32m[INFO][0m [Prompt Server] web root: C:\Unity\ComfyUI\.venv\Lib\site-packages\comfyui_frontend_package\static
+[32m[INFO][0m Asset seeder disabled
+[32m[INFO][0m 
+Import times for custom nodes:
+[32m[INFO][0m    0.0 seconds: C:\Unity\ComfyUI\custom_nodes\websocket_image_save.py
+[32m[INFO][0m 
+[32m[INFO][0m Context impl SQLiteImpl.
+[32m[INFO][0m Will assume non-transactional DDL.
+[32m[INFO][0m Using RAM pressure cache.
+[32m[INFO][0m Starting server
+
+[32m[INFO][0m To see the GUI go to: http://127.0.0.1:8188
+[32m[INFO][0m got prompt
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m Using pytorch attention in VAE
+[32m[INFO][0m VAE load device: cuda:0, offload device: cpu, dtype: torch.float32
+[32m[INFO][0m CLIP/text encoder model load device: cuda:0, offload device: cpu, current: cpu, dtype: torch.float16
+[32m[INFO][0m model weight dtype torch.float8_e4m3fn, manual cast: torch.float16
+[32m[INFO][0m model_type FLOW
+[32m[INFO][0m Requested to load ZImageTEModel_
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m Requested to load Lumina2
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:42<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:42<05:38, 42.26s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:37<05:38, 42.26s/it]                                    22%|##2       | 2/9 [00:37<02:12, 18.94s/it] 33%|###3      | 3/9 [00:38<00:04,  1.32it/s] 44%|####4     | 4/9 [00:39<00:03,  1.31it/s] 56%|#####5    | 5/9 [00:40<00:03,  1.28it/s] 67%|######6   | 6/9 [00:41<00:02,  1.22it/s] 78%|#######7  | 7/9 [00:41<00:01,  1.26it/s] 89%|########8 | 8/9 [00:42<00:00,  1.28it/s]100%|##########| 9/9 [00:43<00:00,  1.28it/s]100%|##########| 9/9 [00:43<00:00,  4.82s/it]
+[32m[INFO][0m Requested to load AutoencodingEngine
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 144.06 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [01:05<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [01:05<08:43, 65.39s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:03<08:43, 65.39s/it]                                    22%|##2       | 2/9 [00:03<00:13,  1.88s/it] 33%|###3      | 3/9 [00:04<00:03,  1.94it/s] 44%|####4     | 4/9 [00:05<00:03,  1.26it/s] 56%|#####5    | 5/9 [00:05<00:03,  1.24it/s] 67%|######6   | 6/9 [00:06<00:02,  1.23it/s] 78%|#######7  | 7/9 [00:07<00:01,  1.24it/s] 89%|########8 | 8/9 [00:08<00:00,  1.25it/s]100%|##########| 9/9 [00:09<00:00,  1.21it/s]100%|##########| 9/9 [00:09<00:00,  1.01s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 123.99 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [01:09<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [01:09<09:16, 69.62s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:16<09:16, 69.62s/it]                                    22%|##2       | 2/9 [00:16<00:59,  8.44s/it] 33%|###3      | 3/9 [00:18<00:10,  1.67s/it] 44%|####4     | 4/9 [00:20<00:10,  2.08s/it] 56%|#####5    | 5/9 [00:22<00:07,  1.77s/it] 67%|######6   | 6/9 [00:23<00:04,  1.51s/it] 78%|#######7  | 7/9 [00:25<00:03,  1.86s/it] 89%|########8 | 8/9 [00:27<00:01,  2.00s/it]100%|##########| 9/9 [00:29<00:00,  1.88s/it]100%|##########| 9/9 [00:29<00:00,  3.29s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 158.44 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:59<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:59<07:55, 59.44s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:11<07:55, 59.44s/it]                                    22%|##2       | 2/9 [00:11<00:40,  5.73s/it] 33%|###3      | 3/9 [00:13<00:10,  1.76s/it] 44%|####4     | 4/9 [00:14<00:06,  1.23s/it] 56%|#####5    | 5/9 [00:15<00:05,  1.50s/it] 67%|######6   | 6/9 [00:17<00:04,  1.50s/it] 78%|#######7  | 7/9 [00:18<00:02,  1.48s/it] 89%|########8 | 8/9 [00:20<00:01,  1.59s/it]100%|##########| 9/9 [00:22<00:00,  2.26s/it]100%|##########| 9/9 [00:22<00:00,  2.53s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 140.97 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m Global interrupt (no prompt_id specified)
+[32m[INFO][0m Processing interrupted
+[32m[INFO][0m [32mPrompt executed in 30.53 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:58<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:58<07:45, 58.21s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:03<07:45, 58.21s/it]                                    22%|##2       | 2/9 [00:03<00:12,  1.74s/it] 33%|###3      | 3/9 [00:06<00:19,  3.25s/it] 44%|####4     | 4/9 [00:07<00:04,  1.18it/s] 56%|#####5    | 5/9 [00:08<00:04,  1.21s/it] 67%|######6   | 6/9 [00:09<00:03,  1.17s/it] 78%|#######7  | 7/9 [00:11<00:02,  1.09s/it] 89%|########8 | 8/9 [00:12<00:01,  1.08s/it]100%|##########| 9/9 [00:12<00:00,  1.24it/s]100%|##########| 9/9 [00:12<00:00,  1.44s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 89.31 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:50<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:50<06:42, 50.25s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:01<06:42, 50.25s/it]                                    22%|##2       | 2/9 [00:01<00:03,  1.88it/s] 33%|###3      | 3/9 [00:01<00:04,  1.34it/s] 44%|####4     | 4/9 [00:02<00:03,  1.32it/s] 56%|#####5    | 5/9 [00:03<00:02,  1.34it/s] 67%|######6   | 6/9 [00:04<00:02,  1.34it/s] 78%|#######7  | 7/9 [00:04<00:01,  1.32it/s] 89%|########8 | 8/9 [00:05<00:00,  1.34it/s]100%|##########| 9/9 [00:06<00:00,  1.33it/s]100%|##########| 9/9 [00:06<00:00,  1.42it/s]
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 104.10 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:57<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:57<07:42, 57.81s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:18<07:42, 57.81s/it]                                    22%|##2       | 2/9 [00:18<01:04,  9.17s/it] 33%|###3      | 3/9 [00:21<00:17,  2.87s/it] 44%|####4     | 4/9 [00:25<00:20,  4.09s/it] 56%|#####5    | 5/9 [00:29<00:15,  3.97s/it] 67%|######6   | 6/9 [00:32<00:09,  3.22s/it] 78%|#######7  | 7/9 [00:36<00:08,  4.36s/it] 89%|########8 | 8/9 [00:42<00:06,  6.05s/it]100%|##########| 9/9 [00:46<00:00,  3.21s/it]100%|##########| 9/9 [00:46<00:00,  5.12s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 143.22 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [01:02<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [01:02<08:18, 62.28s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:17<08:18, 62.28s/it]                                    22%|##2       | 2/9 [00:17<01:00,  8.61s/it] 33%|###3      | 3/9 [00:20<00:21,  3.62s/it] 44%|####4     | 4/9 [00:24<00:19,  3.93s/it] 56%|#####5    | 5/9 [00:33<00:33,  8.38s/it] 67%|######6   | 6/9 [00:39<00:18,  6.04s/it] 78%|#######7  | 7/9 [00:46<00:14,  7.32s/it] 89%|########8 | 8/9 [00:51<00:05,  5.07s/it]100%|##########| 9/9 [00:56<00:00,  5.18s/it]100%|##########| 9/9 [00:56<00:00,  6.31s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 176.42 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:58<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:58<07:50, 58.78s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:21<07:50, 58.78s/it]                                    22%|##2       | 2/9 [00:21<01:15, 10.78s/it] 33%|###3      | 3/9 [00:27<00:34,  5.71s/it] 44%|####4     | 4/9 [00:33<00:31,  6.33s/it] 56%|#####5    | 5/9 [00:41<00:33,  8.30s/it] 67%|######6   | 6/9 [00:48<00:18,  6.18s/it] 78%|#######7  | 7/9 [00:50<00:03,  1.93s/it] 89%|########8 | 8/9 [00:52<00:02,  2.17s/it]100%|##########| 9/9 [00:54<00:00,  1.83s/it]100%|##########| 9/9 [00:54<00:00,  6.00s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 155.05 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:56<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:56<07:29, 56.20s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:12<07:29, 56.20s/it]                                    22%|##2       | 2/9 [00:12<00:43,  6.24s/it] 33%|###3      | 3/9 [00:15<00:19,  3.32s/it] 44%|####4     | 4/9 [00:18<00:14,  2.82s/it] 56%|#####5    | 5/9 [00:20<00:07,  1.91s/it] 67%|######6   | 6/9 [00:22<00:06,  2.03s/it] 78%|#######7  | 7/9 [00:24<00:03,  1.69s/it] 89%|########8 | 8/9 [00:26<00:02,  2.08s/it]100%|##########| 9/9 [00:28<00:00,  2.21s/it]100%|##########| 9/9 [00:28<00:00,  3.17s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 142.73 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:45<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:45<06:05, 45.72s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:01<06:05, 45.72s/it]                                    22%|##2       | 2/9 [00:01<00:03,  1.82it/s] 33%|###3      | 3/9 [00:01<00:05,  1.20it/s] 44%|####4     | 4/9 [00:02<00:04,  1.19it/s] 56%|#####5    | 5/9 [00:03<00:03,  1.21it/s] 67%|######6   | 6/9 [00:04<00:02,  1.18it/s] 78%|#######7  | 7/9 [00:05<00:01,  1.21it/s] 89%|########8 | 8/9 [00:06<00:00,  1.20it/s]100%|##########| 9/9 [00:06<00:00,  1.20it/s]100%|##########| 9/9 [00:06<00:00,  1.30it/s]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 99.13 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:57<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:57<07:43, 57.94s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:13<07:43, 57.94s/it]                                    22%|##2       | 2/9 [00:13<00:48,  6.92s/it] 33%|###3      | 3/9 [00:17<00:21,  3.58s/it] 44%|####4     | 4/9 [00:21<00:22,  4.54s/it] 56%|#####5    | 5/9 [00:30<00:33,  8.26s/it] 67%|######6   | 6/9 [00:36<00:19,  6.66s/it] 78%|#######7  | 7/9 [00:39<00:06,  3.03s/it] 89%|########8 | 8/9 [00:44<00:04,  4.23s/it]100%|##########| 9/9 [00:49<00:00,  5.73s/it]100%|##########| 9/9 [00:49<00:00,  5.54s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 156.89 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:51<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:51<06:55, 51.93s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:05<06:55, 51.93s/it]                                    22%|##2       | 2/9 [00:05<00:19,  2.86s/it] 33%|###3      | 3/9 [00:13<00:46,  7.76s/it] 44%|####4     | 4/9 [00:18<00:25,  5.02s/it] 56%|#####5    | 5/9 [00:23<00:18,  4.74s/it] 67%|######6   | 6/9 [00:30<00:22,  7.38s/it] 78%|#######7  | 7/9 [00:32<00:04,  2.25s/it] 89%|########8 | 8/9 [00:37<00:04,  4.34s/it]100%|##########| 9/9 [00:43<00:00,  5.88s/it]100%|##########| 9/9 [00:43<00:00,  4.78s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 145.88 seconds[0m
+[32m[INFO][0m got prompt
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m Model ZImageTEModel_ prepared for dynamic VRAM loading. 7671MB Staged. 0 patches attached. Force pre-loaded 145 weights: 383 KB.
+[32m[INFO][0m 0 models unloaded.
+[32m[INFO][0m Model Lumina2 prepared for dynamic VRAM loading. 5869MB Staged. 202 patches attached. Force pre-loaded 205 weights: 1081 KB.
+  0%|          | 0/9 [00:00<?, ?it/s]  0%|          | 0/9 [00:00<?, ?it/s,   Model Initializing ...  ]  0%|          | 0/9 [00:45<?, ?it/s,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:45<06:01, 45.20s/it,  Model Initialization complete!  ] 11%|#1        | 1/9 [00:01<06:01, 45.20s/it]                                    22%|##2       | 2/9 [00:01<00:06,  1.09it/s] 33%|###3      | 3/9 [00:03<00:08,  1.37s/it] 44%|####4     | 4/9 [00:04<00:06,  1.37s/it] 56%|#####5    | 5/9 [00:05<00:05,  1.33s/it] 67%|######6   | 6/9 [00:07<00:04,  1.35s/it] 78%|#######7  | 7/9 [00:08<00:02,  1.40s/it] 89%|########8 | 8/9 [00:10<00:01,  1.43s/it]100%|##########| 9/9 [00:11<00:00,  1.45s/it]100%|##########| 9/9 [00:11<00:00,  1.28s/it]
+[32m[INFO][0m Model AutoencodingEngine prepared for dynamic VRAM loading. 319MB Staged. 0 patches attached. Force pre-loaded 108 weights: 182 KB.
+[32m[INFO][0m [32mPrompt executed in 100.88 seconds[0m

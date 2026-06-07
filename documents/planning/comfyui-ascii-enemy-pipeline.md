@@ -454,7 +454,7 @@ Chafa:
 - Installed through winget as `hpjansson.Chafa`, observed version `1.18.2`.
 - License checked through MacPorts as LGPL-3 family.
 - Strong for terminal rendering, Unicode, color, and high-fidelity previews.
-- High-detail command:
+- Baseline high-detail command:
 
 ```powershell
 chafa --format symbols --size 200x --colors full --work 9 image.png
@@ -468,7 +468,29 @@ tmp/flat-color-zimage-setup/chafa_goblin_color_200.ans
 
 - Limitation: 200-width color Unicode output looked closer to terminal image rendering than ASCII art.
 - ASCII-only constrained Chafa commands were also tested, but the body became too dense with `@` characters compared to the desired ConvertICO-style output.
-- Keep Chafa as a useful reference/diagnostic tool, not the final production converter.
+- Chafa does support character format selection. Important options:
+  - `--symbols=SYMS`: restrict symbols used in the final output.
+  - `--fill=SYMS`: restrict symbols used for fill/gradient choices.
+  - `--glyph-file=FILE`: load glyph information from a specific font file.
+- Chafa 1.18.2 accepted symbol/fill classes include:
+
+```text
+all ascii braille extra imported narrow solid ugly alnum bad diagonal geometric
+inverted none space vhalf alpha block digit half latin quad stipple wedge
+ambiguous border dot hhalf legacy sextant technical wide
+```
+
+- Classes can be combined with `+` and `-`, for example `block+border-diagonal` or `all-wide`.
+- Dot/circle-like Chafa experiments to run:
+
+```powershell
+chafa --format symbols --symbols dot --fill dot --size 200x --colors full --work 9 image.png
+chafa --format symbols --symbols dot+geometric --fill dot --size 200x --colors full --work 9 image.png
+chafa --format symbols --symbols braille --size 200x --colors full --work 9 image.png
+```
+
+- Caveat: Chafa can constrain output to dot/geometric/braille symbol classes, but it still emits text glyphs. If we need true independently sized circles with per-cell radius data, that is a separate dot/SVG/mesh/raster renderer rather than the same TMP ASCII text path.
+- Current production Python export scripts do not expose these Chafa symbol options yet; add them if the Chafa path becomes the primary converter path.
 
 Exact-pose dot/SVG converter:
 
@@ -490,21 +512,16 @@ tmp/flat-color-zimage-setup/ascii_goblin_female_exact/goblin_female_exact_ascii.
 - Limitation: dot art is useful as a visual fallback, but the current preferred target is colored ASCII text.
 - Current workspace status: `tmp/flat-color-zimage-setup/` is not present, so this dot/SVG converter is not currently runnable from this checkout without restoring that setup.
 
-Circle-size / dot-only mode:
+Current production Python scripts:
 
-- Current production scripts do not support a dedicated "different-sized circular glyphs only" mode.
-- Active converter scripts:
+- These scripts use density ramps and edge characters, not Chafa symbol-class selection:
   - `tmp/production-ascii-enemy-pipeline/build_production_pack.py`
   - `tmp/production-ascii-enemy-pipeline/build_ascii_improved.py`
   - `tmp/production-ascii-enemy-pipeline/export_unity_ascii_resources.py`
-- These use density ramps and edge characters, not a circle-only glyph set:
 
 ```text
  .'`^",:;Il!i~+_-?][}{1)(|\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$
 ```
-
-- A circle-like text mode could be added by parameterizing the ramp to a Unicode dot ramp such as `. o O 0 @` or `· • ●`, but that would still be same-font-size text glyphs, not true variable-radius circles.
-- A true variable-size circle renderer should be a separate dot/SVG/mesh/HTML renderer that stores position, radius, and color per sampled cell. That output would not be the same runtime path as the current TMP ASCII text unless it is rasterized or rendered through a separate visual component.
 
 ## Production Follow-Up
 

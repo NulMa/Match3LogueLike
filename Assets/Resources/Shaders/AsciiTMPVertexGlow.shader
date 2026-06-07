@@ -49,6 +49,7 @@ Properties {
 	_GlowOuter			("Outer", Range(0,1)) = 0.05
 	_GlowPower			("Falloff", Range(1, 0)) = 0.75
 	_AsciiGlowIntensity	("ASCII Glow Intensity", Float) = 1
+	_AsciiFaceEmissionIntensity	("ASCII Face Emission Intensity", Float) = 0
 
 	_WeightNormal		("Weight Normal", float) = 0
 	_WeightBold			("Weight Bold", float) = 0.5
@@ -164,6 +165,7 @@ SubShader {
         float _UIMaskSoftnessY;
         int _UIVertexColorAlwaysGammaSpace;
 		float _AsciiGlowIntensity;
+		float _AsciiFaceEmissionIntensity;
 
 		pixel_t VertShader(vertex_t input)
 		{
@@ -272,6 +274,8 @@ SubShader {
 			outlineColor *= tex2D(_OutlineTex, input.textures.zw + float2(_OutlineUVSpeedX, _OutlineUVSpeedY) * _Time.y);
 
 			faceColor = GetColor(sd, faceColor, outlineColor, outline, softness);
+			float asciiFaceEmissionMask = 1.0 - saturate((sd - outline * 0.5 + softness * 0.5) / (1.0 + softness));
+			faceColor.rgb += input.color.rgb * asciiFaceEmissionMask * max(0.0, _AsciiFaceEmissionIntensity);
 
 		    #if BEVEL_ON
 			float3 dxy = float3(0.5 / _TextureWidth, 0.5 / _TextureHeight, 0);

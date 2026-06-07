@@ -365,8 +365,10 @@ namespace Match3.Tests
             Assert.NotNull(bloomSource.fontMaterial);
             Assert.NotNull(bloomSource.fontMaterial.shader);
             Assert.AreEqual("TextMeshPro/Distance Field ASCII Vertex Glow", bloomSource.fontMaterial.shader.name);
-            Assert.IsTrue(bloomSource.fontMaterial.IsKeywordEnabled("GLOW_ON"));
-            Assert.That(bloomSource.fontMaterial.GetFloat("_AsciiGlowIntensity"), Is.GreaterThan(1f));
+            Assert.IsFalse(bloomSource.fontMaterial.IsKeywordEnabled("GLOW_ON"));
+            Assert.That(bloomSource.fontMaterial.GetFloat("_AsciiGlowIntensity"), Is.EqualTo(0f));
+            Assert.That(bloomSource.fontMaterial.GetColor("_FaceColor").a, Is.GreaterThan(0f).And.LessThan(0.01f));
+            Assert.That(bloomSource.fontMaterial.GetFloat("_AsciiFaceEmissionIntensity"), Is.GreaterThan(1f));
         }
 
         [UnityTest]

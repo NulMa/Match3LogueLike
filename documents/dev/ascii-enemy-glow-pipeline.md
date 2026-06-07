@@ -70,6 +70,8 @@ Any future glow implementation must be layered without changing these four point
 - `EnemyHUDUI` must not create cameras, canvases, volumes, render textures, or scene objects for this feature. It only mirrors text/layout into assigned serialized references.
 - Per-letter bloom color comes from the same TMP rich-text `<color>` tags as the readable source. The custom TMP shader multiplies glow output by per-character vertex color, while the bloom-source material drives HDR intensity.
 - 2026-06-07 color fix: do not drive BloomSource HDR strength through TMP `_GlowColor.rgb`. TMP declares `_GlowColor` as `fixed4`, so RGB values above 1 can be clamped before the bloom pass and the glow can read as white. The custom shader now uses `_AsciiGlowIntensity` as a float and outputs `vertexColor * _AsciiGlowIntensity` for the glow contribution.
+- 2026-06-08 glyph-face emission fix: do not use TMP `GLOW_ON` for `AsciiPortraitBloomSource`. Dense ASCII glyphs can expose SDF glow/padding as cell-sized rectangular artifacts in Game View. BloomSource now disables `GLOW_ON`, keeps face alpha near-transparent to avoid alpha-clip discard, and uses `_AsciiFaceEmissionIntensity` in `AsciiTMPVertexGlow.shader` to emit HDR only from the glyph face mask. URP Bloom then blurs that glyph-shaped HDR source.
+- The readable `AsciiPortrait` may keep TMP material glow for direct readability, but the isolated URP Bloom source must use glyph-face emission only.
 
 ## Checkpoint Before URP Bloom Split
 
@@ -115,6 +117,11 @@ Any future glow implementation must be layered without changing these four point
 - UI runtime search scan passed: `rg -n "FindObjectOfType|\\.Find\\(" Assets/_Project/Scripts/UI`.
 - UI literal text scan passed with no matches: `rg -n 'text\\s*=\\s*"' Assets/_Project/Scripts/UI`.
 - `PlayerStatusPanelTests.EnemyHudUsesAsciiPortraitWhenResourceExists` covers ASCII portrait selection, rich-text color preservation, BloomSource text mirroring, custom shader assignment, and BloomSource HDR intensity.
+- 2026-06-08 glyph-face emission verification:
+  - `dotnet build Match3.Tests.PlayMode.csproj --no-restore` passed.
+  - `AssetDatabase.ImportAsset("Assets/Resources/Shaders/AsciiTMPVertexGlow.shader", ForceUpdate)` completed through MCP `execute_code` with no shader/compiler errors in the Unity console.
+  - `run-mcp-playmode-tests.ps1 -TestNames Match3.Tests.PlayerStatusPanelTests.EnemyHudUsesAsciiPortraitWhenResourceExists` passed. Evidence: `.agents/evidence/20260608-014156-unity-mcp-playmode.md`.
+  - The PlayMode test now asserts that `AsciiPortraitBloomSource` has TMP `GLOW_ON` disabled, `_AsciiGlowIntensity == 0`, near-transparent `_FaceColor.a`, and `_AsciiFaceEmissionIntensity > 1`.
 - 2026-06-07 URP Bloom scene split applied:
   - `AsciiBloom` layer added in `ProjectSettings/TagManager.asset`.
   - `BattleScreen.unity` has `Ascii Bloom Camera` as a URP Overlay camera in the Main Camera stack.

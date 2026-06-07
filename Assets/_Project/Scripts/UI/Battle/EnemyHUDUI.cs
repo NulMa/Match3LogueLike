@@ -48,9 +48,6 @@ namespace Match3.UI
         [SerializeField] private TextMeshProUGUI _asciiBloomSource;
         [SerializeField] private RectTransform _asciiBloomCanvasRect;
         [SerializeField, Range(1f, 8f)] private float _asciiUrpBloomSourceIntensity = 3.5f;
-        [SerializeField, Range(0f, 1f)] private float _asciiUrpBloomFaceAlpha = 0f;
-        [SerializeField, Range(0f, 1f)] private float _asciiUrpBloomGlowAlpha = 0.85f;
-        [SerializeField, Range(0f, 1f)] private float _asciiUrpBloomGlowOuter = 0.8f;
 
         [Header("Intent")]
         [SerializeField] private Transform    _intentIconsRoot;
@@ -84,6 +81,8 @@ namespace Match3.UI
         private const string AsciiFontResource = "Fonts/neodgm_code";
         private const string AsciiGlowShaderResource = "Shaders/AsciiTMPVertexGlow";
         private static readonly int AsciiGlowIntensityId = Shader.PropertyToID("_AsciiGlowIntensity");
+        private static readonly int AsciiFaceEmissionIntensityId = Shader.PropertyToID("_AsciiFaceEmissionIntensity");
+        private const float AsciiBloomSourceFaceAlpha = 0.001f;
         private const float IntentIconSize = 56f;
         private const float TraitIconSize = 48f;
         private const float IconSpacing = 6f;
@@ -883,10 +882,12 @@ namespace Match3.UI
                 material.SetFloat(ShaderUtilities.ID_GlowOuter, Mathf.Clamp01(_asciiGlowOuter));
                 material.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(_asciiGlowPower));
                 material.SetFloat(AsciiGlowIntensityId, 1f);
+                material.SetFloat(AsciiFaceEmissionIntensityId, 0f);
             }
             else
             {
                 material.DisableKeyword("GLOW_ON");
+                material.SetFloat(AsciiFaceEmissionIntensityId, 0f);
             }
 
             text.fontMaterial = material;
@@ -922,14 +923,15 @@ namespace Match3.UI
                 return;
 
             float intensity = Mathf.Max(1f, _asciiUrpBloomSourceIntensity);
-            material.EnableKeyword("GLOW_ON");
-            material.SetColor(ShaderUtilities.ID_FaceColor, new Color(1f, 1f, 1f, Mathf.Clamp01(_asciiUrpBloomFaceAlpha)));
-            material.SetColor(ShaderUtilities.ID_GlowColor, new Color(1f, 1f, 1f, Mathf.Clamp01(_asciiUrpBloomGlowAlpha)));
+            material.DisableKeyword("GLOW_ON");
+            material.SetColor(ShaderUtilities.ID_FaceColor, new Color(1f, 1f, 1f, AsciiBloomSourceFaceAlpha));
+            material.SetColor(ShaderUtilities.ID_GlowColor, Color.clear);
             material.SetFloat(ShaderUtilities.ID_GlowOffset, 0f);
-            material.SetFloat(ShaderUtilities.ID_GlowInner, Mathf.Clamp01(_asciiGlowInner));
-            material.SetFloat(ShaderUtilities.ID_GlowOuter, Mathf.Clamp01(_asciiUrpBloomGlowOuter));
+            material.SetFloat(ShaderUtilities.ID_GlowInner, 0f);
+            material.SetFloat(ShaderUtilities.ID_GlowOuter, 0f);
             material.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(_asciiGlowPower));
-            material.SetFloat(AsciiGlowIntensityId, intensity);
+            material.SetFloat(AsciiGlowIntensityId, 0f);
+            material.SetFloat(AsciiFaceEmissionIntensityId, intensity);
             text.fontMaterial = material;
             text.UpdateMeshPadding();
         }

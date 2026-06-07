@@ -352,6 +352,7 @@ namespace Match3.Tests
             var asciiText = asciiPortrait.GetComponent<TextMeshProUGUI>();
             Assert.NotNull(asciiText);
             StringAssert.Contains("<color=#", asciiText.text);
+            StringAssert.Contains("░", asciiText.text);
 
             Assert.NotNull(asciiText.fontMaterial);
             Assert.NotNull(asciiText.fontMaterial.shader);

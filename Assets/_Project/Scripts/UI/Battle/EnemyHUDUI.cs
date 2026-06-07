@@ -31,6 +31,9 @@ namespace Match3.UI
         [SerializeField, Range(40f, 140f)] private float _asciiLineHeightPercent = 82f;
         [SerializeField, Range(0.1f, 1f)] private float _asciiMonospaceEm = 0.36f;
         [SerializeField, Range(0f, 1f)] private float _asciiColorMinBrightness = 0f;
+        [SerializeField] private bool _asciiFillEmptyCells = true;
+        [SerializeField] private string _asciiEmptyCellCharacter = "░";
+        [SerializeField] private Color _asciiEmptyCellColor = new Color(0.12f, 0.12f, 0.14f, 1f);
 
         [Header("ASCII TMP Glow")]
         [SerializeField] private bool _asciiGlowEnabled = true;
@@ -992,7 +995,9 @@ namespace Match3.UI
         {
             int rowCount = Mathf.Min(art.rows > 0 ? art.rows : art.chars.Length, art.chars.Length);
             int columns = Mathf.Max(1, art.columns);
-            var builder = new StringBuilder(rowCount * columns * 18);
+            string emptyCellText = AsciiEmptyCellText();
+            string emptyCellColor = ColorToHex(_asciiEmptyCellColor);
+            var builder = new StringBuilder(rowCount * columns * 22);
             builder.Append("<line-height=");
             builder.Append(Mathf.Clamp(_asciiLineHeightPercent, 40f, 140f).ToString("0.#", CultureInfo.InvariantCulture));
             builder.Append("%><mspace=");
@@ -1003,13 +1008,12 @@ namespace Match3.UI
             {
                 string row = art.chars[y] ?? string.Empty;
                 string colorRow = y < art.colors.Length ? art.colors[y] : string.Empty;
-                int rowColumns = Mathf.Min(columns, row.Length);
-                for (int x = 0; x < rowColumns; x++)
+                for (int x = 0; x < columns; x++)
                 {
-                    char ch = row[x];
+                    char ch = x < row.Length ? row[x] : ' ';
                     if (ch == ' ')
                     {
-                        builder.Append(' ');
+                        AppendAsciiEmptyCell(builder, emptyCellText, emptyCellColor);
                         continue;
                     }
 
@@ -1026,6 +1030,29 @@ namespace Match3.UI
 
             builder.Append("</mspace></line-height>");
             return builder.ToString();
+        }
+
+        private string AsciiEmptyCellText()
+        {
+            if (!_asciiFillEmptyCells || string.IsNullOrEmpty(_asciiEmptyCellCharacter))
+                return string.Empty;
+
+            return StringInfo.GetNextTextElement(_asciiEmptyCellCharacter, 0);
+        }
+
+        private static void AppendAsciiEmptyCell(StringBuilder builder, string text, string color)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                builder.Append(' ');
+                return;
+            }
+
+            builder.Append("<color=#");
+            builder.Append(color);
+            builder.Append('>');
+            AppendAsciiText(builder, text);
+            builder.Append("</color>");
         }
 
         private string CellColor(string colorRow, int column)
@@ -1068,10 +1095,19 @@ namespace Match3.UI
             return HexByte(r) + HexByte(g) + HexByte(b);
         }
 
+        private static string ColorToHex(Color color)
+            => HexByte(color.r) + HexByte(color.g) + HexByte(color.b);
+
         private static string HexByte(float value)
         {
             int channel = Mathf.RoundToInt(Mathf.Clamp01(value) * 255f);
             return channel.ToString("x2", CultureInfo.InvariantCulture);
+        }
+
+        private static void AppendAsciiText(StringBuilder builder, string text)
+        {
+            for (int i = 0; i < text.Length; i++)
+                AppendAsciiChar(builder, text[i]);
         }
 
         private static void AppendAsciiChar(StringBuilder builder, char ch)
@@ -1131,13 +1167,10 @@ namespace Match3.UI
         [Serializable]
         private class EnemyAsciiArt
         {
-            public string id = string.Empty;
             public int columns = 1;
             public int rows = 1;
-            public float frameSeconds = AsciiFrameSeconds;
             public string[] chars = Array.Empty<string>();
             public string[] colors = Array.Empty<string>();
-            public string source = string.Empty;
         }
 
         private static bool HasAnimationFrames(Sprite[] frames)

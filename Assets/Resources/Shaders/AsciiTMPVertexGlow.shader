@@ -48,6 +48,7 @@ Properties {
 	_GlowInner			("Inner", Range(0,1)) = 0.05
 	_GlowOuter			("Outer", Range(0,1)) = 0.05
 	_GlowPower			("Falloff", Range(1, 0)) = 0.75
+	_AsciiGlowIntensity	("ASCII Glow Intensity", Float) = 1
 
 	_WeightNormal		("Weight Normal", float) = 0
 	_WeightBold			("Weight Bold", float) = 0.5
@@ -132,7 +133,7 @@ SubShader {
 			UNITY_VERTEX_INPUT_INSTANCE_ID
 			float4	position		: POSITION;
 			float3	normal			: NORMAL;
-			fixed4	color			: COLOR;
+			float4	color			: COLOR;
 			float4	texcoord0		: TEXCOORD0;
 			float2	texcoord1		: TEXCOORD1;
 		};
@@ -142,7 +143,7 @@ SubShader {
 			UNITY_VERTEX_INPUT_INSTANCE_ID
 			UNITY_VERTEX_OUTPUT_STEREO
 			float4	position		: SV_POSITION;
-			fixed4	color			: COLOR;
+			float4	color			: COLOR;
 			float2	atlas			: TEXCOORD0;		// Atlas
 			float4	param			: TEXCOORD1;		// alphaClip, scale, bias, weight
 			float4	mask			: TEXCOORD2;		// Position in object space(xy), pixel Size(zw)
@@ -162,6 +163,7 @@ SubShader {
 		float _UIMaskSoftnessX;
         float _UIMaskSoftnessY;
         int _UIVertexColorAlwaysGammaSpace;
+		float _AsciiGlowIntensity;
 
 		pixel_t VertShader(vertex_t input)
 		{
@@ -243,7 +245,7 @@ SubShader {
 		}
 
 
-		fixed4 PixShader(pixel_t input) : SV_Target
+		float4 PixShader(pixel_t input) : SV_Target
 		{
 			UNITY_SETUP_INSTANCE_ID(input);
 
@@ -261,8 +263,8 @@ SubShader {
 			float outline = (_OutlineWidth * _ScaleRatioA) * scale;
 			float softness = (_OutlineSoftness * _ScaleRatioA) * scale;
 
-			half4 faceColor = _FaceColor;
-			half4 outlineColor = _OutlineColor;
+			float4 faceColor = _FaceColor;
+			float4 outlineColor = _OutlineColor;
 
 			faceColor.rgb *= input.color.rgb;
 
@@ -302,7 +304,7 @@ SubShader {
 
 		    #if GLOW_ON
 			float4 glowColor = GetGlowColor(sd, scale);
-			glowColor.rgb *= input.color.rgb;
+			glowColor.rgb *= input.color.rgb * max(0.0, _AsciiGlowIntensity);
 			faceColor.rgb += glowColor.rgb * glowColor.a;
 		    #endif
 

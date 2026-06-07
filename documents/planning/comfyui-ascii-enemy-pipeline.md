@@ -488,6 +488,23 @@ tmp/flat-color-zimage-setup/ascii_goblin_female_exact/goblin_female_exact_ascii.
 
 - Benefit: preserves original pose and canvas exactly.
 - Limitation: dot art is useful as a visual fallback, but the current preferred target is colored ASCII text.
+- Current workspace status: `tmp/flat-color-zimage-setup/` is not present, so this dot/SVG converter is not currently runnable from this checkout without restoring that setup.
+
+Circle-size / dot-only mode:
+
+- Current production scripts do not support a dedicated "different-sized circular glyphs only" mode.
+- Active converter scripts:
+  - `tmp/production-ascii-enemy-pipeline/build_production_pack.py`
+  - `tmp/production-ascii-enemy-pipeline/build_ascii_improved.py`
+  - `tmp/production-ascii-enemy-pipeline/export_unity_ascii_resources.py`
+- These use density ramps and edge characters, not a circle-only glyph set:
+
+```text
+ .'`^",:;Il!i~+_-?][}{1)(|\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$
+```
+
+- A circle-like text mode could be added by parameterizing the ramp to a Unicode dot ramp such as `. o O 0 @` or `· • ●`, but that would still be same-font-size text glyphs, not true variable-radius circles.
+- A true variable-size circle renderer should be a separate dot/SVG/mesh/HTML renderer that stores position, radius, and color per sampled cell. That output would not be the same runtime path as the current TMP ASCII text unless it is rasterized or rendered through a separate visual component.
 
 ## Production Follow-Up
 

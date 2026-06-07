@@ -24,6 +24,7 @@ namespace Match3.Tests
             DestroyIfFound("PlayerHudTooltipTestHost");
             DestroyIfFound("EnemyHudFallbackNameTestHost");
             DestroyIfFound("EnemyHudPortraitTestHost");
+            DestroyIfFound("EnemyHudAsciiBloomCanvas");
             DestroyIfFound("EnemyHudIntentTestHost");
         }
 
@@ -317,10 +318,16 @@ namespace Match3.Tests
             var hpBar = CreateChild(host.transform, "EnemyHpBar").AddComponent<Slider>();
             var nameText = CreateLabel(host.transform, "EnemyNameText");
             var hpText = CreateLabel(host.transform, "EnemyHpText");
+            var bloomCanvas = CreateChild(null, "EnemyHudAsciiBloomCanvas");
+            var bloomCanvasRect = bloomCanvas.GetComponent<RectTransform>();
+            bloomCanvas.AddComponent<Canvas>();
+            var bloomSource = CreateLabel(bloomCanvas.transform, "AsciiPortraitBloomSource");
 
             SetPrivateField(hud, "_hpBar", hpBar);
             SetPrivateField(hud, "_hpText", hpText);
             SetPrivateField(hud, "_nameText", nameText);
+            SetPrivateField(hud, "_asciiBloomSource", bloomSource);
+            SetPrivateField(hud, "_asciiBloomCanvasRect", bloomCanvasRect);
 
             EventBus.Emit(new CombatStartedEvent
             {
@@ -351,6 +358,14 @@ namespace Match3.Tests
             Assert.AreEqual("TextMeshPro/Distance Field ASCII Vertex Glow", asciiText.fontMaterial.shader.name);
             Assert.IsTrue(asciiText.fontMaterial.IsKeywordEnabled("GLOW_ON"));
             Assert.IsNull(host.transform.Find("AsciiPortraitGlow"));
+
+            Assert.IsTrue(bloomSource.gameObject.activeSelf);
+            Assert.AreEqual(asciiText.text, bloomSource.text);
+            Assert.NotNull(bloomSource.fontMaterial);
+            Assert.NotNull(bloomSource.fontMaterial.shader);
+            Assert.AreEqual("TextMeshPro/Distance Field ASCII Vertex Glow", bloomSource.fontMaterial.shader.name);
+            Assert.IsTrue(bloomSource.fontMaterial.IsKeywordEnabled("GLOW_ON"));
+            Assert.That(bloomSource.fontMaterial.GetFloat("_AsciiGlowIntensity"), Is.GreaterThan(1f));
         }
 
         [UnityTest]
@@ -449,7 +464,8 @@ namespace Match3.Tests
         private static GameObject CreateChild(Transform parent, string name)
         {
             var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
+            if (parent != null)
+                go.transform.SetParent(parent, false);
             go.AddComponent<RectTransform>();
             return go;
         }

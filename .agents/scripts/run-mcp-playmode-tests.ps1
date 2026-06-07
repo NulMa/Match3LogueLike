@@ -5,7 +5,6 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-Import-Module (Join-Path $PSScriptRoot "AgentOps.psm1") -Force
 
 if ($TestNames.Count -eq 0) {
     Write-Error "Pass at least one PlayMode test fixture or test name with -TestNames."
@@ -23,109 +22,27 @@ foreach ($testName in $TestNames) {
 }
 $TestNames = $normalizedTestNames
 
-$uv = Get-UvExecutable
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = $uv
-$psi.Arguments = "tool run --from mcpforunityserver mcp-for-unity --transport stdio --default-instance Match3LogueLike"
-$psi.RedirectStandardInput = $true
-$psi.RedirectStandardOutput = $true
-$psi.RedirectStandardError = $true
-$psi.UseShellExecute = $false
-$psi.CreateNoWindow = $true
+$helper = Join-Path $PSScriptRoot "unity_mcp_stdio.py"
 
-$process = New-Object System.Diagnostics.Process
-$process.StartInfo = $psi
-[void]$process.Start()
-
-$script:readTask = $null
-$script:transcript = New-Object System.Collections.Generic.List[string]
-
-function Send-JsonLine {
-    param([hashtable]$Message)
-    $json = $Message | ConvertTo-Json -Depth 30 -Compress
-    $script:transcript.Add("SEND $json")
-    $process.StandardInput.WriteLine($json)
-    $process.StandardInput.Flush()
-}
-
-function Read-StdoutLine {
-    param([int]$TimeoutMilliseconds)
-
-    if ($null -eq $script:readTask) {
-        $script:readTask = $process.StandardOutput.ReadLineAsync()
-    }
-
-    if (-not $script:readTask.Wait($TimeoutMilliseconds)) {
-        return $null
-    }
-
-    $line = $script:readTask.Result
-    $script:readTask = $null
-    return $line
-}
-
-function Wait-McpResponse {
+function Invoke-McpToolJson {
     param(
-        [Parameter(Mandatory = $true)]
-        [int]$Id,
-        [Parameter(Mandatory = $true)]
-        [int]$TimeoutSeconds
+        [string]$ToolName,
+        [object]$Arguments,
+        [int]$Timeout
     )
 
-    $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
-    while ([DateTime]::UtcNow -lt $deadline) {
-        if ($process.HasExited) {
-            throw "MCP server exited early with code $($process.ExitCode): $($process.StandardError.ReadToEnd())"
+    $argumentsPath = [System.IO.Path]::GetTempFileName()
+    try {
+        $Arguments | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $argumentsPath -Encoding UTF8
+        $jsonText = & py $helper --tool $ToolName --arguments-file $argumentsPath --timeout $Timeout
+        if ($LASTEXITCODE -ne 0) {
+            throw "unity_mcp_stdio.py failed for $ToolName with exit code $LASTEXITCODE."
         }
-
-        $line = Read-StdoutLine -TimeoutMilliseconds 500
-        if (-not $line) {
-            continue
-        }
-
-        $script:transcript.Add("OUT $line")
-        try {
-            $message = $line | ConvertFrom-Json -ErrorAction Stop
-        }
-        catch {
-            continue
-        }
-
-        if ($message.id -eq $Id) {
-            return $message
-        }
+        return $jsonText | ConvertFrom-Json
     }
-
-    throw "Timed out waiting for MCP response id $Id."
-}
-
-function Get-StructuredResult {
-    param($Message)
-
-    if ($Message.error) {
-        throw "MCP error: $($Message.error.message)"
+    finally {
+        Remove-Item -LiteralPath $argumentsPath -ErrorAction SilentlyContinue
     }
-
-    if ($Message.result.structuredContent) {
-        return $Message.result.structuredContent
-    }
-
-    $text = @($Message.result.content | ForEach-Object { $_.text }) -join "`n"
-    if (-not $text) {
-        throw "MCP response did not include structured content."
-    }
-
-    return $text | ConvertFrom-Json -ErrorAction Stop
-}
-
-function Get-McpPayload {
-    param($StructuredResult)
-
-    if ($StructuredResult.PSObject.Properties.Name -contains "result") {
-        return $StructuredResult.result
-    }
-
-    return $StructuredResult
 }
 
 function Write-Evidence {
@@ -161,54 +78,26 @@ function Write-Evidence {
         "",
         "## Details",
         "",
-        $Details,
-        "",
-        "## Transcript",
-        ""
-    ) + $script:transcript
+        $Details
+    )
 
     Set-Content -LiteralPath $evidencePath -Value $evidence -Encoding UTF8
     Write-Output "Evidence written: $evidencePath"
 }
 
 try {
-    Send-JsonLine @{
-        jsonrpc = "2.0"
-        id = 1
-        method = "initialize"
-        params = @{
-            protocolVersion = "2024-11-05"
-            capabilities = @{}
-            clientInfo = @{
-                name = "match3-mcp-playmode-runner"
-                version = "1"
-            }
-        }
-    }
-    [void](Wait-McpResponse -Id 1 -TimeoutSeconds 30)
+    $startResponse = Invoke-McpToolJson `
+        -ToolName "run_tests" `
+        -Arguments @{
+            mode = "PlayMode"
+            test_names = $TestNames
+            include_failed_tests = $true
+            include_details = $false
+            init_timeout = 120000
+        } `
+        -Timeout 180
 
-    Send-JsonLine @{
-        jsonrpc = "2.0"
-        method = "notifications/initialized"
-    }
-
-    Send-JsonLine @{
-        jsonrpc = "2.0"
-        id = 2
-        method = "tools/call"
-        params = @{
-            name = "run_tests"
-            arguments = @{
-                mode = "PlayMode"
-                test_names = $TestNames
-                include_failed_tests = $true
-                include_details = $false
-                init_timeout = 120000
-            }
-        }
-    }
-
-    $start = Get-McpPayload (Get-StructuredResult (Wait-McpResponse -Id 2 -TimeoutSeconds 180))
+    $start = $startResponse.payload
     if (-not $start.success) {
         throw "run_tests failed to start: $($start.error)"
     }
@@ -221,26 +110,18 @@ try {
     Write-Output "Started PlayMode job: $jobId"
 
     $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
-    $pollId = 100
     while ([DateTime]::UtcNow -lt $deadline) {
-        Send-JsonLine @{
-            jsonrpc = "2.0"
-            id = $pollId
-            method = "tools/call"
-            params = @{
-                name = "get_test_job"
-                arguments = @{
-                    job_id = $jobId
-                    include_failed_tests = $true
-                    include_details = $false
-                    wait_timeout = 30
-                }
-            }
-        }
+        $pollResponse = Invoke-McpToolJson `
+            -ToolName "get_test_job" `
+            -Arguments @{
+                job_id = $jobId
+                include_failed_tests = $true
+                include_details = $false
+                wait_timeout = 30
+            } `
+            -Timeout 90
 
-        $poll = Get-McpPayload (Get-StructuredResult (Wait-McpResponse -Id $pollId -TimeoutSeconds 45))
-        $pollId++
-
+        $poll = $pollResponse.payload
         if (-not $poll.success) {
             $message = if ($poll.error) { $poll.error } else { "get_test_job returned success=false without an error message." }
             throw "get_test_job failed: $message"
@@ -277,9 +158,4 @@ catch {
     Write-Output "MCP PlayMode run failed: $($_.Exception.Message)"
     Write-Evidence -Status "failed" -Details $_.Exception.Message -Summary $null
     exit 1
-}
-finally {
-    if (-not $process.HasExited) {
-        $process.Kill()
-    }
 }

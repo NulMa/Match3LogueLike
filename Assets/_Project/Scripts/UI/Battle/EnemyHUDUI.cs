@@ -40,6 +40,15 @@ namespace Match3.UI
         [SerializeField, Range(0f, 1f)] private float _asciiGlowOuter = 0.42f;
         [SerializeField, Range(0f, 1f)] private float _asciiGlowPower = 0.62f;
 
+        [Header("ASCII URP Bloom Source")]
+        [SerializeField] private bool _asciiUrpBloomEnabled = true;
+        [SerializeField] private TextMeshProUGUI _asciiBloomSource;
+        [SerializeField] private RectTransform _asciiBloomCanvasRect;
+        [SerializeField, Range(1f, 8f)] private float _asciiUrpBloomSourceIntensity = 3.5f;
+        [SerializeField, Range(0f, 1f)] private float _asciiUrpBloomFaceAlpha = 0f;
+        [SerializeField, Range(0f, 1f)] private float _asciiUrpBloomGlowAlpha = 0.85f;
+        [SerializeField, Range(0f, 1f)] private float _asciiUrpBloomGlowOuter = 0.8f;
+
         [Header("Intent")]
         [SerializeField] private Transform    _intentIconsRoot;
         [SerializeField] private TMP_Text     _intentValueText;
@@ -57,9 +66,11 @@ namespace Match3.UI
         private TextMeshProUGUI _asciiPortrait;
         private string[] _asciiIdleFrames;
         private Material _asciiGlowMaterial;
+        private Material _asciiBloomSourceMaterial;
         private string _currentAsciiResourceId;
         private int _asciiFrameIndex;
         private float _asciiFrameTimer;
+        private readonly Vector3[] _asciiSourceCorners = new Vector3[4];
         private static EnemyHUDUI _activeInstance;
         private static Sprite _defaultSprite;
         private static TMP_FontAsset _asciiFontAsset;
@@ -69,6 +80,7 @@ namespace Match3.UI
         private const string AsciiResourceRoot = "EnemyAsciiArt/";
         private const string AsciiFontResource = "Fonts/neodgm_code";
         private const string AsciiGlowShaderResource = "Shaders/AsciiTMPVertexGlow";
+        private static readonly int AsciiGlowIntensityId = Shader.PropertyToID("_AsciiGlowIntensity");
         private const float IntentIconSize = 56f;
         private const float TraitIconSize = 48f;
         private const float IconSpacing = 6f;
@@ -106,6 +118,7 @@ namespace Match3.UI
                 {
                     SetAsciiPortraitText(_asciiIdleFrames[0]);
                     ApplyAsciiGlowMaterial(_asciiPortrait);
+                    ConfigureAsciiBloomSource();
                 }
             }
         }
@@ -137,6 +150,12 @@ namespace Match3.UI
             {
                 Destroy(_asciiGlowMaterial);
                 _asciiGlowMaterial = null;
+            }
+
+            if (_asciiBloomSourceMaterial != null)
+            {
+                Destroy(_asciiBloomSourceMaterial);
+                _asciiBloomSourceMaterial = null;
             }
         }
 
@@ -543,6 +562,7 @@ namespace Match3.UI
 
             if (_asciiPortrait != null)
                 _asciiPortrait.gameObject.SetActive(false);
+            HideAsciiBloomSource();
             _asciiIdleFrames = null;
             _currentAsciiResourceId = string.Empty;
 
@@ -585,6 +605,7 @@ namespace Match3.UI
             SetAsciiPortraitText(_asciiIdleFrames[0]);
             ApplyAsciiGlowMaterial(_asciiPortrait);
             _asciiPortrait.gameObject.SetActive(true);
+            ConfigureAsciiBloomSource();
             return true;
         }
 
@@ -610,11 +631,17 @@ namespace Match3.UI
         private void AnimateAsciiPortrait()
         {
             if (_asciiPortrait == null || _asciiIdleFrames == null || _asciiIdleFrames.Length <= 1)
+            {
+                UpdateAsciiBloomSourceLayout();
                 return;
+            }
 
             _asciiFrameTimer += Time.deltaTime;
             if (_asciiFrameTimer < AsciiFrameSeconds)
+            {
+                UpdateAsciiBloomSourceLayout();
                 return;
+            }
 
             _asciiFrameTimer -= AsciiFrameSeconds;
             _asciiFrameIndex++;
@@ -622,6 +649,7 @@ namespace Match3.UI
                 _asciiFrameIndex = 0;
 
             SetAsciiPortraitText(_asciiIdleFrames[_asciiFrameIndex]);
+            UpdateAsciiBloomSourceLayout();
         }
 
         private void EnsureAsciiPortrait()
@@ -717,6 +745,107 @@ namespace Match3.UI
         {
             if (_asciiPortrait != null)
                 _asciiPortrait.text = text;
+            if (_asciiBloomSource != null)
+                _asciiBloomSource.text = text;
+        }
+
+        private void ConfigureAsciiBloomSource()
+        {
+            if (!_asciiUrpBloomEnabled || _asciiPortrait == null || _asciiBloomSource == null)
+            {
+                HideAsciiBloomSource();
+                return;
+            }
+
+            CopyAsciiTextSettings(_asciiPortrait, _asciiBloomSource);
+            _asciiBloomSource.text = _asciiPortrait.text;
+            ApplyAsciiBloomSourceMaterial(_asciiBloomSource);
+            _asciiBloomSource.gameObject.SetActive(true);
+            UpdateAsciiBloomSourceLayout();
+        }
+
+        private void UpdateAsciiBloomSourceLayout()
+        {
+            if (_asciiPortrait == null || _asciiBloomSource == null || !_asciiBloomSource.gameObject.activeSelf)
+                return;
+
+            RectTransform canvasRect = _asciiBloomCanvasRect;
+            if (canvasRect == null && _asciiBloomSource.canvas != null)
+                canvasRect = _asciiBloomSource.canvas.GetComponent<RectTransform>();
+            if (canvasRect == null)
+                return;
+
+            RectTransform source = _asciiPortrait.rectTransform;
+            source.GetWorldCorners(_asciiSourceCorners);
+
+            Camera sourceCamera = null;
+            Canvas sourceCanvas = _asciiPortrait.canvas;
+            if (sourceCanvas != null && sourceCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                sourceCamera = sourceCanvas.worldCamera;
+
+            Camera targetCamera = null;
+            Canvas targetCanvas = _asciiBloomSource.canvas;
+            if (targetCanvas != null && targetCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                targetCamera = targetCanvas.worldCamera;
+
+            if (!WorldCornerToCanvasLocal(_asciiSourceCorners[0], sourceCamera, targetCamera, canvasRect, out Vector2 min))
+                return;
+            if (!WorldCornerToCanvasLocal(_asciiSourceCorners[2], sourceCamera, targetCamera, canvasRect, out Vector2 max))
+                return;
+
+            RectTransform rt = _asciiBloomSource.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = (min + max) * 0.5f;
+            rt.sizeDelta = new Vector2(Mathf.Abs(max.x - min.x), Mathf.Abs(max.y - min.y));
+        }
+
+        private static bool WorldCornerToCanvasLocal(
+            Vector3 worldCorner,
+            Camera sourceCamera,
+            Camera targetCamera,
+            RectTransform targetCanvasRect,
+            out Vector2 local)
+        {
+            Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(sourceCamera, worldCorner);
+            return RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                targetCanvasRect,
+                screenPoint,
+                targetCamera,
+                out local);
+        }
+
+        private void HideAsciiBloomSource()
+        {
+            if (_asciiBloomSource != null)
+                _asciiBloomSource.gameObject.SetActive(false);
+        }
+
+        private static void CopyAsciiTextSettings(TextMeshProUGUI source, TextMeshProUGUI target)
+        {
+            if (source == null || target == null)
+                return;
+
+            target.font = source.font;
+            target.alignment = source.alignment;
+            target.enableAutoSizing = source.enableAutoSizing;
+            target.fontSize = source.fontSize;
+            target.fontSizeMin = source.fontSizeMin;
+            target.fontSizeMax = source.fontSizeMax;
+            target.fontStyle = source.fontStyle;
+            target.fontWeight = source.fontWeight;
+            target.richText = source.richText;
+            target.textWrappingMode = source.textWrappingMode;
+            target.overflowMode = source.overflowMode;
+            target.characterSpacing = source.characterSpacing;
+            target.wordSpacing = source.wordSpacing;
+            target.lineSpacing = source.lineSpacing;
+            target.paragraphSpacing = source.paragraphSpacing;
+            target.margin = source.margin;
+            target.color = Color.white;
+            target.raycastTarget = false;
+            target.maskable = false;
         }
 
         private static void ApplyAsciiFont(TMP_Text text)
@@ -750,6 +879,7 @@ namespace Match3.UI
                 material.SetFloat(ShaderUtilities.ID_GlowInner, Mathf.Clamp01(_asciiGlowInner));
                 material.SetFloat(ShaderUtilities.ID_GlowOuter, Mathf.Clamp01(_asciiGlowOuter));
                 material.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(_asciiGlowPower));
+                material.SetFloat(AsciiGlowIntensityId, 1f);
             }
             else
             {
@@ -777,6 +907,47 @@ namespace Match3.UI
             _asciiGlowMaterial.shader = shader;
             _asciiGlowMaterial.hideFlags = HideFlags.DontSave;
             return _asciiGlowMaterial;
+        }
+
+        private void ApplyAsciiBloomSourceMaterial(TMP_Text text)
+        {
+            if (text == null)
+                return;
+
+            Material material = AsciiBloomSourceMaterial(text);
+            if (material == null)
+                return;
+
+            float intensity = Mathf.Max(1f, _asciiUrpBloomSourceIntensity);
+            material.EnableKeyword("GLOW_ON");
+            material.SetColor(ShaderUtilities.ID_FaceColor, new Color(1f, 1f, 1f, Mathf.Clamp01(_asciiUrpBloomFaceAlpha)));
+            material.SetColor(ShaderUtilities.ID_GlowColor, new Color(1f, 1f, 1f, Mathf.Clamp01(_asciiUrpBloomGlowAlpha)));
+            material.SetFloat(ShaderUtilities.ID_GlowOffset, 0f);
+            material.SetFloat(ShaderUtilities.ID_GlowInner, Mathf.Clamp01(_asciiGlowInner));
+            material.SetFloat(ShaderUtilities.ID_GlowOuter, Mathf.Clamp01(_asciiUrpBloomGlowOuter));
+            material.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(_asciiGlowPower));
+            material.SetFloat(AsciiGlowIntensityId, intensity);
+            text.fontMaterial = material;
+            text.UpdateMeshPadding();
+        }
+
+        private Material AsciiBloomSourceMaterial(TMP_Text text)
+        {
+            if (_asciiBloomSourceMaterial != null)
+                return _asciiBloomSourceMaterial;
+
+            Shader shader = Resources.Load<Shader>(AsciiGlowShaderResource);
+            if (shader == null)
+                return null;
+
+            Material source = text.fontMaterial != null ? text.fontMaterial : text.fontSharedMaterial;
+            _asciiBloomSourceMaterial = source != null
+                ? new Material(source)
+                : new Material(shader);
+            _asciiBloomSourceMaterial.name = "AsciiPortrait URP Bloom Source";
+            _asciiBloomSourceMaterial.shader = shader;
+            _asciiBloomSourceMaterial.hideFlags = HideFlags.DontSave;
+            return _asciiBloomSourceMaterial;
         }
 
         private static TMP_FontAsset AsciiFontAsset

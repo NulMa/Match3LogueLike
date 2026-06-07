@@ -71,6 +71,23 @@ Any future glow implementation must be layered without changing these four point
   - Visibility separation: bloom-source GameObject on a dedicated layer or isolated render target.
   - Post-processing separation: bloom-specific camera/volume/RenderTexture path, without changing the main Battle UI canvas layout.
 
+## URP Bloom Split Rollback
+
+- A runtime duplicate TMP path was tested in `EnemyHUDUI` with:
+  - `AsciiPortraitBloomSource`
+  - `AsciiPortraitBloomCanvas`
+  - `AsciiPortraitBloomCamera`
+  - `AsciiPortraitBloomVolume`
+- That path is rolled back from active code.
+- Root cause of the gem regression: `AsciiPortraitBloomCamera` was a standalone enabled camera rendering directly to the screen, not a configured URP Overlay camera in the existing camera stack and not an isolated RenderTexture pass.
+- With `cullingMask = ~0`, the runtime bloom camera rendered board/gem layers again and visually changed the gem area.
+- With `cullingMask = 0`, the bloom-source canvas could not contribute to the final image, and the standalone camera could still disrupt the main camera output.
+- Do not create an enabled screen camera from `EnemyHUDUI` for this feature again.
+- Next URP attempt must use one of:
+  - A scene-authored URP Camera Stack where the bloom camera is a proper Overlay camera added to the Main Camera stack.
+  - RenderTexture isolation where the bloom source is rendered offscreen, bloomed, then composited behind the readable ASCII.
+  - A scene-authored camera/canvas setup verified in Game View before enabling by default.
+
 ## Implementation Constraints
 
 - Do not use runtime object search APIs.

@@ -346,6 +346,11 @@ namespace Match3.Tests
             Assert.NotNull(asciiText);
             StringAssert.Contains("<color=#", asciiText.text);
 
+            Assert.NotNull(asciiText.fontMaterial);
+            Assert.NotNull(asciiText.fontMaterial.shader);
+            Assert.AreEqual("TextMeshPro/Distance Field ASCII Vertex Glow", asciiText.fontMaterial.shader.name);
+            Assert.IsTrue(asciiText.fontMaterial.IsKeywordEnabled("GLOW_ON"));
+            Assert.IsNull(host.transform.Find("AsciiPortraitGlow"));
         }
 
         [UnityTest]

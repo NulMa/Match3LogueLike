@@ -32,6 +32,14 @@ namespace Match3.UI
         [SerializeField, Range(0.1f, 1f)] private float _asciiMonospaceEm = 0.36f;
         [SerializeField, Range(0f, 1f)] private float _asciiColorMinBrightness = 0f;
 
+        [Header("ASCII TMP Glow")]
+        [SerializeField] private bool _asciiGlowEnabled = true;
+        [SerializeField, Range(0f, 1f)] private float _asciiGlowAlpha = 0.42f;
+        [SerializeField, Range(-1f, 1f)] private float _asciiGlowOffset = 0f;
+        [SerializeField, Range(0f, 1f)] private float _asciiGlowInner = 0.05f;
+        [SerializeField, Range(0f, 1f)] private float _asciiGlowOuter = 0.42f;
+        [SerializeField, Range(0f, 1f)] private float _asciiGlowPower = 0.62f;
+
         [Header("Intent")]
         [SerializeField] private Transform    _intentIconsRoot;
         [SerializeField] private TMP_Text     _intentValueText;
@@ -48,6 +56,7 @@ namespace Match3.UI
         private float _enemyIdleFrameSeconds = 0.16f;
         private TextMeshProUGUI _asciiPortrait;
         private string[] _asciiIdleFrames;
+        private Material _asciiGlowMaterial;
         private string _currentAsciiResourceId;
         private int _asciiFrameIndex;
         private float _asciiFrameTimer;
@@ -59,6 +68,7 @@ namespace Match3.UI
         private const float AsciiFrameSeconds = 0.24f;
         private const string AsciiResourceRoot = "EnemyAsciiArt/";
         private const string AsciiFontResource = "Fonts/neodgm_code";
+        private const string AsciiGlowShaderResource = "Shaders/AsciiTMPVertexGlow";
         private const float IntentIconSize = 56f;
         private const float TraitIconSize = 48f;
         private const float IconSpacing = 6f;
@@ -90,11 +100,12 @@ namespace Match3.UI
             ApplyAsciiPortraitLayout();
             if (!string.IsNullOrEmpty(_currentAsciiResourceId))
             {
-                _asciiIdleFrames = LoadAsciiFrames(_currentAsciiResourceId);
+                _asciiIdleFrames = BuildAsciiFrames(LoadAsciiArt(_currentAsciiResourceId));
                 _asciiFrameIndex = 0;
                 if (_asciiPortrait != null && _asciiIdleFrames != null && _asciiIdleFrames.Length > 0)
                 {
                     SetAsciiPortraitText(_asciiIdleFrames[0]);
+                    ApplyAsciiGlowMaterial(_asciiPortrait);
                 }
             }
         }
@@ -118,6 +129,15 @@ namespace Match3.UI
             EventBus.Unsubscribe<EnemyStatusChangedEvent>(OnStatusChanged);
             if (_activeInstance == this)
                 _activeInstance = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (_asciiGlowMaterial != null)
+            {
+                Destroy(_asciiGlowMaterial);
+                _asciiGlowMaterial = null;
+            }
         }
 
         public static bool TryGetEnemyPortraitAnchor(out RectTransform anchor)
@@ -546,7 +566,8 @@ namespace Match3.UI
             if (string.IsNullOrEmpty(resourceId))
                 return false;
 
-            string[] frames = LoadAsciiFrames(resourceId);
+            EnemyAsciiArt art = LoadAsciiArt(resourceId);
+            string[] frames = BuildAsciiFrames(art);
             if (frames == null || frames.Length == 0)
                 return false;
 
@@ -562,6 +583,7 @@ namespace Match3.UI
             _asciiFrameIndex = 0;
             _asciiFrameTimer = 0f;
             SetAsciiPortraitText(_asciiIdleFrames[0]);
+            ApplyAsciiGlowMaterial(_asciiPortrait);
             _asciiPortrait.gameObject.SetActive(true);
             return true;
         }
@@ -632,7 +654,39 @@ namespace Match3.UI
         {
             if (text == null || _enemyPortrait == null) return;
 
-            var rt = text.rectTransform;
+            ApplyAsciiRectLayout(text.rectTransform);
+
+            text.alignment = _asciiAlignment;
+            text.color = Color.white;
+            text.enableAutoSizing = false;
+            text.fontSize = Mathf.Max(0.1f, _asciiFontSize);
+            text.fontSizeMin = 2f;
+            text.fontSizeMax = 6f;
+            text.fontStyle = FontStyles.Normal;
+            text.richText = true;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.characterSpacing = 0f;
+            text.wordSpacing = 0f;
+            text.lineSpacing = 0f;
+            text.paragraphSpacing = 0f;
+            text.margin = Vector4.zero;
+            text.raycastTarget = false;
+            text.maskable = false;
+            ApplyAsciiFont(text);
+            ApplyAsciiGlowMaterial(text);
+            text.transform.SetAsLastSibling();
+
+            var layout = text.GetComponent<LayoutElement>();
+            if (layout == null)
+                layout = text.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+        }
+
+        private void ApplyAsciiRectLayout(RectTransform rt)
+        {
+            if (rt == null || _enemyPortrait == null) return;
+
             rt.pivot = new Vector2(0.5f, 0.5f);
 
             if (_asciiPortraitAnchor != null && rt.parent == _asciiPortraitAnchor)
@@ -657,31 +711,6 @@ namespace Match3.UI
                 rt.anchoredPosition = source.anchoredPosition + _asciiPortraitOffset;
                 rt.sizeDelta = _asciiPortraitSize;
             }
-
-            text.alignment = _asciiAlignment;
-            text.color = Color.white;
-            text.enableAutoSizing = false;
-            text.fontSize = Mathf.Max(0.1f, _asciiFontSize);
-            text.fontSizeMin = 2f;
-            text.fontSizeMax = 6f;
-            text.fontStyle = FontStyles.Normal;
-            text.richText = true;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Overflow;
-            text.characterSpacing = 0f;
-            text.wordSpacing = 0f;
-            text.lineSpacing = 0f;
-            text.paragraphSpacing = 0f;
-            text.margin = Vector4.zero;
-            text.raycastTarget = false;
-            text.maskable = false;
-            ApplyAsciiFont(text);
-            text.transform.SetAsLastSibling();
-
-            var layout = text.GetComponent<LayoutElement>();
-            if (layout == null)
-                layout = text.gameObject.AddComponent<LayoutElement>();
-            layout.ignoreLayout = true;
         }
 
         private void SetAsciiPortraitText(string text)
@@ -704,6 +733,52 @@ namespace Match3.UI
             text.outlineColor = Color.clear;
         }
 
+        private void ApplyAsciiGlowMaterial(TMP_Text text)
+        {
+            if (text == null)
+                return;
+
+            Material material = AsciiGlowMaterial(text);
+            if (material == null)
+                return;
+
+            if (_asciiGlowEnabled)
+            {
+                material.EnableKeyword("GLOW_ON");
+                material.SetColor(ShaderUtilities.ID_GlowColor, new Color(1f, 1f, 1f, Mathf.Clamp01(_asciiGlowAlpha)));
+                material.SetFloat(ShaderUtilities.ID_GlowOffset, Mathf.Clamp(_asciiGlowOffset, -1f, 1f));
+                material.SetFloat(ShaderUtilities.ID_GlowInner, Mathf.Clamp01(_asciiGlowInner));
+                material.SetFloat(ShaderUtilities.ID_GlowOuter, Mathf.Clamp01(_asciiGlowOuter));
+                material.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(_asciiGlowPower));
+            }
+            else
+            {
+                material.DisableKeyword("GLOW_ON");
+            }
+
+            text.fontMaterial = material;
+            text.UpdateMeshPadding();
+        }
+
+        private Material AsciiGlowMaterial(TMP_Text text)
+        {
+            if (_asciiGlowMaterial != null)
+                return _asciiGlowMaterial;
+
+            Shader shader = Resources.Load<Shader>(AsciiGlowShaderResource);
+            if (shader == null)
+                return null;
+
+            Material source = text.fontMaterial != null ? text.fontMaterial : text.fontSharedMaterial;
+            _asciiGlowMaterial = source != null
+                ? new Material(source)
+                : new Material(shader);
+            _asciiGlowMaterial.name = "AsciiPortrait TMP Vertex Glow";
+            _asciiGlowMaterial.shader = shader;
+            _asciiGlowMaterial.hideFlags = HideFlags.DontSave;
+            return _asciiGlowMaterial;
+        }
+
         private static TMP_FontAsset AsciiFontAsset
         {
             get
@@ -721,7 +796,7 @@ namespace Match3.UI
             }
         }
 
-        private string[] LoadAsciiFrames(string resourceId)
+        private EnemyAsciiArt LoadAsciiArt(string resourceId)
         {
             var asset = Resources.Load<TextAsset>(AsciiResourceRoot + resourceId);
             if (asset == null)
@@ -729,6 +804,14 @@ namespace Match3.UI
 
             var art = JsonUtility.FromJson<EnemyAsciiArt>(asset.text);
             if (art == null || art.chars == null || art.colors == null || art.chars.Length == 0)
+                return null;
+
+            return art;
+        }
+
+        private string[] BuildAsciiFrames(EnemyAsciiArt art)
+        {
+            if (art == null)
                 return null;
 
             return new[] { BuildAsciiRichText(art) };

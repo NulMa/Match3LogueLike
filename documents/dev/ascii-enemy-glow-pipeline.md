@@ -48,10 +48,28 @@ Any future glow implementation must be layered without changing these four point
 
 - Runtime owner: `Assets/_Project/Scripts/UI/Battle/EnemyHUDUI.cs`
 - Visible source: `AsciiPortrait` remains the readable TMP portrait.
+- Glow source: `AsciiPortrait` uses a runtime material instance with `TextMeshPro/Distance Field ASCII Vertex Glow`.
+- The custom shader is copied from TMP SDF and changes the glow pass so `glowColor.rgb *= input.color.rgb`. TMP rich-text `<color>` tags already become per-character vertex colors, so glow now follows each glyph color instead of a shared material color.
+- It does not draw duplicate text, create cell quads, create a camera, allocate a RenderTexture, or alter the visible TMP rich text.
 - Scene layout anchor: `BattleScreen.unity` contains `Panel - EnemyHUD/AsciiPortraitAnchor`.
   Moving or resizing this RectTransform in Edit Mode controls the runtime ASCII portrait placement.
 - Source colors are preserved by default. `_asciiColorMinBrightness` defaults to `0`, so per-cell JSON hex colors are used unchanged unless a designer deliberately enables a brightness floor.
+- Glow strength is tuned by `_asciiGlowAlpha`, `_asciiGlowOffset`, `_asciiGlowInner`, `_asciiGlowOuter`, and `_asciiGlowPower` on `EnemyHUDUI`.
 - Removed rollback artifacts: `AsciiRtGlow`, `AsciiRtGlowSource`, `AsciiRtGlowCamera`, `AsciiRtGlowCanvas`, and `Assets/Resources/Shaders/AsciiGlowBlur.shader`.
+
+## Checkpoint Before URP Bloom Split
+
+- The TMP SDF glow path appears to produce glyph-level glow, but it is not URP Bloom. It cannot create true screen-space bloom because the TMP shader only shades its own pixels and does not blur neighboring pixels after the frame is rendered.
+- BattleScreen camera/volume state checked from serialized files:
+  - Main Camera `m_RenderPostProcessing` is `0`.
+  - `Canvas - BattleUI` and `Canvas - Overlay` are `Screen Space - Overlay`.
+  - `DefaultVolumeProfile` has a Bloom component, but Bloom intensity is `0`.
+- Therefore global URP Bloom cannot currently affect the ASCII UI path.
+- Next direction: keep `AsciiPortrait` as the readable source, create a separate duplicate TMP `AsciiPortraitBloomSource`, and route only that duplicate through a bloom-specific rendering path. The original ASCII UI must remain untouched and must continue to drive placement/readability.
+- Safer split criteria:
+  - Source separation: original TMP vs bloom-source TMP.
+  - Visibility separation: bloom-source GameObject on a dedicated layer or isolated render target.
+  - Post-processing separation: bloom-specific camera/volume/RenderTexture path, without changing the main Battle UI canvas layout.
 
 ## Implementation Constraints
 

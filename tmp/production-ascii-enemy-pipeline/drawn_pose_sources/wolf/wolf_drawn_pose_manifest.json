@@ -1,0 +1,25 @@
+{
+  "id": "wolf",
+  "sourceReference": "originals/wolf.png",
+  "method": "new hand-drawn raster pose frames based on the wolf character concept and palette",
+  "states": {
+    "idle": [
+      "drawn_pose_sources/wolf/idle/raw/wolf_idle_00_drawn.png",
+      "drawn_pose_sources/wolf/idle/raw/wolf_idle_01_drawn.png",
+      "drawn_pose_sources/wolf/idle/raw/wolf_idle_02_drawn.png",
+      "drawn_pose_sources/wolf/idle/raw/wolf_idle_03_drawn.png"
+    ],
+    "attack": [
+      "drawn_pose_sources/wolf/attack/raw/wolf_attack_00_drawn.png",
+      "drawn_pose_sources/wolf/attack/raw/wolf_attack_01_drawn.png",
+      "drawn_pose_sources/wolf/attack/raw/wolf_attack_02_drawn.png",
+      "drawn_pose_sources/wolf/attack/raw/wolf_attack_03_drawn.png"
+    ],
+    "death": [
+      "drawn_pose_sources/wolf/death/raw/wolf_death_00_drawn.png",
+      "drawn_pose_sources/wolf/death/raw/wolf_death_01_drawn.png",
+      "drawn_pose_sources/wolf/death/raw/wolf_death_02_drawn.png",
+      "drawn_pose_sources/wolf/death/raw/wolf_death_03_drawn.png"
+    ]
+  }
+}

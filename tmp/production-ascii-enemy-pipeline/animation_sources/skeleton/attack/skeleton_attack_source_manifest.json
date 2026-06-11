@@ -1,0 +1,21 @@
+{
+  "id": "skeleton",
+  "sourceReference": "originals/skeleton.png",
+  "contactSheet": "animation_sources/skeleton/attack/skeleton_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "bone_sword_rattle",
+  "motionConcept": "skeleton rattles forward with shield up and a bony sword swipe",
+  "animatedParts": [
+    "shield",
+    "sword",
+    "bones"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/skeleton/attack/frames/skeleton_attack_00.png",
+    "animation_sources/skeleton/attack/frames/skeleton_attack_01.png",
+    "animation_sources/skeleton/attack/frames/skeleton_attack_02.png",
+    "animation_sources/skeleton/attack/frames/skeleton_attack_03.png"
+  ]
+}

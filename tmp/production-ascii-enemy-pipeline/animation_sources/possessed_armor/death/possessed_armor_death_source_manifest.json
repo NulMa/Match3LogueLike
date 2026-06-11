@@ -1,0 +1,21 @@
+{
+  "id": "possessed_armor",
+  "sourceReference": "originals/possessed_armor.png",
+  "contactSheet": "animation_sources/possessed_armor/death/possessed_armor_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "spirit_popout_sulk",
+  "motionConcept": "possessed armor dims as the spirit pops out and sulks",
+  "animatedParts": [
+    "shield",
+    "spirit",
+    "dim_glow"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/possessed_armor/death/frames/possessed_armor_death_00.png",
+    "animation_sources/possessed_armor/death/frames/possessed_armor_death_01.png",
+    "animation_sources/possessed_armor/death/frames/possessed_armor_death_02.png",
+    "animation_sources/possessed_armor/death/frames/possessed_armor_death_03.png"
+  ]
+}

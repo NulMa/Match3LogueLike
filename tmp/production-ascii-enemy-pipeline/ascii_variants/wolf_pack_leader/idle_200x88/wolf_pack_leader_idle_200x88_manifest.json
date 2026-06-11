@@ -1,0 +1,7 @@
+{
+  "id": "wolf_pack_leader",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/wolf_pack_leader/idle/wolf_pack_leader_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/wolf_pack_leader.json"
+}

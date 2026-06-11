@@ -1,0 +1,22 @@
+{
+  "id": "ogre",
+  "sourceReference": "originals/ogre.png",
+  "generatedReference": "animation_sources/ogre/idle/ogre_idle_reference.png",
+  "contactSheet": "animation_sources/ogre/idle/ogre_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "hammer_heavy_breath",
+  "motionConcept": "stocky hammer wielder has a heavy chest breath and weapon-hand dip",
+  "animatedParts": [
+    "hammer",
+    "hair",
+    "arms"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/ogre/idle/frames/ogre_idle_00.png",
+    "animation_sources/ogre/idle/frames/ogre_idle_01.png",
+    "animation_sources/ogre/idle/frames/ogre_idle_02.png",
+    "animation_sources/ogre/idle/frames/ogre_idle_03.png"
+  ]
+}

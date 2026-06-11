@@ -1,0 +1,8 @@
+{
+  "id": "skeleton",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/skeleton/attack/skeleton_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/skeleton_attack.json"
+}

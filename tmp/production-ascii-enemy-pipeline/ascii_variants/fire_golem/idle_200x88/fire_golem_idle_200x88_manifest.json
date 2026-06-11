@@ -1,0 +1,7 @@
+{
+  "id": "fire_golem",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/fire_golem/idle/fire_golem_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/fire_golem.json"
+}

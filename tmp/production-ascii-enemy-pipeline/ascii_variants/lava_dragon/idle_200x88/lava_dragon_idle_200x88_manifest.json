@@ -1,0 +1,7 @@
+{
+  "id": "lava_dragon",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/lava_dragon/idle/lava_dragon_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lava_dragon.json"
+}

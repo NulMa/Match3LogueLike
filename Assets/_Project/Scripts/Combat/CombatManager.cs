@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Match3.Core;
 using Match3.Data;
@@ -9,6 +10,9 @@ namespace Match3.Combat
     public class CombatManager : MonoBehaviour
     {
         private static readonly bool DebugTurnFlow = false;
+        private const float EnemyAttackImpactDelaySeconds = 0.28f;
+        private const float EnemyAttackFrameSeconds = 0.07f;
+        private const float EnemyDeathFrameSeconds = 0.10f;
 
         [SerializeField] private PlayerEntity _player;
         [SerializeField] private EnemyEntity  _enemy;
@@ -24,6 +28,7 @@ namespace Match3.Combat
         private GemColor             _lastMatchedColor; // 이번 턴 마지막 매칭 색
         private List<SkillInstance>  _skills;
         private SkillExecutor        _executor;
+        private Coroutine            _enemyActionRoutine;
         private int                  _bossPhaseIndex;
         private float                _enemyChargeMult = 1f; // Buff(차지) 액션 배율
         private bool                 _enemyFled;            // 적 도주 여부
@@ -56,6 +61,12 @@ namespace Match3.Combat
 
         private void OnDisable()
         {
+            if (_enemyActionRoutine != null)
+            {
+                StopCoroutine(_enemyActionRoutine);
+                _enemyActionRoutine = null;
+            }
+
             EventBus.Unsubscribe<GemMatchedEvent>(OnGemMatched);
             EventBus.Unsubscribe<SwapExecutedEvent>(OnSwapExecuted);
             EventBus.Unsubscribe<PlayerHealedEvent>(OnPlayerHealed);
@@ -340,13 +351,18 @@ namespace Match3.Combat
             if (DebugTurnFlow)
                 Debug.Log($"[TurnFlow] EnterEnemyTurn start. playerAlive={_player.IsAlive}, enemyAlive={_enemy.IsAlive}");
             _enemyActed = false;
+            if (_enemyActionRoutine != null)
+            {
+                StopCoroutine(_enemyActionRoutine);
+                _enemyActionRoutine = null;
+            }
 
             if (_enemy.IsAlive)
             {
                 CheckBossPhaseTransition();
                 HandlePreTurnSpecialBehaviors();
 
-                if (_enemyFled || !_player.IsAlive) { _enemyActed = true; return; }
+                if (_enemyFled || !_player.IsAlive) { CompleteEnemyTurn(); return; }
 
                 // 부활 폭발 처리 (좀비)
                 if (_enemy.ReviveExplodePending)
@@ -368,10 +384,61 @@ namespace Match3.Combat
                 }
                 else if (_enemy.IsAlive)
                 {
-                    ExecuteEnemyAction();
+                    if (_enemy.CurrentAction == null)
+                    {
+                        CompleteEnemyTurn();
+                        return;
+                    }
+
+                    EmitEnemyAnimation(EnemyAnimationState.Attack, EnemyAttackFrameSeconds, false);
+                    _enemyActionRoutine = StartCoroutine(ExecuteEnemyActionAfterAnimation());
+                    return;
                 }
             }
 
+            CompleteEnemyTurn();
+        }
+
+        private IEnumerator ExecuteEnemyActionAfterAnimation()
+        {
+            yield return new WaitForSeconds(EnemyAttackImpactDelaySeconds);
+
+            _enemyActionRoutine = null;
+
+            if (_enemy == null || _player == null)
+            {
+                CompleteEnemyTurn();
+                yield break;
+            }
+
+            if (_enemyFled || !_player.IsAlive || !_enemy.IsAlive || _enemy.CurrentAction == null)
+            {
+                CompleteEnemyTurn();
+                yield break;
+            }
+
+            try
+            {
+                ExecuteEnemyAction();
+
+                if (!_enemy.IsAlive)
+                    EmitEnemyAnimation(EnemyAnimationState.Death, EnemyDeathFrameSeconds, true);
+                else if (_player.IsAlive && !_enemyFled)
+                    EmitEnemyAnimation(EnemyAnimationState.Idle, ResolveEnemyIdleFrameSeconds(), false);
+            }
+            catch (System.Exception ex)
+            {
+                var currentAction = _enemy != null ? _enemy.CurrentAction : null;
+                string actionName = currentAction != null ? currentAction.ActionType.ToString() : "null";
+                Debug.LogError($"[TurnFlow] Enemy action failed. action={actionName}");
+                Debug.LogException(ex);
+            }
+
+            CompleteEnemyTurn();
+        }
+
+        private void CompleteEnemyTurn()
+        {
             _enemyActed = true;
             if (DebugTurnFlow)
                 Debug.Log($"[TurnFlow] EnterEnemyTurn complete. enemyActed={_enemyActed}, playerAlive={_player.IsAlive}, enemyAlive={_enemy.IsAlive}");
@@ -768,6 +835,26 @@ namespace Match3.Combat
                     EventBus.Emit(new EnemyHpChangedEvent { CurrentHp = _enemy.CurrentHp, MaxHp = _enemy.MaxHp });
                 }
             }
+        }
+
+        private void EmitEnemyAnimation(EnemyAnimationState state, float frameSeconds, bool holdLastFrame)
+        {
+            EnemyData enemyData = _enemy != null ? _enemy.Data : null;
+            EventBus.Emit(new EnemyAnimationRequestedEvent
+            {
+                EnemyName     = enemyData != null ? enemyData.EnemyName : string.Empty,
+                State         = state,
+                FrameSeconds  = frameSeconds,
+                HoldLastFrame = holdLastFrame,
+            });
+        }
+
+        private float ResolveEnemyIdleFrameSeconds()
+        {
+            EnemyData enemyData = _enemy != null ? _enemy.Data : null;
+            return enemyData != null && enemyData.IdleFrameSeconds > 0f
+                ? enemyData.IdleFrameSeconds
+                : 0.16f;
         }
 
         private void EmitEnemyNextAction()

@@ -1,0 +1,21 @@
+{
+  "id": "lava_dragon",
+  "sourceReference": "originals/lava_dragon.png",
+  "contactSheet": "animation_sources/lava_dragon/death/lava_dragon_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "proud_lava_tantrum",
+  "motionConcept": "lava dragon huffs angrily as lava sparks fizzle",
+  "animatedParts": [
+    "wings",
+    "tail",
+    "anger_marks"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/lava_dragon/death/frames/lava_dragon_death_00.png",
+    "animation_sources/lava_dragon/death/frames/lava_dragon_death_01.png",
+    "animation_sources/lava_dragon/death/frames/lava_dragon_death_02.png",
+    "animation_sources/lava_dragon/death/frames/lava_dragon_death_03.png"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "drake",
+  "sourceReference": "originals/drake.png",
+  "contactSheet": "animation_sources/drake/death/drake_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "unapproved_pose_preview_death",
+  "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+  "animatedParts": [
+    "full_body",
+    "pose",
+    "expression",
+    "equipment"
+  ],
+  "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+  "frames": [
+    "animation_sources/drake/death/frames/drake_death_00.png",
+    "animation_sources/drake/death/frames/drake_death_01.png",
+    "animation_sources/drake/death/frames/drake_death_02.png",
+    "animation_sources/drake/death/frames/drake_death_03.png"
+  ],
+  "unapprovedPoseSheet": "animation_sources/drake/death/drake_death_unapproved_pose_sheet.png",
+  "approvalStatus": "unapproved_preview_only"
+}

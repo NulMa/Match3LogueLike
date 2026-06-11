@@ -1,0 +1,8 @@
+{
+  "id": "lich",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/lich/death/lich_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lich_death.json"
+}

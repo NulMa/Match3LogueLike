@@ -1,0 +1,52 @@
+{
+  "id": "wolf",
+  "state": "death",
+  "sourceReference": "originals/wolf.png",
+  "generator": "comfyui",
+  "workflow": "Z-Image Turbo + zimage_flat_color_v2.1, TextEncodeZImageOmni text-only identity prompt",
+  "usesReferenceImage": false,
+  "frameSize": [
+    768,
+    512
+  ],
+  "comfyGenerationSize": null,
+  "perFrameGenerationSize": {
+    "wolf_death_00.png": [
+      512,
+      512
+    ],
+    "wolf_death_01.png": [
+      384,
+      384
+    ],
+    "wolf_death_02.png": [
+      384,
+      384
+    ],
+    "wolf_death_03.png": [
+      384,
+      384
+    ]
+  },
+  "frameCountRequested": 4,
+  "frameCountGenerated": 4,
+  "motionType": "wolf_cute_defeat",
+  "motionConcept": "wolf scout flinches, loses balance, drops into a sulky defeated sit, and ends with a cute retreat pose",
+  "identityPreserved": false,
+  "approvalStatus": "comfyui_generated_needs_visual_review",
+  "blockers": [],
+  "contactSheet": "comfyui_animation_sources/wolf/death/wolf_death_comfyui_contact.png",
+  "frames": [
+    "comfyui_animation_sources/wolf/death/frames/wolf_death_00.png",
+    "comfyui_animation_sources/wolf/death/frames/wolf_death_01.png",
+    "comfyui_animation_sources/wolf/death/frames/wolf_death_02.png",
+    "comfyui_animation_sources/wolf/death/frames/wolf_death_03.png"
+  ],
+  "negativePrompt": "different character, wrong species, pure animal, wolf beast, animal-only mascot, no human girl features, missing sword, missing large wolf ears, missing fluffy tail, wrong hair color, black hair, blue hair, different outfit, realistic proportions, photorealistic, 3d render, western comic, heavy sketch lines, messy brush strokes, noisy texture, complex background, scenery, extra characters, duplicate character, cropped body, cropped sword, cropped tail, cropped ears, close-up portrait, off-frame weapon, bad anatomy, broken limbs, extra arms, extra legs, malformed hands, distorted face, asymmetrical eyes, overly sexualized outfit, gore, blood, text, logo, watermark, signature, frame border, low resolution, blurry",
+  "framePrompts": [
+    "Use the original wolf enemy art as the strict identity target. Preserve the same chibi wolf scout character: huge dark wolf ears with pale inner fur, silver gray layered hair with curled forelock, golden yellow eyes, small confident mouth, black battle outfit with gold accents, short sword with blue blade in hand, fluffy gray tail, black boots and compact fantasy rogue silhouette. Produce one single full-body game animation frame on a plain white background. Square generation frame, character and sword fully inside the frame with generous padding; this frame will be placed onto a 768x512 landscape review frame after generation. Flat color, clean cel-shaded anime mobile game asset, crisp readable silhouette, limited palette, no scenery, no text. Frame 0 of 4, just-hit readable pose. She is still standing in the original identity pose but startled, ears sharply up, tail puffed, sword lowered.",
+    "Use the original wolf enemy art as the strict identity target. Preserve the same chibi wolf scout character: huge dark wolf ears with pale inner fur, silver gray layered hair with curled forelock, golden yellow eyes, small confident mouth, black battle outfit with gold accents, short sword with blue blade in hand, fluffy gray tail, black boots and compact fantasy rogue silhouette. Produce one single full-body game animation frame on a plain white background. Square generation frame, character and sword fully inside the frame with generous padding; this frame will be placed onto a 768x512 landscape review frame after generation. Flat color, clean cel-shaded anime mobile game asset, crisp readable silhouette, limited palette, no scenery, no text. Frame 1 of 4, defeat reaction. She stumbles backward with a surprised face, ears drooping unevenly, tail curling in, sword slipping lower but still visible.",
+    "Use the original wolf enemy art as the strict identity target. Preserve the same chibi wolf scout character: huge dark wolf ears with pale inner fur, silver gray layered hair with curled forelock, golden yellow eyes, small confident mouth, black battle outfit with gold accents, short sword with blue blade in hand, fluffy gray tail, black boots and compact fantasy rogue silhouette. Produce one single full-body game animation frame on a plain white background. Square generation frame, character and sword fully inside the frame with generous padding; this frame will be placed onto a 768x512 landscape review frame after generation. Flat color, clean cel-shaded anime mobile game asset, crisp readable silhouette, limited palette, no scenery, no text. Frame 2 of 4, largest defeat pose. She drops into a small sitting or kneeling pout, tail wrapped partly around her, sword beside her, ears flattened, no gore and no grim death.",
+    "Use the original wolf enemy art as the strict identity target. Preserve the same chibi wolf scout character: huge dark wolf ears with pale inner fur, silver gray layered hair with curled forelock, golden yellow eyes, small confident mouth, black battle outfit with gold accents, short sword with blue blade in hand, fluffy gray tail, black boots and compact fantasy rogue silhouette. Produce one single full-body game animation frame on a plain white background. Square generation frame, character and sword fully inside the frame with generous padding; this frame will be placed onto a 768x512 landscape review frame after generation. Flat color, clean cel-shaded anime mobile game asset, crisp readable silhouette, limited palette, no scenery, no text. Frame 3 of 4, final cute defeated pose. She sulks and turns slightly away as if retreating, tail trailing, ears low, small dust puff or simple motion mark allowed, body and sword fully in frame."
+  ]
+}

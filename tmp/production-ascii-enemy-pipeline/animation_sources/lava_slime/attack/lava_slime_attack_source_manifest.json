@@ -1,0 +1,21 @@
+{
+  "id": "lava_slime",
+  "sourceReference": "originals/lava_slime.png",
+  "contactSheet": "animation_sources/lava_slime/attack/lava_slime_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "lava_splash",
+  "motionConcept": "lava slime pops upward and splashes small molten droplets",
+  "animatedParts": [
+    "body",
+    "lava_droplets",
+    "glow"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/lava_slime/attack/frames/lava_slime_attack_00.png",
+    "animation_sources/lava_slime/attack/frames/lava_slime_attack_01.png",
+    "animation_sources/lava_slime/attack/frames/lava_slime_attack_02.png",
+    "animation_sources/lava_slime/attack/frames/lava_slime_attack_03.png"
+  ]
+}

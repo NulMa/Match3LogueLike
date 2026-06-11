@@ -1,0 +1,156 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "z_image_turbo_bf16.safetensors",
+      "weight_dtype": "fp8_e4m3fn"
+    }
+  },
+  "2": {
+    "class_type": "ModelSamplingFlux",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "max_shift": 1.15,
+      "base_shift": 0.5,
+      "width": 448,
+      "height": 288
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "TextEncodeZImageOmni",
+    "inputs": {
+      "clip": [
+        "11",
+        1
+      ],
+      "prompt": "Use image1 only as the character design reference: keep the same light peach skin tone, silver gray hair, golden eyes, large wolf ears, black outfit with gold trim, one blue sword, and gray tail. Use image2 only as the rough pose guide: follow the body direction, sword direction, tail direction, and low or high body placement from image2, but do not copy its guide colors, circles, or stick lines. Create exactly one full-body chibi wolf scout game-sprite keyframe on a plain white background. No duplicate characters, no pose sheet, no extra silhouettes. Keep a clean cel-shaded mobile game style. Idle key 0. Baseline ready stance: standing centered, sword low to screen-left, tail raised to screen-right, ears up.",
+      "auto_resize_images": false,
+      "vae": [
+        "4",
+        0
+      ],
+      "image1": [
+        "5",
+        0
+      ],
+      "image2": [
+        "13",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "TextEncodeZImageOmni",
+    "inputs": {
+      "clip": [
+        "11",
+        1
+      ],
+      "prompt": "different character, wrong species, pure animal, wolf beast, animal-only mascot, no human girl features, missing sword, missing large wolf ears, missing fluffy tail, wrong hair color, black hair, blue hair, different outfit, realistic proportions, photorealistic, 3d render, western comic, heavy sketch lines, messy brush strokes, noisy texture, complex background, scenery, extra characters, duplicate character, cropped body, cropped sword, cropped tail, cropped ears, close-up portrait, off-frame weapon, bad anatomy, broken limbs, extra arms, extra legs, malformed hands, distorted face, asymmetrical eyes, overly sexualized outfit, gore, blood, text, logo, watermark, signature, frame border, low resolution, blurry, changed skin tone, dark skin, gray skin, black face, shadowed face, changed hair color, changed eye color, changed costume, different sword, multiple characters, duplicate character, pose sheet, reference sheet, thumbnail grid, extra silhouette, shadow clone, copied guide drawing, colored stick figure, guide lines, skeleton lines, circles, labels, returning to frame zero, identical to first frame, same pose as previous frame, stiff pose",
+      "auto_resize_images": true
+    }
+  },
+  "8": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 448,
+      "height": 288,
+      "batch_size": 1
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "11",
+        0
+      ],
+      "seed": 606120000,
+      "steps": 7,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "8",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "clip": [
+        "3",
+        0
+      ],
+      "lora_name": "zimage_flat_color_v2.1.safetensors",
+      "strength_model": 0.5,
+      "strength_clip": 0.5
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "match3_ascii_animation/reference_pose_v4/wolf_idle_f00"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "match3_wolf_reference_pose_v5_original_design.png"
+    }
+  },
+  "13": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "match3_wolf_reference_pose_v5_idle_00_guide.png"
+    }
+  }
+}

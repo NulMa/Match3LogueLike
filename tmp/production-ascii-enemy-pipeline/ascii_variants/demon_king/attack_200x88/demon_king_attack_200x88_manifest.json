@@ -1,0 +1,8 @@
+{
+  "id": "demon_king",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/demon_king/attack/demon_king_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/demon_king_attack.json"
+}

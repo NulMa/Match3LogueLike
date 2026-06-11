@@ -1,0 +1,8 @@
+{
+  "id": "goblin",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/goblin/attack/goblin_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/goblin_attack.json"
+}

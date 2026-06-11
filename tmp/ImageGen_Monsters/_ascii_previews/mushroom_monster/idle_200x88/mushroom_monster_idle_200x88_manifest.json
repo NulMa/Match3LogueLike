@@ -1,0 +1,8 @@
+{
+  "id": "mushroom_monster",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/mushroom_monster/mushroom_monster_idle_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/mushroom_monster.json"
+}

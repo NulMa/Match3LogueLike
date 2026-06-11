@@ -1,0 +1,7 @@
+{
+  "id": "dragon_knight",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/dragon_knight/idle/dragon_knight_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dragon_knight.json"
+}

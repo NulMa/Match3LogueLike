@@ -1,0 +1,7 @@
+{
+  "id": "shaman",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/shaman/idle/shaman_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/shaman.json"
+}

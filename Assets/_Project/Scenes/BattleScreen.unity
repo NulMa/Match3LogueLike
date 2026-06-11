@@ -5316,7 +5316,7 @@ Camera:
   m_GameObject: {fileID: 1398499494}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 3
+  m_ClearFlags: 4
   m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
@@ -6574,13 +6574,16 @@ MonoBehaviour:
   _nameText: {fileID: 1001603617}
   _enemyPortrait: {fileID: 0}
   _asciiPortraitAnchor: {fileID: 2147000002}
-  _asciiPortraitSize: {x: 560, y: 500}
-  _asciiPortraitOffset: {x: -45, y: -75}
-  _asciiFontSize: 11
-  _asciiAlignment: 520
-  _asciiLineHeightPercent: 82
-  _asciiMonospaceEm: 0.36
+  _asciiPortraitSize: {x: 700, y: 500}
+  _asciiPortraitOffset: {x: -121, y: -75}
+  _asciiFontSize: 8
+  _asciiAlignment: 513
+  _asciiLineHeightPercent: 120
+  _asciiMonospaceEm: 0.8
   _asciiColorMinBrightness: 0
+  _asciiFillEmptyCells: 1
+  _asciiEmptyCellCharacter: "\u2591"
+  _asciiEmptyCellColor: {r: 0.12, g: 0.12, b: 0.14, a: 1}
   _asciiGlowEnabled: 1
   _asciiGlowAlpha: 0.42
   _asciiGlowOffset: 0
@@ -6591,9 +6594,6 @@ MonoBehaviour:
   _asciiBloomSource: {fileID: 1378556670}
   _asciiBloomCanvasRect: {fileID: 202461767}
   _asciiUrpBloomSourceIntensity: 3.5
-  _asciiUrpBloomFaceAlpha: 0
-  _asciiUrpBloomGlowAlpha: 0.95
-  _asciiUrpBloomGlowOuter: 0.9
   _intentIconsRoot: {fileID: 2121912757}
   _intentValueText: {fileID: 1995964905}
   _tooltip: {fileID: 613182308}
@@ -6852,7 +6852,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -45, y: -565}
+  m_AnchoredPosition: {x: -375, y: -565}
   m_SizeDelta: {x: 560, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1660057539 &9223372036854775807

@@ -1,0 +1,22 @@
+{
+  "id": "skeleton",
+  "sourceReference": "originals/skeleton.png",
+  "generatedReference": "animation_sources/skeleton/idle/skeleton_idle_reference.png",
+  "contactSheet": "animation_sources/skeleton/idle/skeleton_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "bone_rattle",
+  "motionConcept": "bones rattle with a tiny shield and sword hand bob",
+  "animatedParts": [
+    "shield",
+    "sword",
+    "bones"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/skeleton/idle/frames/skeleton_idle_00.png",
+    "animation_sources/skeleton/idle/frames/skeleton_idle_01.png",
+    "animation_sources/skeleton/idle/frames/skeleton_idle_02.png",
+    "animation_sources/skeleton/idle/frames/skeleton_idle_03.png"
+  ]
+}

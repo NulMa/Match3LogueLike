@@ -1,0 +1,8 @@
+{
+  "id": "zombie",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/zombie/zombie_idle_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/zombie.json"
+}

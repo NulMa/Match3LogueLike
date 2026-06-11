@@ -1,0 +1,7 @@
+{
+  "id": "possessed_armor",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/possessed_armor/idle/possessed_armor_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/possessed_armor.json"
+}

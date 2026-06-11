@@ -1,0 +1,21 @@
+{
+  "id": "wolf_pack_leader",
+  "sourceReference": "originals/wolf_pack_leader.png",
+  "contactSheet": "animation_sources/wolf_pack_leader/death/wolf_pack_leader_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "leader_angry_pout",
+  "motionConcept": "pack leader gets angry, then turns it into a proud pout",
+  "animatedParts": [
+    "held_blade",
+    "tail",
+    "anger_marks"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/wolf_pack_leader/death/frames/wolf_pack_leader_death_00.png",
+    "animation_sources/wolf_pack_leader/death/frames/wolf_pack_leader_death_01.png",
+    "animation_sources/wolf_pack_leader/death/frames/wolf_pack_leader_death_02.png",
+    "animation_sources/wolf_pack_leader/death/frames/wolf_pack_leader_death_03.png"
+  ]
+}

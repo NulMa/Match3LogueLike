@@ -1,0 +1,21 @@
+{
+  "id": "ogre",
+  "sourceReference": "originals/ogre.png",
+  "contactSheet": "animation_sources/ogre/attack/ogre_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "hammer_slam",
+  "motionConcept": "ogre winds up the heavy hammer and slams with dust and impact rings",
+  "animatedParts": [
+    "hammer",
+    "arms",
+    "dust_ring"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/ogre/attack/frames/ogre_attack_00.png",
+    "animation_sources/ogre/attack/frames/ogre_attack_01.png",
+    "animation_sources/ogre/attack/frames/ogre_attack_02.png",
+    "animation_sources/ogre/attack/frames/ogre_attack_03.png"
+  ]
+}

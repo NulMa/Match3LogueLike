@@ -1,0 +1,21 @@
+{
+  "id": "goblin",
+  "sourceReference": "originals/goblin.png",
+  "contactSheet": "animation_sources/goblin/death/goblin_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "comic_runaway",
+  "motionConcept": "goblin panics and runs away with dust and sweat",
+  "animatedParts": [
+    "knife",
+    "sweat",
+    "dust"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/goblin/death/frames/goblin_death_00.png",
+    "animation_sources/goblin/death/frames/goblin_death_01.png",
+    "animation_sources/goblin/death/frames/goblin_death_02.png",
+    "animation_sources/goblin/death/frames/goblin_death_03.png"
+  ]
+}

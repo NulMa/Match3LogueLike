@@ -1,0 +1,8 @@
+{
+  "id": "goblin",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/goblin/goblin_death_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/goblin_death.json"
+}

@@ -28,8 +28,21 @@ namespace Match3.Core
 
         public static void Emit<T>(T evt)
         {
-            if (_handlers.TryGetValue(typeof(T), out var handler))
-                ((Action<T>)handler).Invoke(evt);
+            if (!_handlers.TryGetValue(typeof(T), out var handler))
+                return;
+
+            foreach (var subscriber in handler.GetInvocationList())
+            {
+                try
+                {
+                    ((Action<T>)subscriber).Invoke(evt);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"[EventBus] Subscriber exception. event={typeof(T).Name}, subscriber={subscriber.Method.DeclaringType?.FullName}.{subscriber.Method.Name}");
+                    Debug.LogException(ex);
+                }
+            }
         }
 
         public static void Clear() => _handlers.Clear();

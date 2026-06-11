@@ -1,0 +1,8 @@
+{
+  "id": "dark_knight",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/dark_knight/dark_knight_death_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dark_knight_death.json"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "ogre",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/ogre/idle/ogre_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/ogre.json"
+}

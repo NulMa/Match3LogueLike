@@ -1,0 +1,8 @@
+{
+  "id": "wolf_pack_leader",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/wolf_pack_leader/attack/wolf_pack_leader_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/wolf_pack_leader_attack.json"
+}

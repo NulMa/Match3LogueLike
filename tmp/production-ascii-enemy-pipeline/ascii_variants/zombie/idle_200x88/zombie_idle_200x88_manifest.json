@@ -1,0 +1,7 @@
+{
+  "id": "zombie",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/zombie/idle/zombie_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/zombie.json"
+}

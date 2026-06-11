@@ -1,0 +1,8 @@
+{
+  "id": "lava_dragon",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_attack_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lava_dragon_attack.json"
+}

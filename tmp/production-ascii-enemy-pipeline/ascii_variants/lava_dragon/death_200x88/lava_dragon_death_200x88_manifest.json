@@ -1,0 +1,8 @@
+{
+  "id": "lava_dragon",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/lava_dragon/death/lava_dragon_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lava_dragon_death.json"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "lava_dragon",
+  "sourceReference": "originals/lava_dragon.png",
+  "generatedReference": "animation_sources/lava_dragon/idle/lava_dragon_idle_reference.png",
+  "contactSheet": "animation_sources/lava_dragon/idle/lava_dragon_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "wing_tail_breath",
+  "motionConcept": "dark lava dragon breathes; wings and tail silhouette sway",
+  "animatedParts": [
+    "wings",
+    "tail",
+    "lava_core"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/lava_dragon/idle/frames/lava_dragon_idle_00.png",
+    "animation_sources/lava_dragon/idle/frames/lava_dragon_idle_01.png",
+    "animation_sources/lava_dragon/idle/frames/lava_dragon_idle_02.png",
+    "animation_sources/lava_dragon/idle/frames/lava_dragon_idle_03.png"
+  ]
+}

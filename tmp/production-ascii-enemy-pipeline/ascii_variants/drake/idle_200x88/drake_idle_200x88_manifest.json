@@ -1,0 +1,7 @@
+{
+  "id": "drake",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/drake/idle/drake_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/drake.json"
+}

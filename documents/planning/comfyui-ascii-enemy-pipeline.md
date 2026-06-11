@@ -138,7 +138,7 @@ Rejected or deferred chibi/style LoRAs:
 
 Current recommendation:
 
-- For production FireBat references, prefer `OpenAI imagegen` or `Z-Image Turbo` base-only prompts with no artist names, IP names, character names, or style LoRAs.
+- For production FireBat references, prefer the documented local ComfyUI `Z-Image Turbo` path with no artist names, IP names, character names, or undocumented style LoRAs.
 - If a chibi LoRA must be compared locally, `ChibiStyleXL` is the least risky candidate found so far, but keep it internal-only until provenance and final similarity review are acceptable.
 - Do not use `VibeStyleBlend-05-chibi`, Anima-based stacks, Pixiv-sourced LoRAs, or IP-character LoRAs for shipped assets.
 

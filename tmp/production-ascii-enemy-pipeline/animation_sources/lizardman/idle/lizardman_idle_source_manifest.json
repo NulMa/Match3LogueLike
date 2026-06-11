@@ -1,0 +1,22 @@
+{
+  "id": "lizardman",
+  "sourceReference": "originals/lizardman.png",
+  "generatedReference": "animation_sources/lizardman/idle/lizardman_idle_reference.png",
+  "contactSheet": "animation_sources/lizardman/idle/lizardman_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "spear_tail_breath",
+  "motionConcept": "spear guard pose with tail and shoulder breathing movement",
+  "animatedParts": [
+    "spear",
+    "tail",
+    "shield"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/lizardman/idle/frames/lizardman_idle_00.png",
+    "animation_sources/lizardman/idle/frames/lizardman_idle_01.png",
+    "animation_sources/lizardman/idle/frames/lizardman_idle_02.png",
+    "animation_sources/lizardman/idle/frames/lizardman_idle_03.png"
+  ]
+}

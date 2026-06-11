@@ -1,0 +1,8 @@
+{
+  "id": "dark_knight",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/dark_knight/attack/dark_knight_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dark_knight_attack.json"
+}

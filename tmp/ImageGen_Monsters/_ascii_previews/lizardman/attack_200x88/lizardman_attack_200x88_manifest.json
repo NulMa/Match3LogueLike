@@ -1,0 +1,8 @@
+{
+  "id": "lizardman",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/lizardman/lizardman_attack_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lizardman_attack.json"
+}

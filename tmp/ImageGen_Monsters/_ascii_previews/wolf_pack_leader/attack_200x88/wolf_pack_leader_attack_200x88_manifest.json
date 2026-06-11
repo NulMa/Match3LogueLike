@@ -1,0 +1,8 @@
+{
+  "id": "wolf_pack_leader",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/wolf_pack_leader/wolf_pack_leader_attack_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/wolf_pack_leader_attack.json"
+}

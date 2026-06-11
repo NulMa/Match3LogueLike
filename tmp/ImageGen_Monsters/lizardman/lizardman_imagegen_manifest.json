@@ -1,0 +1,36 @@
+{
+  "id": "lizardman",
+  "sourceReference": "tmp/production-ascii-enemy-pipeline/originals/lizardman.png",
+  "rawImagegenSheet": "tmp/ImageGen_Monsters/lizardman/lizardman_imagegen_raw_3state_sheet.png",
+  "states": {
+    "idle": {
+      "cleanPose": "tmp/ImageGen_Monsters/lizardman/lizardman_idle_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/lizardman/lizardman_idle_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    },
+    "attack": {
+      "cleanPose": "tmp/ImageGen_Monsters/lizardman/lizardman_attack_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/lizardman/lizardman_attack_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    },
+    "death": {
+      "cleanPose": "tmp/ImageGen_Monsters/lizardman/lizardman_death_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/lizardman/lizardman_death_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    }
+  },
+  "generator": "built-in image_gen",
+  "approvalStatus": "imagegen_preview_needs_visual_review"
+}

@@ -315,7 +315,7 @@ namespace Match3.Tests
         }
 
         [Test]
-        public void DemonKingComboThirdPatternEmitsCursedTileBoardEventDuringEnemyTurn()
+        public void DemonKingComboThirdPatternEmitsCursedTileBoardEventWhenActionExecutes()
         {
             EventBus.Clear();
             var combat = CreateCombatManager(CreateAction(EnemyActionType.DemonKingCombo, 6, 8));
@@ -330,12 +330,36 @@ namespace Match3.Tests
             }
 
             EventBus.Subscribe<SpawnBoardTileEvent>(OnSpawn);
-            InvokePrivate(combat, "EnterEnemyTurn");
+            InvokePrivate(combat, "ExecuteEnemyAction");
             EventBus.Unsubscribe<SpawnBoardTileEvent>(OnSpawn);
 
             Assert.IsTrue(wasReceived);
             Assert.AreEqual(BoardTileType.Cursed, received.TileType);
             Assert.AreEqual(2, received.Count);
+        }
+
+        [Test]
+        public void EnemyTurnRequestsAttackAnimationBeforeDelayedAction()
+        {
+            EventBus.Clear();
+            var combat = CreateCombatManager(CreateAction(EnemyActionType.DemonKingCombo, 6, 8));
+
+            EnemyAnimationRequestedEvent received = default;
+            bool wasReceived = false;
+            void OnAnimation(EnemyAnimationRequestedEvent evt)
+            {
+                received = evt;
+                wasReceived = true;
+            }
+
+            EventBus.Subscribe<EnemyAnimationRequestedEvent>(OnAnimation);
+            InvokePrivate(combat, "EnterEnemyTurn");
+            EventBus.Unsubscribe<EnemyAnimationRequestedEvent>(OnAnimation);
+
+            Assert.IsTrue(wasReceived);
+            Assert.AreEqual(EnemyAnimationState.Attack, received.State);
+            Assert.AreEqual("Board Intervener", received.EnemyName);
+            Assert.IsFalse(received.HoldLastFrame);
         }
 
         [Test]

@@ -1,0 +1,8 @@
+{
+  "id": "dragon_knight",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/dragon_knight/dragon_knight_idle_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dragon_knight.json"
+}

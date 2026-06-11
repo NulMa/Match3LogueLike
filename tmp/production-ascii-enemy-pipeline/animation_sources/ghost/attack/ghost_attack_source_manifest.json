@@ -1,0 +1,21 @@
+{
+  "id": "ghost",
+  "sourceReference": "originals/ghost.png",
+  "contactSheet": "animation_sources/ghost/attack/ghost_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "haunt_wave",
+  "motionConcept": "ghost surges forward as a pale haunting wave instead of striking",
+  "animatedParts": [
+    "body",
+    "wisp_tail",
+    "haunt_wave"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/ghost/attack/frames/ghost_attack_00.png",
+    "animation_sources/ghost/attack/frames/ghost_attack_01.png",
+    "animation_sources/ghost/attack/frames/ghost_attack_02.png",
+    "animation_sources/ghost/attack/frames/ghost_attack_03.png"
+  ]
+}

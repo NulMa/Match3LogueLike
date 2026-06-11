@@ -1,0 +1,28 @@
+{
+  "id": "wolf",
+  "sourceReference": "originals/wolf.png",
+  "redrawnPoseSheet": "animation_sources/wolf/attack/wolf_attack_redrawn_pose_sheet.png",
+  "contactSheet": "animation_sources/wolf/attack/wolf_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "drawn_pose_attack",
+  "motionConcept": "hand-drawn wolf scout dagger pounce with ready, wind-up, leap slash, and landing poses",
+  "animatedParts": [
+    "full_body",
+    "head",
+    "ears",
+    "tail",
+    "arms",
+    "legs",
+    "dagger",
+    "expression"
+  ],
+  "method": "hand-drawn raster pose frames created before ASCII conversion; no source-image warping and no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/wolf/attack/frames/wolf_attack_00.png",
+    "animation_sources/wolf/attack/frames/wolf_attack_01.png",
+    "animation_sources/wolf/attack/frames/wolf_attack_02.png",
+    "animation_sources/wolf/attack/frames/wolf_attack_03.png"
+  ],
+  "approvalStatus": "wolf_drawn_pose_candidate"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "possessed_armor",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/possessed_armor/attack/possessed_armor_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/possessed_armor_attack.json"
+}

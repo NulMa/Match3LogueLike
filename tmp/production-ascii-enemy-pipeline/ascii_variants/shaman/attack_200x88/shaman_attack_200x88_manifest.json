@@ -1,0 +1,8 @@
+{
+  "id": "shaman",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/shaman/attack/shaman_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/shaman_attack.json"
+}

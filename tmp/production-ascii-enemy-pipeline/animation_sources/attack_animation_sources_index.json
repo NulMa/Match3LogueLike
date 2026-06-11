@@ -1,0 +1,591 @@
+{
+  "sourceDirectory": "originals",
+  "state": "attack",
+  "frameCount": 4,
+  "canvas": {
+    "width": 1024,
+    "height": 448
+  },
+  "enemies": [
+    {
+      "id": "dark_knight",
+      "sourceReference": "originals/dark_knight.png",
+      "contactSheet": "animation_sources/dark_knight/attack/dark_knight_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/dark_knight/attack/frames/dark_knight_attack_00.png",
+        "animation_sources/dark_knight/attack/frames/dark_knight_attack_01.png",
+        "animation_sources/dark_knight/attack/frames/dark_knight_attack_02.png",
+        "animation_sources/dark_knight/attack/frames/dark_knight_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/dark_knight/attack/dark_knight_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "demon_king",
+      "sourceReference": "originals/demon_king.png",
+      "contactSheet": "animation_sources/demon_king/attack/demon_king_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/demon_king/attack/frames/demon_king_attack_00.png",
+        "animation_sources/demon_king/attack/frames/demon_king_attack_01.png",
+        "animation_sources/demon_king/attack/frames/demon_king_attack_02.png",
+        "animation_sources/demon_king/attack/frames/demon_king_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/demon_king/attack/demon_king_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "dragon_knight",
+      "sourceReference": "originals/dragon_knight.png",
+      "contactSheet": "animation_sources/dragon_knight/attack/dragon_knight_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/dragon_knight/attack/frames/dragon_knight_attack_00.png",
+        "animation_sources/dragon_knight/attack/frames/dragon_knight_attack_01.png",
+        "animation_sources/dragon_knight/attack/frames/dragon_knight_attack_02.png",
+        "animation_sources/dragon_knight/attack/frames/dragon_knight_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/dragon_knight/attack/dragon_knight_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "dragon_sorcerer",
+      "sourceReference": "originals/dragon_sorcerer.png",
+      "contactSheet": "animation_sources/dragon_sorcerer/attack/dragon_sorcerer_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/dragon_sorcerer/attack/frames/dragon_sorcerer_attack_00.png",
+        "animation_sources/dragon_sorcerer/attack/frames/dragon_sorcerer_attack_01.png",
+        "animation_sources/dragon_sorcerer/attack/frames/dragon_sorcerer_attack_02.png",
+        "animation_sources/dragon_sorcerer/attack/frames/dragon_sorcerer_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/dragon_sorcerer/attack/dragon_sorcerer_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "drake",
+      "sourceReference": "originals/drake.png",
+      "contactSheet": "animation_sources/drake/attack/drake_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/drake/attack/frames/drake_attack_00.png",
+        "animation_sources/drake/attack/frames/drake_attack_01.png",
+        "animation_sources/drake/attack/frames/drake_attack_02.png",
+        "animation_sources/drake/attack/frames/drake_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/drake/attack/drake_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "fire_bat",
+      "sourceReference": "originals/fire_bat.png",
+      "contactSheet": "animation_sources/fire_bat/attack/fire_bat_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/fire_bat/attack/frames/fire_bat_attack_00.png",
+        "animation_sources/fire_bat/attack/frames/fire_bat_attack_01.png",
+        "animation_sources/fire_bat/attack/frames/fire_bat_attack_02.png",
+        "animation_sources/fire_bat/attack/frames/fire_bat_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/fire_bat/attack/fire_bat_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "fire_golem",
+      "sourceReference": "originals/fire_golem.png",
+      "contactSheet": "animation_sources/fire_golem/attack/fire_golem_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/fire_golem/attack/frames/fire_golem_attack_00.png",
+        "animation_sources/fire_golem/attack/frames/fire_golem_attack_01.png",
+        "animation_sources/fire_golem/attack/frames/fire_golem_attack_02.png",
+        "animation_sources/fire_golem/attack/frames/fire_golem_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/fire_golem/attack/fire_golem_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "forest_lord",
+      "sourceReference": "originals/forest_lord.png",
+      "contactSheet": "animation_sources/forest_lord/attack/forest_lord_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/forest_lord/attack/frames/forest_lord_attack_00.png",
+        "animation_sources/forest_lord/attack/frames/forest_lord_attack_01.png",
+        "animation_sources/forest_lord/attack/frames/forest_lord_attack_02.png",
+        "animation_sources/forest_lord/attack/frames/forest_lord_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/forest_lord/attack/forest_lord_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "ghost",
+      "sourceReference": "originals/ghost.png",
+      "contactSheet": "animation_sources/ghost/attack/ghost_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "haunt_wave",
+      "motionConcept": "ghost surges forward as a pale haunting wave instead of striking",
+      "animatedParts": [
+        "body",
+        "wisp_tail",
+        "haunt_wave"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/ghost/attack/frames/ghost_attack_00.png",
+        "animation_sources/ghost/attack/frames/ghost_attack_01.png",
+        "animation_sources/ghost/attack/frames/ghost_attack_02.png",
+        "animation_sources/ghost/attack/frames/ghost_attack_03.png"
+      ]
+    },
+    {
+      "id": "goblin",
+      "sourceReference": "originals/goblin.png",
+      "contactSheet": "animation_sources/goblin/attack/goblin_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "knife_jab",
+      "motionConcept": "goblin darts in with the small knife and a short yellow jab flash",
+      "animatedParts": [
+        "knife",
+        "ears",
+        "hair"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/goblin/attack/frames/goblin_attack_00.png",
+        "animation_sources/goblin/attack/frames/goblin_attack_01.png",
+        "animation_sources/goblin/attack/frames/goblin_attack_02.png",
+        "animation_sources/goblin/attack/frames/goblin_attack_03.png"
+      ]
+    },
+    {
+      "id": "goblin_archer",
+      "sourceReference": "originals/goblin_archer.png",
+      "contactSheet": "animation_sources/goblin_archer/attack/goblin_archer_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_attack",
+      "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/goblin_archer/attack/frames/goblin_archer_attack_00.png",
+        "animation_sources/goblin_archer/attack/frames/goblin_archer_attack_01.png",
+        "animation_sources/goblin_archer/attack/frames/goblin_archer_attack_02.png",
+        "animation_sources/goblin_archer/attack/frames/goblin_archer_attack_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/goblin_archer/attack/goblin_archer_attack_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "kobold",
+      "sourceReference": "originals/kobold.png",
+      "contactSheet": "animation_sources/kobold/attack/kobold_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "axe_hop_chop",
+      "motionConcept": "kobold hops forward with the axe hand and a small chop spark",
+      "animatedParts": [
+        "axe",
+        "hood",
+        "tail"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/kobold/attack/frames/kobold_attack_00.png",
+        "animation_sources/kobold/attack/frames/kobold_attack_01.png",
+        "animation_sources/kobold/attack/frames/kobold_attack_02.png",
+        "animation_sources/kobold/attack/frames/kobold_attack_03.png"
+      ]
+    },
+    {
+      "id": "lava_dragon",
+      "sourceReference": "originals/lava_dragon.png",
+      "contactSheet": "animation_sources/lava_dragon/attack/lava_dragon_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "lava_breath",
+      "motionConcept": "lava dragon anchors down and breathes a short cone of lava embers",
+      "animatedParts": [
+        "wings",
+        "tail",
+        "lava_breath"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lava_dragon/attack/frames/lava_dragon_attack_00.png",
+        "animation_sources/lava_dragon/attack/frames/lava_dragon_attack_01.png",
+        "animation_sources/lava_dragon/attack/frames/lava_dragon_attack_02.png",
+        "animation_sources/lava_dragon/attack/frames/lava_dragon_attack_03.png"
+      ]
+    },
+    {
+      "id": "lava_slime",
+      "sourceReference": "originals/lava_slime.png",
+      "contactSheet": "animation_sources/lava_slime/attack/lava_slime_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "lava_splash",
+      "motionConcept": "lava slime pops upward and splashes small molten droplets",
+      "animatedParts": [
+        "body",
+        "lava_droplets",
+        "glow"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lava_slime/attack/frames/lava_slime_attack_00.png",
+        "animation_sources/lava_slime/attack/frames/lava_slime_attack_01.png",
+        "animation_sources/lava_slime/attack/frames/lava_slime_attack_02.png",
+        "animation_sources/lava_slime/attack/frames/lava_slime_attack_03.png"
+      ]
+    },
+    {
+      "id": "lich",
+      "sourceReference": "originals/lich.png",
+      "contactSheet": "animation_sources/lich/attack/lich_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "cold_staff_bolt",
+      "motionConcept": "lich points the staff and fires a cold angular bolt",
+      "animatedParts": [
+        "staff",
+        "robe",
+        "cold_bolt"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lich/attack/frames/lich_attack_00.png",
+        "animation_sources/lich/attack/frames/lich_attack_01.png",
+        "animation_sources/lich/attack/frames/lich_attack_02.png",
+        "animation_sources/lich/attack/frames/lich_attack_03.png"
+      ]
+    },
+    {
+      "id": "lizardman",
+      "sourceReference": "originals/lizardman.png",
+      "contactSheet": "animation_sources/lizardman/attack/lizardman_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "shield_spear_thrust",
+      "motionConcept": "lizardman braces the shield and pushes a spear thrust forward",
+      "animatedParts": [
+        "shield",
+        "spear",
+        "tail"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lizardman/attack/frames/lizardman_attack_00.png",
+        "animation_sources/lizardman/attack/frames/lizardman_attack_01.png",
+        "animation_sources/lizardman/attack/frames/lizardman_attack_02.png",
+        "animation_sources/lizardman/attack/frames/lizardman_attack_03.png"
+      ]
+    },
+    {
+      "id": "mushroom_monster",
+      "sourceReference": "originals/mushroom_monster.png",
+      "contactSheet": "animation_sources/mushroom_monster/attack/mushroom_monster_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "spore_puff",
+      "motionConcept": "mushroom monster bobs its cap and exhales a spore cloud",
+      "animatedParts": [
+        "cap",
+        "spores",
+        "eyes"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/mushroom_monster/attack/frames/mushroom_monster_attack_00.png",
+        "animation_sources/mushroom_monster/attack/frames/mushroom_monster_attack_01.png",
+        "animation_sources/mushroom_monster/attack/frames/mushroom_monster_attack_02.png",
+        "animation_sources/mushroom_monster/attack/frames/mushroom_monster_attack_03.png"
+      ]
+    },
+    {
+      "id": "ogre",
+      "sourceReference": "originals/ogre.png",
+      "contactSheet": "animation_sources/ogre/attack/ogre_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "hammer_slam",
+      "motionConcept": "ogre winds up the heavy hammer and slams with dust and impact rings",
+      "animatedParts": [
+        "hammer",
+        "arms",
+        "dust_ring"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/ogre/attack/frames/ogre_attack_00.png",
+        "animation_sources/ogre/attack/frames/ogre_attack_01.png",
+        "animation_sources/ogre/attack/frames/ogre_attack_02.png",
+        "animation_sources/ogre/attack/frames/ogre_attack_03.png"
+      ]
+    },
+    {
+      "id": "possessed_armor",
+      "sourceReference": "originals/possessed_armor.png",
+      "contactSheet": "animation_sources/possessed_armor/attack/possessed_armor_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "spirit_shield_burst",
+      "motionConcept": "possessed armor snaps the shield forward and releases a blue spirit burst",
+      "animatedParts": [
+        "shield",
+        "spirit_glow",
+        "hair"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/possessed_armor/attack/frames/possessed_armor_attack_00.png",
+        "animation_sources/possessed_armor/attack/frames/possessed_armor_attack_01.png",
+        "animation_sources/possessed_armor/attack/frames/possessed_armor_attack_02.png",
+        "animation_sources/possessed_armor/attack/frames/possessed_armor_attack_03.png"
+      ]
+    },
+    {
+      "id": "shaman",
+      "sourceReference": "originals/shaman.png",
+      "contactSheet": "animation_sources/shaman/attack/shaman_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "ritual_totem_cast",
+      "motionConcept": "shaman shakes the headdress and staff to cast a ritual pulse",
+      "animatedParts": [
+        "headdress",
+        "staff",
+        "ritual_marks"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/shaman/attack/frames/shaman_attack_00.png",
+        "animation_sources/shaman/attack/frames/shaman_attack_01.png",
+        "animation_sources/shaman/attack/frames/shaman_attack_02.png",
+        "animation_sources/shaman/attack/frames/shaman_attack_03.png"
+      ]
+    },
+    {
+      "id": "skeleton",
+      "sourceReference": "originals/skeleton.png",
+      "contactSheet": "animation_sources/skeleton/attack/skeleton_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "bone_sword_rattle",
+      "motionConcept": "skeleton rattles forward with shield up and a bony sword swipe",
+      "animatedParts": [
+        "shield",
+        "sword",
+        "bones"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/skeleton/attack/frames/skeleton_attack_00.png",
+        "animation_sources/skeleton/attack/frames/skeleton_attack_01.png",
+        "animation_sources/skeleton/attack/frames/skeleton_attack_02.png",
+        "animation_sources/skeleton/attack/frames/skeleton_attack_03.png"
+      ]
+    },
+    {
+      "id": "treant",
+      "sourceReference": "originals/treant.png",
+      "contactSheet": "animation_sources/treant/attack/treant_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "root_branch_slap",
+      "motionConcept": "treant stays rooted and whips a branch and roots forward",
+      "animatedParts": [
+        "branches",
+        "roots",
+        "leaves"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/treant/attack/frames/treant_attack_00.png",
+        "animation_sources/treant/attack/frames/treant_attack_01.png",
+        "animation_sources/treant/attack/frames/treant_attack_02.png",
+        "animation_sources/treant/attack/frames/treant_attack_03.png"
+      ]
+    },
+    {
+      "id": "wolf",
+      "sourceReference": "originals/wolf.png",
+      "redrawnPoseSheet": "animation_sources/wolf/attack/wolf_attack_redrawn_pose_sheet.png",
+      "contactSheet": "animation_sources/wolf/attack/wolf_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "drawn_pose_attack",
+      "motionConcept": "hand-drawn wolf scout dagger pounce with ready, wind-up, leap slash, and landing poses",
+      "animatedParts": [
+        "full_body",
+        "head",
+        "ears",
+        "tail",
+        "arms",
+        "legs",
+        "dagger",
+        "expression"
+      ],
+      "method": "hand-drawn raster pose frames created before ASCII conversion; no source-image warping and no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wolf/attack/frames/wolf_attack_00.png",
+        "animation_sources/wolf/attack/frames/wolf_attack_01.png",
+        "animation_sources/wolf/attack/frames/wolf_attack_02.png",
+        "animation_sources/wolf/attack/frames/wolf_attack_03.png"
+      ],
+      "approvalStatus": "wolf_drawn_pose_candidate"
+    },
+    {
+      "id": "wolf_pack_leader",
+      "sourceReference": "originals/wolf_pack_leader.png",
+      "contactSheet": "animation_sources/wolf_pack_leader/attack/wolf_pack_leader_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "leader_command_slash",
+      "motionConcept": "pack leader gives a commanding blade slash with stronger arc emphasis",
+      "animatedParts": [
+        "held_blade",
+        "tail",
+        "command_arc"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wolf_pack_leader/attack/frames/wolf_pack_leader_attack_00.png",
+        "animation_sources/wolf_pack_leader/attack/frames/wolf_pack_leader_attack_01.png",
+        "animation_sources/wolf_pack_leader/attack/frames/wolf_pack_leader_attack_02.png",
+        "animation_sources/wolf_pack_leader/attack/frames/wolf_pack_leader_attack_03.png"
+      ]
+    },
+    {
+      "id": "wraith",
+      "sourceReference": "originals/wraith.png",
+      "contactSheet": "animation_sources/wraith/attack/wraith_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "wraith_wisp_lash",
+      "motionConcept": "wraith lashes out with a crescent of its own cloak and wisps",
+      "animatedParts": [
+        "cloak",
+        "hood",
+        "wisp_lash"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wraith/attack/frames/wraith_attack_00.png",
+        "animation_sources/wraith/attack/frames/wraith_attack_01.png",
+        "animation_sources/wraith/attack/frames/wraith_attack_02.png",
+        "animation_sources/wraith/attack/frames/wraith_attack_03.png"
+      ]
+    },
+    {
+      "id": "zombie",
+      "sourceReference": "originals/zombie.png",
+      "contactSheet": "animation_sources/zombie/attack/zombie_attack_contact.png",
+      "state": "attack",
+      "frameCount": 4,
+      "motionType": "clumsy_grab",
+      "motionConcept": "zombie stumbles forward and reaches with a clumsy grab",
+      "animatedParts": [
+        "arms",
+        "hair",
+        "torn_clothes"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/zombie/attack/frames/zombie_attack_00.png",
+        "animation_sources/zombie/attack/frames/zombie_attack_01.png",
+        "animation_sources/zombie/attack/frames/zombie_attack_02.png",
+        "animation_sources/zombie/attack/frames/zombie_attack_03.png"
+      ]
+    }
+  ]
+}

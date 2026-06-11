@@ -1,0 +1,21 @@
+{
+  "id": "shaman",
+  "sourceReference": "originals/shaman.png",
+  "contactSheet": "animation_sources/shaman/attack/shaman_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "ritual_totem_cast",
+  "motionConcept": "shaman shakes the headdress and staff to cast a ritual pulse",
+  "animatedParts": [
+    "headdress",
+    "staff",
+    "ritual_marks"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/shaman/attack/frames/shaman_attack_00.png",
+    "animation_sources/shaman/attack/frames/shaman_attack_01.png",
+    "animation_sources/shaman/attack/frames/shaman_attack_02.png",
+    "animation_sources/shaman/attack/frames/shaman_attack_03.png"
+  ]
+}

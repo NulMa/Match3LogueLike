@@ -1,0 +1,21 @@
+{
+  "id": "kobold",
+  "sourceReference": "originals/kobold.png",
+  "contactSheet": "animation_sources/kobold/attack/kobold_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "axe_hop_chop",
+  "motionConcept": "kobold hops forward with the axe hand and a small chop spark",
+  "animatedParts": [
+    "axe",
+    "hood",
+    "tail"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/kobold/attack/frames/kobold_attack_00.png",
+    "animation_sources/kobold/attack/frames/kobold_attack_01.png",
+    "animation_sources/kobold/attack/frames/kobold_attack_02.png",
+    "animation_sources/kobold/attack/frames/kobold_attack_03.png"
+  ]
+}

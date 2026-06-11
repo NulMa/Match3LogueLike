@@ -1,0 +1,7 @@
+{
+  "id": "wraith",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/wraith/idle/wraith_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/wraith.json"
+}

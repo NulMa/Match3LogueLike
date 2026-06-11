@@ -1,0 +1,22 @@
+{
+  "id": "wraith",
+  "sourceReference": "originals/wraith.png",
+  "generatedReference": "animation_sources/wraith/idle/wraith_idle_reference.png",
+  "contactSheet": "animation_sources/wraith/idle/wraith_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "cloak_wisp_float",
+  "motionConcept": "hood and cloak float with a small spectral bob",
+  "animatedParts": [
+    "cloak",
+    "hood",
+    "wisp"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/wraith/idle/frames/wraith_idle_00.png",
+    "animation_sources/wraith/idle/frames/wraith_idle_01.png",
+    "animation_sources/wraith/idle/frames/wraith_idle_02.png",
+    "animation_sources/wraith/idle/frames/wraith_idle_03.png"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "kobold",
+  "sourceReference": "originals/kobold.png",
+  "generatedReference": "animation_sources/kobold/idle/kobold_idle_reference.png",
+  "contactSheet": "animation_sources/kobold/idle/kobold_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "tail_bounce",
+  "motionConcept": "hooded kobold breathes with a small tail and axe-hand bounce",
+  "animatedParts": [
+    "tail",
+    "hood",
+    "axe"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/kobold/idle/frames/kobold_idle_00.png",
+    "animation_sources/kobold/idle/frames/kobold_idle_01.png",
+    "animation_sources/kobold/idle/frames/kobold_idle_02.png",
+    "animation_sources/kobold/idle/frames/kobold_idle_03.png"
+  ]
+}

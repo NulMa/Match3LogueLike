@@ -1,0 +1,22 @@
+{
+  "id": "forest_lord",
+  "sourceReference": "originals/forest_lord.png",
+  "generatedReference": "animation_sources/forest_lord/idle/forest_lord_idle_reference.png",
+  "contactSheet": "animation_sources/forest_lord/idle/forest_lord_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "antler_leaf_sway",
+  "motionConcept": "antlers, hair, and leaf ornaments sway like a light forest breeze",
+  "animatedParts": [
+    "antlers",
+    "hair",
+    "leaves"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/forest_lord/idle/frames/forest_lord_idle_00.png",
+    "animation_sources/forest_lord/idle/frames/forest_lord_idle_01.png",
+    "animation_sources/forest_lord/idle/frames/forest_lord_idle_02.png",
+    "animation_sources/forest_lord/idle/frames/forest_lord_idle_03.png"
+  ]
+}

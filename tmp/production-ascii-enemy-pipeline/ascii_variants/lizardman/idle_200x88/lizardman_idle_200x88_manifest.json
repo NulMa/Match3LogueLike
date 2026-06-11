@@ -1,0 +1,7 @@
+{
+  "id": "lizardman",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/lizardman/idle/lizardman_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lizardman.json"
+}

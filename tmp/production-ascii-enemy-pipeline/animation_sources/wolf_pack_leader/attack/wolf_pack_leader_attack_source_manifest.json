@@ -1,0 +1,21 @@
+{
+  "id": "wolf_pack_leader",
+  "sourceReference": "originals/wolf_pack_leader.png",
+  "contactSheet": "animation_sources/wolf_pack_leader/attack/wolf_pack_leader_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "leader_command_slash",
+  "motionConcept": "pack leader gives a commanding blade slash with stronger arc emphasis",
+  "animatedParts": [
+    "held_blade",
+    "tail",
+    "command_arc"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/wolf_pack_leader/attack/frames/wolf_pack_leader_attack_00.png",
+    "animation_sources/wolf_pack_leader/attack/frames/wolf_pack_leader_attack_01.png",
+    "animation_sources/wolf_pack_leader/attack/frames/wolf_pack_leader_attack_02.png",
+    "animation_sources/wolf_pack_leader/attack/frames/wolf_pack_leader_attack_03.png"
+  ]
+}

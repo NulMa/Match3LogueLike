@@ -1,0 +1,8 @@
+{
+  "id": "wolf",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/wolf/idle/wolf_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/wolf.json"
+}

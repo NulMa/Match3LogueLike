@@ -1,0 +1,8 @@
+{
+  "id": "shaman",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/shaman/shaman_idle_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/shaman.json"
+}

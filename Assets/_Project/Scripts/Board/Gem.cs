@@ -113,7 +113,14 @@ namespace Match3.Board
         {
             _isDestroying = true;
             _view?.SetShineVisible(false);
-            SpawnMatchBurst(matchSize, chainIndex);
+            try
+            {
+                SpawnMatchBurst(matchSize, chainIndex);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning($"[BoardInputDiag] Gem burst skipped after exception. gem={name}, exception={ex.GetType().Name}: {ex.Message}");
+            }
 
             const float DURATION = 0.14f;
             float elapsed = 0f;
@@ -702,7 +709,14 @@ namespace Match3.Board
         internal static void ReleaseBurstParticle(GemBurstParticle particle)
         {
             if (particle == null || _burstPool == null) return;
-            _burstPool.Release(particle);
+            try
+            {
+                _burstPool.Release(particle);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning($"[BoardInputDiag] Gem burst particle release failed. exception={ex.GetType().Name}: {ex.Message}");
+            }
         }
 
     }
@@ -1059,23 +1073,30 @@ namespace Match3.Board
         {
             if (_released) return;
 
-            _elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(_elapsed / _duration);
-            transform.position = _start + _velocity * EaseOut(t);
-            if (_expand > 1f)
-                transform.localScale *= 1f + ((_expand - 1f) * Time.deltaTime / _duration);
-
-            if (_renderer != null)
+            try
             {
-                var c = _color;
-                c.a *= 1f - t;
-                _renderer.color = c;
-            }
+                _elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(_elapsed / _duration);
+                transform.position = _start + _velocity * EaseOut(t);
+                if (_expand > 1f)
+                    transform.localScale *= 1f + ((_expand - 1f) * Time.deltaTime / _duration);
 
-            if (t >= 1f)
+                if (_renderer != null)
+                {
+                    var c = _color;
+                    c.a *= 1f - t;
+                    _renderer.color = c;
+                }
+
+                if (t >= 1f)
+                {
+                    _released = true;
+                    Gem.ReleaseBurstParticle(this);
+                }
+            }
+            catch (MissingReferenceException)
             {
                 _released = true;
-                Gem.ReleaseBurstParticle(this);
             }
         }
 

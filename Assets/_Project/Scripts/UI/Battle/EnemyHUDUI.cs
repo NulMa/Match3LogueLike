@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Match3.Core;
@@ -31,7 +32,7 @@ namespace Match3.UI
         [SerializeField, Range(40f, 140f)] private float _asciiLineHeightPercent = 82f;
         [SerializeField, Range(0.1f, 1f)] private float _asciiMonospaceEm = 0.36f;
         [SerializeField, Range(0f, 1f)] private float _asciiColorMinBrightness = 0f;
-        [SerializeField] private bool _asciiFillEmptyCells = true;
+        [SerializeField] private bool _asciiFillEmptyCells = false;
         [SerializeField] private string _asciiEmptyCellCharacter = "░";
         [SerializeField] private Color _asciiEmptyCellColor = new Color(0.12f, 0.12f, 0.14f, 1f);
 
@@ -65,11 +66,18 @@ namespace Match3.UI
         private float _enemyIdleFrameSeconds = 0.16f;
         private TextMeshProUGUI _asciiPortrait;
         private string[] _asciiIdleFrames;
+        private string[] _asciiActiveFrames;
         private Material _asciiGlowMaterial;
         private Material _asciiBloomSourceMaterial;
         private string _currentAsciiResourceId;
+        private string _currentEnemyName;
         private int _asciiFrameIndex;
         private float _asciiFrameTimer;
+        private float _asciiFrameSeconds = AsciiFrameSeconds;
+        private bool _asciiActiveLoops = true;
+        private bool _asciiHoldLastFrame;
+        private bool _asciiReturnToIdleOnComplete;
+        private bool _asciiClipComplete;
         private readonly Vector3[] _asciiSourceCorners = new Vector3[4];
         private static EnemyHUDUI _activeInstance;
         private static Sprite _defaultSprite;
@@ -90,6 +98,7 @@ namespace Match3.UI
         private void Awake()
         {
             _activeInstance = this;
+            _asciiFillEmptyCells = false;
 
             if (_defaultSprite == null)
                 _defaultSprite = Sprite.Create(
@@ -114,8 +123,16 @@ namespace Match3.UI
             ApplyAsciiPortraitLayout();
             if (!string.IsNullOrEmpty(_currentAsciiResourceId))
             {
-                _asciiIdleFrames = BuildAsciiFrames(LoadAsciiArt(_currentAsciiResourceId));
+                EnemyAsciiArt art = LoadAsciiArt(_currentAsciiResourceId);
+                _asciiIdleFrames = BuildAsciiFrames(art);
+                _asciiActiveFrames = _asciiIdleFrames;
+                _asciiFrameSeconds = AsciiFrameSecondsFor(art);
                 _asciiFrameIndex = 0;
+                _asciiFrameTimer = 0f;
+                _asciiActiveLoops = true;
+                _asciiHoldLastFrame = false;
+                _asciiReturnToIdleOnComplete = false;
+                _asciiClipComplete = false;
                 if (_asciiPortrait != null && _asciiIdleFrames != null && _asciiIdleFrames.Length > 0)
                 {
                     SetAsciiPortraitText(_asciiIdleFrames[0]);
@@ -134,6 +151,7 @@ namespace Match3.UI
             EventBus.Subscribe<EnemyHpChangedEvent>(OnHpChanged);
             EventBus.Subscribe<EnemyCountdownChangedEvent>(OnNextAction);
             EventBus.Subscribe<EnemyStatusChangedEvent>(OnStatusChanged);
+            EventBus.Subscribe<EnemyAnimationRequestedEvent>(OnEnemyAnimationRequested);
         }
 
         private void OnDisable()
@@ -142,6 +160,7 @@ namespace Match3.UI
             EventBus.Unsubscribe<EnemyHpChangedEvent>(OnHpChanged);
             EventBus.Unsubscribe<EnemyCountdownChangedEvent>(OnNextAction);
             EventBus.Unsubscribe<EnemyStatusChangedEvent>(OnStatusChanged);
+            EventBus.Unsubscribe<EnemyAnimationRequestedEvent>(OnEnemyAnimationRequested);
             if (_activeInstance == this)
                 _activeInstance = null;
         }
@@ -186,6 +205,7 @@ namespace Match3.UI
                 _nameText.text = string.IsNullOrWhiteSpace(evt.EnemyName)
                     ? L.Get("enemy.name.unknown")
                     : evt.EnemyName;
+            _currentEnemyName = evt.EnemyName;
             SetEnemyPortrait(evt.EnemyName, evt.EnemySprite, evt.EnemyIdleFrames, evt.EnemyIdleFrameSeconds);
             _currentTraits = evt.EnemyTraits;
         }
@@ -204,6 +224,10 @@ namespace Match3.UI
 
         private void OnStatusChanged(EnemyStatusChangedEvent evt)
             => RebuildIconRow(evt.ActiveEffects);
+
+        private void OnEnemyAnimationRequested(EnemyAnimationRequestedEvent evt)
+            => PlayRequestedAsciiAnimation(evt.EnemyName, evt.State, evt.FrameSeconds, evt.HoldLastFrame);
+
 
         // HP.
 
@@ -566,6 +590,7 @@ namespace Match3.UI
                 _asciiPortrait.gameObject.SetActive(false);
             HideAsciiBloomSource();
             _asciiIdleFrames = null;
+            _asciiActiveFrames = null;
             _currentAsciiResourceId = string.Empty;
 
             _enemyIdleFrames = HasAnimationFrames(idleFrames) ? idleFrames : null;
@@ -602,13 +627,140 @@ namespace Match3.UI
             _enemyPortrait.enabled = false;
             _currentAsciiResourceId = resourceId;
             _asciiIdleFrames = frames;
+            _asciiActiveFrames = frames;
+            _asciiFrameSeconds = AsciiFrameSecondsFor(art);
             _asciiFrameIndex = 0;
             _asciiFrameTimer = 0f;
+            _asciiActiveLoops = true;
+            _asciiHoldLastFrame = false;
+            _asciiReturnToIdleOnComplete = false;
+            _asciiClipComplete = false;
             SetAsciiPortraitText(_asciiIdleFrames[0]);
             ApplyAsciiGlowMaterial(_asciiPortrait);
             _asciiPortrait.gameObject.SetActive(true);
             ConfigureAsciiBloomSource();
             return true;
+        }
+
+        private void PlayRequestedAsciiAnimation(string enemyName, EnemyAnimationState state, float frameSeconds, bool holdLastFrame)
+        {
+            string resourceId = CurrentOrRequestedAsciiResourceId(enemyName);
+            if (string.IsNullOrEmpty(resourceId))
+                return;
+
+            if (state == EnemyAnimationState.Idle)
+            {
+                PlayIdleAsciiAnimation(resourceId, frameSeconds);
+                return;
+            }
+
+            bool isAttack = state == EnemyAnimationState.Attack;
+            bool isDeath = state == EnemyAnimationState.Death;
+            if (!isAttack && !isDeath)
+                return;
+
+            string stateResourceId = AsciiResourceIdForState(resourceId, state);
+            if (!TryLoadAsciiFrames(stateResourceId, out string[] frames, out float artFrameSeconds))
+            {
+                if (_asciiIdleFrames != null && _asciiIdleFrames.Length > 0)
+                    PlayIdleAsciiClip(frameSeconds > 0f ? frameSeconds : _asciiFrameSeconds);
+                return;
+            }
+
+            float seconds = frameSeconds > 0f ? Mathf.Max(0.01f, frameSeconds) : artFrameSeconds;
+            StartAsciiClip(frames, seconds, false, isDeath || holdLastFrame, isAttack && !holdLastFrame);
+        }
+
+        private string CurrentOrRequestedAsciiResourceId(string enemyName)
+        {
+            string name = !string.IsNullOrWhiteSpace(enemyName) ? enemyName : _currentEnemyName;
+            string resourceId = EnemyNameToAsciiResourceId(name);
+            if (!string.IsNullOrEmpty(resourceId))
+                return resourceId;
+
+            return _currentAsciiResourceId;
+        }
+
+        private void PlayIdleAsciiAnimation(string resourceId, float frameSeconds)
+        {
+            if (TryLoadAsciiFrames(resourceId, out string[] frames, out float artFrameSeconds))
+            {
+                _currentAsciiResourceId = resourceId;
+                _asciiIdleFrames = frames;
+                float seconds = frameSeconds > 0f ? Mathf.Max(0.01f, frameSeconds) : artFrameSeconds;
+                StartAsciiClip(frames, seconds, true, false, false);
+                return;
+            }
+
+            if (_asciiIdleFrames != null && _asciiIdleFrames.Length > 0)
+                PlayIdleAsciiClip(frameSeconds > 0f ? frameSeconds : _asciiFrameSeconds);
+        }
+
+        private void PlayIdleAsciiClip(float frameSeconds)
+        {
+            StartAsciiClip(
+                _asciiIdleFrames,
+                Mathf.Max(0.01f, frameSeconds),
+                true,
+                false,
+                false);
+        }
+
+        private bool TryLoadAsciiFrames(string resourceId, out string[] frames, out float frameSeconds)
+        {
+            frames = null;
+            frameSeconds = AsciiFrameSeconds;
+            if (string.IsNullOrEmpty(resourceId))
+                return false;
+
+            EnemyAsciiArt art = LoadAsciiArt(resourceId);
+            frames = BuildAsciiFrames(art);
+            if (frames == null || frames.Length == 0)
+                return false;
+
+            frameSeconds = AsciiFrameSecondsFor(art);
+            return true;
+        }
+
+        private void StartAsciiClip(
+            string[] frames,
+            float frameSeconds,
+            bool loop,
+            bool holdLastFrame,
+            bool returnToIdleOnComplete)
+        {
+            if (frames == null || frames.Length == 0)
+                return;
+
+            EnsureAsciiPortrait();
+            if (_asciiPortrait == null)
+                return;
+
+            ApplyAsciiPortraitLayout();
+            _enemyIdleFrames = null;
+            _enemyPortrait.enabled = false;
+            _asciiActiveFrames = frames;
+            _asciiFrameSeconds = Mathf.Max(0.01f, frameSeconds);
+            _asciiFrameIndex = 0;
+            _asciiFrameTimer = 0f;
+            _asciiActiveLoops = loop;
+            _asciiHoldLastFrame = holdLastFrame;
+            _asciiReturnToIdleOnComplete = returnToIdleOnComplete;
+            _asciiClipComplete = false;
+            SetAsciiPortraitText(frames[0]);
+            ApplyAsciiGlowMaterial(_asciiPortrait);
+            _asciiPortrait.gameObject.SetActive(true);
+            ConfigureAsciiBloomSource();
+        }
+
+        private static string AsciiResourceIdForState(string resourceId, EnemyAnimationState state)
+        {
+            if (state == EnemyAnimationState.Attack)
+                return resourceId + "_attack";
+            if (state == EnemyAnimationState.Death)
+                return resourceId + "_death";
+
+            return resourceId;
         }
 
         private void AnimateEnemyPortrait()
@@ -632,25 +784,53 @@ namespace Match3.UI
 
         private void AnimateAsciiPortrait()
         {
-            if (_asciiPortrait == null || _asciiIdleFrames == null || _asciiIdleFrames.Length <= 1)
+            if (_asciiPortrait == null || _asciiActiveFrames == null || _asciiActiveFrames.Length == 0)
+            {
+                UpdateAsciiBloomSourceLayout();
+                return;
+            }
+
+            if (_asciiClipComplete)
             {
                 UpdateAsciiBloomSourceLayout();
                 return;
             }
 
             _asciiFrameTimer += Time.deltaTime;
-            if (_asciiFrameTimer < AsciiFrameSeconds)
+            if (_asciiFrameTimer < _asciiFrameSeconds)
             {
                 UpdateAsciiBloomSourceLayout();
                 return;
             }
 
-            _asciiFrameTimer -= AsciiFrameSeconds;
-            _asciiFrameIndex++;
-            if (_asciiFrameIndex >= _asciiIdleFrames.Length)
-                _asciiFrameIndex = 0;
+            _asciiFrameTimer -= _asciiFrameSeconds;
+            if (_asciiFrameIndex < _asciiActiveFrames.Length - 1)
+            {
+                _asciiFrameIndex++;
+                SetAsciiPortraitText(_asciiActiveFrames[_asciiFrameIndex]);
+                UpdateAsciiBloomSourceLayout();
+                return;
+            }
 
-            SetAsciiPortraitText(_asciiIdleFrames[_asciiFrameIndex]);
+            if (_asciiActiveLoops)
+            {
+                _asciiFrameIndex = 0;
+                SetAsciiPortraitText(_asciiActiveFrames[_asciiFrameIndex]);
+                UpdateAsciiBloomSourceLayout();
+                return;
+            }
+
+            if (_asciiReturnToIdleOnComplete && _asciiIdleFrames != null && _asciiIdleFrames.Length > 0)
+            {
+                PlayIdleAsciiClip(_asciiFrameSeconds);
+                UpdateAsciiBloomSourceLayout();
+                return;
+            }
+
+            if (_asciiHoldLastFrame)
+                _asciiFrameIndex = _asciiActiveFrames.Length - 1;
+            _asciiClipComplete = true;
+            SetAsciiPortraitText(_asciiActiveFrames[_asciiFrameIndex]);
             UpdateAsciiBloomSourceLayout();
         }
 
@@ -979,7 +1159,7 @@ namespace Match3.UI
                 return null;
 
             var art = JsonUtility.FromJson<EnemyAsciiArt>(asset.text);
-            if (art == null || art.chars == null || art.colors == null || art.chars.Length == 0)
+            if (art == null || (!HasAsciiRows(art.chars, art.colors) && !HasAsciiFrames(art.frames) && !HasFlatAsciiFrames(art)))
                 return null;
 
             return art;
@@ -990,13 +1170,75 @@ namespace Match3.UI
             if (art == null)
                 return null;
 
-            return new[] { BuildAsciiRichText(art) };
+            if (HasFlatAsciiFrames(art))
+            {
+                var frames = new List<string>(art.frameCount);
+                int rowCount = Mathf.Max(1, art.rows);
+                for (int frameIndex = 0; frameIndex < art.frameCount; frameIndex++)
+                {
+                    int start = frameIndex * rowCount;
+                    string[] chars = SliceRows(art.frameChars, start, rowCount);
+                    string[] colors = SliceRows(art.frameColors, start, rowCount);
+                    if (!HasAsciiRows(chars, colors))
+                        continue;
+
+                    frames.Add(BuildAsciiRichText(art.columns, art.rows, chars, colors));
+                }
+
+                if (frames.Count > 0)
+                    return frames.ToArray();
+            }
+
+            if (art.frames != null && art.frames.Length > 0)
+            {
+                var frames = new List<string>(art.frames.Length);
+                for (int i = 0; i < art.frames.Length; i++)
+                {
+                    EnemyAsciiFrame frame = art.frames[i];
+                    if (!HasAsciiRows(frame?.chars, frame?.colors))
+                        continue;
+
+                    frames.Add(BuildAsciiRichText(art.columns, art.rows, frame.chars, frame.colors));
+                }
+
+                if (frames.Count > 0)
+                    return frames.ToArray();
+            }
+
+            return new[] { BuildAsciiRichText(art.columns, art.rows, art.chars, art.colors) };
         }
 
-        private string BuildAsciiRichText(EnemyAsciiArt art)
+        private static bool HasFlatAsciiFrames(EnemyAsciiArt art)
         {
-            int rowCount = Mathf.Min(art.rows > 0 ? art.rows : art.chars.Length, art.chars.Length);
-            int columns = Mathf.Max(1, art.columns);
+            if (art == null || art.frameCount <= 0 || art.rows <= 0)
+                return false;
+
+            int rowCount = art.frameCount * art.rows;
+            return art.frameChars != null
+                && art.frameColors != null
+                && art.frameChars.Length >= rowCount
+                && art.frameColors.Length >= rowCount;
+        }
+
+        private static string[] SliceRows(string[] rows, int start, int count)
+        {
+            var sliced = new string[count];
+            Array.Copy(rows, start, sliced, 0, count);
+            return sliced;
+        }
+
+        private static float AsciiFrameSecondsFor(EnemyAsciiArt art)
+        {
+            if (art == null || art.frameSeconds <= 0f)
+                return AsciiFrameSeconds;
+
+            return Mathf.Max(0.01f, art.frameSeconds);
+        }
+
+        private string BuildAsciiRichText(int columns, int rows, string[] chars, string[] colors)
+        {
+            int rowCount = Mathf.Min(rows > 0 ? rows : chars.Length, chars.Length);
+            columns = Mathf.Max(1, columns);
             string emptyCellText = AsciiEmptyCellText();
             string emptyCellColor = ColorToHex(_asciiEmptyCellColor);
             var builder = new StringBuilder(rowCount * columns * 22);
@@ -1008,8 +1250,8 @@ namespace Match3.UI
 
             for (int y = 0; y < rowCount; y++)
             {
-                string row = art.chars[y] ?? string.Empty;
-                string colorRow = y < art.colors.Length ? art.colors[y] : string.Empty;
+                string row = chars[y] ?? string.Empty;
+                string colorRow = y < colors.Length ? colors[y] : string.Empty;
                 for (int x = 0; x < columns; x++)
                 {
                     char ch = x < row.Length ? row[x] : ' ';
@@ -1032,6 +1274,26 @@ namespace Match3.UI
 
             builder.Append("</mspace></line-height>");
             return builder.ToString();
+        }
+
+        private static bool HasAsciiFrames(EnemyAsciiFrame[] frames)
+        {
+            if (frames == null || frames.Length == 0)
+                return false;
+
+            for (int i = 0; i < frames.Length; i++)
+            {
+                EnemyAsciiFrame frame = frames[i];
+                if (frame != null && HasAsciiRows(frame.chars, frame.colors))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static bool HasAsciiRows(string[] chars, string[] colors)
+        {
+            return chars != null && colors != null && chars.Length > 0 && colors.Length > 0;
         }
 
         private string AsciiEmptyCellText()
@@ -1171,6 +1433,18 @@ namespace Match3.UI
         {
             public int columns = 1;
             public int rows = 1;
+            public float frameSeconds = AsciiFrameSeconds;
+            public int frameCount = 0;
+            public string[] frameChars = Array.Empty<string>();
+            public string[] frameColors = Array.Empty<string>();
+            public string[] chars = Array.Empty<string>();
+            public string[] colors = Array.Empty<string>();
+            public EnemyAsciiFrame[] frames = Array.Empty<EnemyAsciiFrame>();
+        }
+
+        [Serializable]
+        private class EnemyAsciiFrame
+        {
             public string[] chars = Array.Empty<string>();
             public string[] colors = Array.Empty<string>();
         }

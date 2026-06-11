@@ -1,0 +1,132 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "z_image_turbo_bf16.safetensors",
+      "weight_dtype": "fp8_e4m3fn"
+    }
+  },
+  "2": {
+    "class_type": "ModelSamplingFlux",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "max_shift": 1.15,
+      "base_shift": 0.5,
+      "width": 576,
+      "height": 384
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "TextEncodeZImageOmni",
+    "inputs": {
+      "clip": [
+        "11",
+        1
+      ],
+      "prompt": "Create exactly one single full-body chibi wolf scout enemy character in the image, no duplicates and no extra silhouettes. Plain white background. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, one short blue sword, fluffy gray tail, black boots. Do not redesign the character. Use a clean mobile game sprite style, flat color, cel shaded, readable body outline, clear separation between sword, tail, ears, arms, and legs. The image is one animation keyframe only, not a sheet, not a lineup, not a reference page. Defeat frame 3. One character only. Final sulking defeated pose, sitting low and turned partly away, sword dragged behind or lying on ground, ears down, tail trailing.",
+      "auto_resize_images": true
+    }
+  },
+  "7": {
+    "class_type": "TextEncodeZImageOmni",
+    "inputs": {
+      "clip": [
+        "11",
+        1
+      ],
+      "prompt": "different character, wrong species, pure animal, wolf beast, animal-only mascot, no human girl features, missing sword, missing large wolf ears, missing fluffy tail, wrong hair color, black hair, blue hair, different outfit, realistic proportions, photorealistic, 3d render, western comic, heavy sketch lines, messy brush strokes, noisy texture, complex background, scenery, extra characters, duplicate character, cropped body, cropped sword, cropped tail, cropped ears, close-up portrait, off-frame weapon, bad anatomy, broken limbs, extra arms, extra legs, malformed hands, distorted face, asymmetrical eyes, overly sexualized outfit, gore, blood, text, logo, watermark, signature, frame border, low resolution, blurry, multiple characters, two characters, three characters, duplicate character, duplicate poses, pose sheet, sprite sheet, turnaround sheet, character lineup, reference sheet, comparison sheet, black silhouette copy, shadow clone, grey clone, thumbnail grid, panels, comic panel, four poses in one image, contact sheet, extra body, extra head, extra sword, standing still during attack, neutral pose during defeat, weak action, unclear pose, huge portrait head, cropped feet",
+      "auto_resize_images": true
+    }
+  },
+  "8": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 576,
+      "height": 384,
+      "batch_size": 1
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "11",
+        0
+      ],
+      "seed": 606120203,
+      "steps": 7,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "8",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "clip": [
+        "3",
+        0
+      ],
+      "lora_name": "zimage_flat_color_v2.1.safetensors",
+      "strength_model": 0.5,
+      "strength_clip": 0.5
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "match3_ascii_animation/wolf_death_f03"
+    }
+  }
+}

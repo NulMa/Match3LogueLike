@@ -1,0 +1,8 @@
+{
+  "id": "lich",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/lich/lich_idle_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lich.json"
+}

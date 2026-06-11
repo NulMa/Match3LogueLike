@@ -1,0 +1,8 @@
+{
+  "id": "dragon_sorcerer",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/dragon_sorcerer/dragon_sorcerer_death_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dragon_sorcerer_death.json"
+}

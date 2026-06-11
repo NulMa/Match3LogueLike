@@ -1,0 +1,21 @@
+{
+  "id": "ogre",
+  "sourceReference": "originals/ogre.png",
+  "contactSheet": "animation_sources/ogre/death/ogre_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "ogre_sad_sit",
+  "motionConcept": "ogre lowers the hammer and sits into a gloomy pout",
+  "animatedParts": [
+    "hammer",
+    "arms",
+    "sad_cloud"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/ogre/death/frames/ogre_death_00.png",
+    "animation_sources/ogre/death/frames/ogre_death_01.png",
+    "animation_sources/ogre/death/frames/ogre_death_02.png",
+    "animation_sources/ogre/death/frames/ogre_death_03.png"
+  ]
+}

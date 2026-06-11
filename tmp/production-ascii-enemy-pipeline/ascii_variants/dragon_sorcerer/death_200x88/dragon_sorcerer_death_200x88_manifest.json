@@ -1,0 +1,8 @@
+{
+  "id": "dragon_sorcerer",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/dragon_sorcerer/death/dragon_sorcerer_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dragon_sorcerer_death.json"
+}

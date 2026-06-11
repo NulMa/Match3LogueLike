@@ -1,0 +1,8 @@
+{
+  "id": "drake",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/drake/death/drake_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/drake_death.json"
+}

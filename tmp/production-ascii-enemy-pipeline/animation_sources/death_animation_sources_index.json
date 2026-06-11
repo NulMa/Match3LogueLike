@@ -1,0 +1,591 @@
+{
+  "sourceDirectory": "originals",
+  "state": "death",
+  "frameCount": 4,
+  "canvas": {
+    "width": 1024,
+    "height": 448
+  },
+  "enemies": [
+    {
+      "id": "dark_knight",
+      "sourceReference": "originals/dark_knight.png",
+      "contactSheet": "animation_sources/dark_knight/death/dark_knight_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/dark_knight/death/frames/dark_knight_death_00.png",
+        "animation_sources/dark_knight/death/frames/dark_knight_death_01.png",
+        "animation_sources/dark_knight/death/frames/dark_knight_death_02.png",
+        "animation_sources/dark_knight/death/frames/dark_knight_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/dark_knight/death/dark_knight_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "demon_king",
+      "sourceReference": "originals/demon_king.png",
+      "contactSheet": "animation_sources/demon_king/death/demon_king_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/demon_king/death/frames/demon_king_death_00.png",
+        "animation_sources/demon_king/death/frames/demon_king_death_01.png",
+        "animation_sources/demon_king/death/frames/demon_king_death_02.png",
+        "animation_sources/demon_king/death/frames/demon_king_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/demon_king/death/demon_king_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "dragon_knight",
+      "sourceReference": "originals/dragon_knight.png",
+      "contactSheet": "animation_sources/dragon_knight/death/dragon_knight_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/dragon_knight/death/frames/dragon_knight_death_00.png",
+        "animation_sources/dragon_knight/death/frames/dragon_knight_death_01.png",
+        "animation_sources/dragon_knight/death/frames/dragon_knight_death_02.png",
+        "animation_sources/dragon_knight/death/frames/dragon_knight_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/dragon_knight/death/dragon_knight_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "dragon_sorcerer",
+      "sourceReference": "originals/dragon_sorcerer.png",
+      "contactSheet": "animation_sources/dragon_sorcerer/death/dragon_sorcerer_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/dragon_sorcerer/death/frames/dragon_sorcerer_death_00.png",
+        "animation_sources/dragon_sorcerer/death/frames/dragon_sorcerer_death_01.png",
+        "animation_sources/dragon_sorcerer/death/frames/dragon_sorcerer_death_02.png",
+        "animation_sources/dragon_sorcerer/death/frames/dragon_sorcerer_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/dragon_sorcerer/death/dragon_sorcerer_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "drake",
+      "sourceReference": "originals/drake.png",
+      "contactSheet": "animation_sources/drake/death/drake_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/drake/death/frames/drake_death_00.png",
+        "animation_sources/drake/death/frames/drake_death_01.png",
+        "animation_sources/drake/death/frames/drake_death_02.png",
+        "animation_sources/drake/death/frames/drake_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/drake/death/drake_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "fire_bat",
+      "sourceReference": "originals/fire_bat.png",
+      "contactSheet": "animation_sources/fire_bat/death/fire_bat_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/fire_bat/death/frames/fire_bat_death_00.png",
+        "animation_sources/fire_bat/death/frames/fire_bat_death_01.png",
+        "animation_sources/fire_bat/death/frames/fire_bat_death_02.png",
+        "animation_sources/fire_bat/death/frames/fire_bat_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/fire_bat/death/fire_bat_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "fire_golem",
+      "sourceReference": "originals/fire_golem.png",
+      "contactSheet": "animation_sources/fire_golem/death/fire_golem_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/fire_golem/death/frames/fire_golem_death_00.png",
+        "animation_sources/fire_golem/death/frames/fire_golem_death_01.png",
+        "animation_sources/fire_golem/death/frames/fire_golem_death_02.png",
+        "animation_sources/fire_golem/death/frames/fire_golem_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/fire_golem/death/fire_golem_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "forest_lord",
+      "sourceReference": "originals/forest_lord.png",
+      "contactSheet": "animation_sources/forest_lord/death/forest_lord_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/forest_lord/death/frames/forest_lord_death_00.png",
+        "animation_sources/forest_lord/death/frames/forest_lord_death_01.png",
+        "animation_sources/forest_lord/death/frames/forest_lord_death_02.png",
+        "animation_sources/forest_lord/death/frames/forest_lord_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/forest_lord/death/forest_lord_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "ghost",
+      "sourceReference": "originals/ghost.png",
+      "contactSheet": "animation_sources/ghost/death/ghost_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "ghost_vanish_cry",
+      "motionConcept": "ghost sobs and fades upward into wisps",
+      "animatedParts": [
+        "body",
+        "tears",
+        "wisps"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/ghost/death/frames/ghost_death_00.png",
+        "animation_sources/ghost/death/frames/ghost_death_01.png",
+        "animation_sources/ghost/death/frames/ghost_death_02.png",
+        "animation_sources/ghost/death/frames/ghost_death_03.png"
+      ]
+    },
+    {
+      "id": "goblin",
+      "sourceReference": "originals/goblin.png",
+      "contactSheet": "animation_sources/goblin/death/goblin_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "comic_runaway",
+      "motionConcept": "goblin panics and runs away with dust and sweat",
+      "animatedParts": [
+        "knife",
+        "sweat",
+        "dust"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/goblin/death/frames/goblin_death_00.png",
+        "animation_sources/goblin/death/frames/goblin_death_01.png",
+        "animation_sources/goblin/death/frames/goblin_death_02.png",
+        "animation_sources/goblin/death/frames/goblin_death_03.png"
+      ]
+    },
+    {
+      "id": "goblin_archer",
+      "sourceReference": "originals/goblin_archer.png",
+      "contactSheet": "animation_sources/goblin_archer/death/goblin_archer_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "unapproved_pose_preview_death",
+      "motionConcept": "death animation with newly drawn poses per frame, generated from the original character reference",
+      "animatedParts": [
+        "full_body",
+        "pose",
+        "expression",
+        "equipment"
+      ],
+      "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+      "frames": [
+        "animation_sources/goblin_archer/death/frames/goblin_archer_death_00.png",
+        "animation_sources/goblin_archer/death/frames/goblin_archer_death_01.png",
+        "animation_sources/goblin_archer/death/frames/goblin_archer_death_02.png",
+        "animation_sources/goblin_archer/death/frames/goblin_archer_death_03.png"
+      ],
+      "unapprovedPoseSheet": "animation_sources/goblin_archer/death/goblin_archer_death_unapproved_pose_sheet.png",
+      "approvalStatus": "unapproved_preview_only"
+    },
+    {
+      "id": "kobold",
+      "sourceReference": "originals/kobold.png",
+      "contactSheet": "animation_sources/kobold/death/kobold_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "kobold_scurry",
+      "motionConcept": "kobold squeaks and scurries backward",
+      "animatedParts": [
+        "axe",
+        "tail",
+        "dust"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/kobold/death/frames/kobold_death_00.png",
+        "animation_sources/kobold/death/frames/kobold_death_01.png",
+        "animation_sources/kobold/death/frames/kobold_death_02.png",
+        "animation_sources/kobold/death/frames/kobold_death_03.png"
+      ]
+    },
+    {
+      "id": "lava_dragon",
+      "sourceReference": "originals/lava_dragon.png",
+      "contactSheet": "animation_sources/lava_dragon/death/lava_dragon_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "proud_lava_tantrum",
+      "motionConcept": "lava dragon huffs angrily as lava sparks fizzle",
+      "animatedParts": [
+        "wings",
+        "tail",
+        "anger_marks"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lava_dragon/death/frames/lava_dragon_death_00.png",
+        "animation_sources/lava_dragon/death/frames/lava_dragon_death_01.png",
+        "animation_sources/lava_dragon/death/frames/lava_dragon_death_02.png",
+        "animation_sources/lava_dragon/death/frames/lava_dragon_death_03.png"
+      ]
+    },
+    {
+      "id": "lava_slime",
+      "sourceReference": "originals/lava_slime.png",
+      "contactSheet": "animation_sources/lava_slime/death/lava_slime_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "slime_cry_puddle",
+      "motionConcept": "lava slime melts into a harmless crying puddle",
+      "animatedParts": [
+        "body",
+        "tears",
+        "tiny_puddle"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lava_slime/death/frames/lava_slime_death_00.png",
+        "animation_sources/lava_slime/death/frames/lava_slime_death_01.png",
+        "animation_sources/lava_slime/death/frames/lava_slime_death_02.png",
+        "animation_sources/lava_slime/death/frames/lava_slime_death_03.png"
+      ]
+    },
+    {
+      "id": "lich",
+      "sourceReference": "originals/lich.png",
+      "contactSheet": "animation_sources/lich/death/lich_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "lich_spell_fizzle",
+      "motionConcept": "lich's staff magic fizzles and the robe droops in embarrassment",
+      "animatedParts": [
+        "staff",
+        "robe",
+        "fizzle"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lich/death/frames/lich_death_00.png",
+        "animation_sources/lich/death/frames/lich_death_01.png",
+        "animation_sources/lich/death/frames/lich_death_02.png",
+        "animation_sources/lich/death/frames/lich_death_03.png"
+      ]
+    },
+    {
+      "id": "lizardman",
+      "sourceReference": "originals/lizardman.png",
+      "contactSheet": "animation_sources/lizardman/death/lizardman_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "shield_angry_stomp",
+      "motionConcept": "lizardman stomps behind the shield in frustration",
+      "animatedParts": [
+        "shield",
+        "spear",
+        "anger_marks"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lizardman/death/frames/lizardman_death_00.png",
+        "animation_sources/lizardman/death/frames/lizardman_death_01.png",
+        "animation_sources/lizardman/death/frames/lizardman_death_02.png",
+        "animation_sources/lizardman/death/frames/lizardman_death_03.png"
+      ]
+    },
+    {
+      "id": "mushroom_monster",
+      "sourceReference": "originals/mushroom_monster.png",
+      "contactSheet": "animation_sources/mushroom_monster/death/mushroom_monster_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "mushroom_tear_spores",
+      "motionConcept": "mushroom monster cries and sheds sad spores",
+      "animatedParts": [
+        "cap",
+        "tears",
+        "spores"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/mushroom_monster/death/frames/mushroom_monster_death_00.png",
+        "animation_sources/mushroom_monster/death/frames/mushroom_monster_death_01.png",
+        "animation_sources/mushroom_monster/death/frames/mushroom_monster_death_02.png",
+        "animation_sources/mushroom_monster/death/frames/mushroom_monster_death_03.png"
+      ]
+    },
+    {
+      "id": "ogre",
+      "sourceReference": "originals/ogre.png",
+      "contactSheet": "animation_sources/ogre/death/ogre_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "ogre_sad_sit",
+      "motionConcept": "ogre lowers the hammer and sits into a gloomy pout",
+      "animatedParts": [
+        "hammer",
+        "arms",
+        "sad_cloud"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/ogre/death/frames/ogre_death_00.png",
+        "animation_sources/ogre/death/frames/ogre_death_01.png",
+        "animation_sources/ogre/death/frames/ogre_death_02.png",
+        "animation_sources/ogre/death/frames/ogre_death_03.png"
+      ]
+    },
+    {
+      "id": "possessed_armor",
+      "sourceReference": "originals/possessed_armor.png",
+      "contactSheet": "animation_sources/possessed_armor/death/possessed_armor_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "spirit_popout_sulk",
+      "motionConcept": "possessed armor dims as the spirit pops out and sulks",
+      "animatedParts": [
+        "shield",
+        "spirit",
+        "dim_glow"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/possessed_armor/death/frames/possessed_armor_death_00.png",
+        "animation_sources/possessed_armor/death/frames/possessed_armor_death_01.png",
+        "animation_sources/possessed_armor/death/frames/possessed_armor_death_02.png",
+        "animation_sources/possessed_armor/death/frames/possessed_armor_death_03.png"
+      ]
+    },
+    {
+      "id": "shaman",
+      "sourceReference": "originals/shaman.png",
+      "contactSheet": "animation_sources/shaman/death/shaman_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "shaman_ritual_fumble",
+      "motionConcept": "shaman fumbles the ritual and cries under the headdress",
+      "animatedParts": [
+        "headdress",
+        "staff",
+        "tears"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/shaman/death/frames/shaman_death_00.png",
+        "animation_sources/shaman/death/frames/shaman_death_01.png",
+        "animation_sources/shaman/death/frames/shaman_death_02.png",
+        "animation_sources/shaman/death/frames/shaman_death_03.png"
+      ]
+    },
+    {
+      "id": "skeleton",
+      "sourceReference": "originals/skeleton.png",
+      "contactSheet": "animation_sources/skeleton/death/skeleton_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "bone_rattle_sulk",
+      "motionConcept": "skeleton rattles apart slightly, then holds itself together sadly",
+      "animatedParts": [
+        "shield",
+        "sword",
+        "bone_rattle"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/skeleton/death/frames/skeleton_death_00.png",
+        "animation_sources/skeleton/death/frames/skeleton_death_01.png",
+        "animation_sources/skeleton/death/frames/skeleton_death_02.png",
+        "animation_sources/skeleton/death/frames/skeleton_death_03.png"
+      ]
+    },
+    {
+      "id": "treant",
+      "sourceReference": "originals/treant.png",
+      "contactSheet": "animation_sources/treant/death/treant_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "treant_leaf_weep",
+      "motionConcept": "treant droops branches and shakes off sad leaves",
+      "animatedParts": [
+        "branches",
+        "leaves",
+        "tears"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/treant/death/frames/treant_death_00.png",
+        "animation_sources/treant/death/frames/treant_death_01.png",
+        "animation_sources/treant/death/frames/treant_death_02.png",
+        "animation_sources/treant/death/frames/treant_death_03.png"
+      ]
+    },
+    {
+      "id": "wolf",
+      "sourceReference": "originals/wolf.png",
+      "redrawnPoseSheet": "animation_sources/wolf/death/wolf_death_redrawn_pose_sheet.png",
+      "contactSheet": "animation_sources/wolf/death/wolf_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "drawn_pose_death",
+      "motionConcept": "hand-drawn cute defeat with flinch, stumble, sitting pout, and sulky retreat poses",
+      "animatedParts": [
+        "full_body",
+        "head",
+        "ears",
+        "tail",
+        "arms",
+        "legs",
+        "dagger",
+        "expression"
+      ],
+      "method": "hand-drawn raster pose frames created before ASCII conversion; no source-image warping and no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wolf/death/frames/wolf_death_00.png",
+        "animation_sources/wolf/death/frames/wolf_death_01.png",
+        "animation_sources/wolf/death/frames/wolf_death_02.png",
+        "animation_sources/wolf/death/frames/wolf_death_03.png"
+      ],
+      "approvalStatus": "wolf_drawn_pose_candidate"
+    },
+    {
+      "id": "wolf_pack_leader",
+      "sourceReference": "originals/wolf_pack_leader.png",
+      "contactSheet": "animation_sources/wolf_pack_leader/death/wolf_pack_leader_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "leader_angry_pout",
+      "motionConcept": "pack leader gets angry, then turns it into a proud pout",
+      "animatedParts": [
+        "held_blade",
+        "tail",
+        "anger_marks"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wolf_pack_leader/death/frames/wolf_pack_leader_death_00.png",
+        "animation_sources/wolf_pack_leader/death/frames/wolf_pack_leader_death_01.png",
+        "animation_sources/wolf_pack_leader/death/frames/wolf_pack_leader_death_02.png",
+        "animation_sources/wolf_pack_leader/death/frames/wolf_pack_leader_death_03.png"
+      ]
+    },
+    {
+      "id": "wraith",
+      "sourceReference": "originals/wraith.png",
+      "contactSheet": "animation_sources/wraith/death/wraith_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "wraith_vanish_sulk",
+      "motionConcept": "wraith collapses into a sulky fading wisp",
+      "animatedParts": [
+        "cloak",
+        "hood",
+        "wisps"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wraith/death/frames/wraith_death_00.png",
+        "animation_sources/wraith/death/frames/wraith_death_01.png",
+        "animation_sources/wraith/death/frames/wraith_death_02.png",
+        "animation_sources/wraith/death/frames/wraith_death_03.png"
+      ]
+    },
+    {
+      "id": "zombie",
+      "sourceReference": "originals/zombie.png",
+      "contactSheet": "animation_sources/zombie/death/zombie_death_contact.png",
+      "state": "death",
+      "frameCount": 4,
+      "motionType": "zombie_dizzy_stagger",
+      "motionConcept": "zombie staggers in circles with a harmless dizzy mark",
+      "animatedParts": [
+        "arms",
+        "hair",
+        "dizzy_mark"
+      ],
+      "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/zombie/death/frames/zombie_death_00.png",
+        "animation_sources/zombie/death/frames/zombie_death_01.png",
+        "animation_sources/zombie/death/frames/zombie_death_02.png",
+        "animation_sources/zombie/death/frames/zombie_death_03.png"
+      ]
+    }
+  ]
+}

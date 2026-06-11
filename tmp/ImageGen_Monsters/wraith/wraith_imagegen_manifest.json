@@ -1,0 +1,36 @@
+{
+  "id": "wraith",
+  "sourceReference": "tmp/production-ascii-enemy-pipeline/originals/wraith.png",
+  "rawImagegenSheet": "tmp/ImageGen_Monsters/wraith/wraith_imagegen_raw_3state_sheet.png",
+  "states": {
+    "idle": {
+      "cleanPose": "tmp/ImageGen_Monsters/wraith/wraith_idle_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/wraith/wraith_idle_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    },
+    "attack": {
+      "cleanPose": "tmp/ImageGen_Monsters/wraith/wraith_attack_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/wraith/wraith_attack_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    },
+    "death": {
+      "cleanPose": "tmp/ImageGen_Monsters/wraith/wraith_death_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/wraith/wraith_death_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    }
+  },
+  "generator": "built-in image_gen",
+  "approvalStatus": "imagegen_preview_needs_visual_review"
+}

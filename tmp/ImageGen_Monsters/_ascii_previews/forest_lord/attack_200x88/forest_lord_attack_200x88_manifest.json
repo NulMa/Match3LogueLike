@@ -1,0 +1,8 @@
+{
+  "id": "forest_lord",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/forest_lord/forest_lord_attack_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/forest_lord_attack.json"
+}

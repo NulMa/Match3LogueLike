@@ -1,0 +1,21 @@
+{
+  "id": "skeleton",
+  "sourceReference": "originals/skeleton.png",
+  "contactSheet": "animation_sources/skeleton/death/skeleton_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "bone_rattle_sulk",
+  "motionConcept": "skeleton rattles apart slightly, then holds itself together sadly",
+  "animatedParts": [
+    "shield",
+    "sword",
+    "bone_rattle"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/skeleton/death/frames/skeleton_death_00.png",
+    "animation_sources/skeleton/death/frames/skeleton_death_01.png",
+    "animation_sources/skeleton/death/frames/skeleton_death_02.png",
+    "animation_sources/skeleton/death/frames/skeleton_death_03.png"
+  ]
+}

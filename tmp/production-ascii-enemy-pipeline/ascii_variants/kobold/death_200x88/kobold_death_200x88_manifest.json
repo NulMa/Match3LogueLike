@@ -1,0 +1,8 @@
+{
+  "id": "kobold",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/kobold/death/kobold_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/kobold_death.json"
+}

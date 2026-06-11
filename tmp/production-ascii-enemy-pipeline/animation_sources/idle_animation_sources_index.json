@@ -1,0 +1,590 @@
+{
+  "sourceDirectory": "originals",
+  "state": "idle",
+  "frameCount": 4,
+  "canvas": {
+    "width": 1024,
+    "height": 448
+  },
+  "enemies": [
+    {
+      "id": "dark_knight",
+      "sourceReference": "originals/dark_knight.png",
+      "generatedReference": "animation_sources/dark_knight/idle/dark_knight_idle_reference.png",
+      "contactSheet": "animation_sources/dark_knight/idle/dark_knight_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "cloak_breath",
+      "motionConcept": "armor holds steady while hair and cloak shadow drift with a slow breath",
+      "animatedParts": [
+        "cloak",
+        "hair",
+        "sword"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/dark_knight/idle/frames/dark_knight_idle_00.png",
+        "animation_sources/dark_knight/idle/frames/dark_knight_idle_01.png",
+        "animation_sources/dark_knight/idle/frames/dark_knight_idle_02.png",
+        "animation_sources/dark_knight/idle/frames/dark_knight_idle_03.png"
+      ]
+    },
+    {
+      "id": "demon_king",
+      "sourceReference": "originals/demon_king.png",
+      "generatedReference": "animation_sources/demon_king/idle/demon_king_idle_reference.png",
+      "contactSheet": "animation_sources/demon_king/idle/demon_king_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "robe_float",
+      "motionConcept": "pale ruler floats in place; robe hem and long hair lift slightly",
+      "animatedParts": [
+        "robe",
+        "hair",
+        "aura"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/demon_king/idle/frames/demon_king_idle_00.png",
+        "animation_sources/demon_king/idle/frames/demon_king_idle_01.png",
+        "animation_sources/demon_king/idle/frames/demon_king_idle_02.png",
+        "animation_sources/demon_king/idle/frames/demon_king_idle_03.png"
+      ]
+    },
+    {
+      "id": "dragon_knight",
+      "sourceReference": "originals/dragon_knight.png",
+      "generatedReference": "animation_sources/dragon_knight/idle/dragon_knight_idle_reference.png",
+      "contactSheet": "animation_sources/dragon_knight/idle/dragon_knight_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "weapon_fire_bob",
+      "motionConcept": "spear flame and tail accents sway while the fighter breathes",
+      "animatedParts": [
+        "staff",
+        "flame",
+        "tail"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/dragon_knight/idle/frames/dragon_knight_idle_00.png",
+        "animation_sources/dragon_knight/idle/frames/dragon_knight_idle_01.png",
+        "animation_sources/dragon_knight/idle/frames/dragon_knight_idle_02.png",
+        "animation_sources/dragon_knight/idle/frames/dragon_knight_idle_03.png"
+      ]
+    },
+    {
+      "id": "dragon_sorcerer",
+      "sourceReference": "originals/dragon_sorcerer.png",
+      "generatedReference": "animation_sources/dragon_sorcerer/idle/dragon_sorcerer_idle_reference.png",
+      "contactSheet": "animation_sources/dragon_sorcerer/idle/dragon_sorcerer_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "staff_tail_sway",
+      "motionConcept": "staff orb, wings, and tail shift in a magical idle loop",
+      "animatedParts": [
+        "staff",
+        "orb",
+        "tail",
+        "wings"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/dragon_sorcerer/idle/frames/dragon_sorcerer_idle_00.png",
+        "animation_sources/dragon_sorcerer/idle/frames/dragon_sorcerer_idle_01.png",
+        "animation_sources/dragon_sorcerer/idle/frames/dragon_sorcerer_idle_02.png",
+        "animation_sources/dragon_sorcerer/idle/frames/dragon_sorcerer_idle_03.png"
+      ]
+    },
+    {
+      "id": "drake",
+      "sourceReference": "originals/drake.png",
+      "generatedReference": "animation_sources/drake/idle/drake_idle_reference.png",
+      "contactSheet": "animation_sources/drake/idle/drake_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "wing_flame_flutter",
+      "motionConcept": "small wing flutter with ember hands pulsing during a hover breath",
+      "animatedParts": [
+        "wings",
+        "flame",
+        "tail"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/drake/idle/frames/drake_idle_00.png",
+        "animation_sources/drake/idle/frames/drake_idle_01.png",
+        "animation_sources/drake/idle/frames/drake_idle_02.png",
+        "animation_sources/drake/idle/frames/drake_idle_03.png"
+      ]
+    },
+    {
+      "id": "fire_bat",
+      "sourceReference": "originals/fire_bat.png",
+      "generatedReference": "animation_sources/fire_bat/idle/fire_bat_idle_reference.png",
+      "contactSheet": "animation_sources/fire_bat/idle/fire_bat_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "wing_flutter",
+      "motionConcept": "bat wings flutter while orange hair and tail bounce",
+      "animatedParts": [
+        "wings",
+        "hair",
+        "tail"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/fire_bat/idle/frames/fire_bat_idle_00.png",
+        "animation_sources/fire_bat/idle/frames/fire_bat_idle_01.png",
+        "animation_sources/fire_bat/idle/frames/fire_bat_idle_02.png",
+        "animation_sources/fire_bat/idle/frames/fire_bat_idle_03.png"
+      ]
+    },
+    {
+      "id": "fire_golem",
+      "sourceReference": "originals/fire_golem.png",
+      "generatedReference": "animation_sources/fire_golem/idle/fire_golem_idle_reference.png",
+      "contactSheet": "animation_sources/fire_golem/idle/fire_golem_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "heavy_ember_breath",
+      "motionConcept": "heavy stone body dips; lava cracks and gauntlets pulse subtly",
+      "animatedParts": [
+        "gauntlets",
+        "embers",
+        "horns"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/fire_golem/idle/frames/fire_golem_idle_00.png",
+        "animation_sources/fire_golem/idle/frames/fire_golem_idle_01.png",
+        "animation_sources/fire_golem/idle/frames/fire_golem_idle_02.png",
+        "animation_sources/fire_golem/idle/frames/fire_golem_idle_03.png"
+      ]
+    },
+    {
+      "id": "forest_lord",
+      "sourceReference": "originals/forest_lord.png",
+      "generatedReference": "animation_sources/forest_lord/idle/forest_lord_idle_reference.png",
+      "contactSheet": "animation_sources/forest_lord/idle/forest_lord_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "antler_leaf_sway",
+      "motionConcept": "antlers, hair, and leaf ornaments sway like a light forest breeze",
+      "animatedParts": [
+        "antlers",
+        "hair",
+        "leaves"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/forest_lord/idle/frames/forest_lord_idle_00.png",
+        "animation_sources/forest_lord/idle/frames/forest_lord_idle_01.png",
+        "animation_sources/forest_lord/idle/frames/forest_lord_idle_02.png",
+        "animation_sources/forest_lord/idle/frames/forest_lord_idle_03.png"
+      ]
+    },
+    {
+      "id": "ghost",
+      "sourceReference": "originals/ghost.png",
+      "generatedReference": "animation_sources/ghost/idle/ghost_idle_reference.png",
+      "contactSheet": "animation_sources/ghost/idle/ghost_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "float_fade",
+      "motionConcept": "transparent body floats up and down with a soft fade pulse",
+      "animatedParts": [
+        "body",
+        "wisp_tail",
+        "aura"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/ghost/idle/frames/ghost_idle_00.png",
+        "animation_sources/ghost/idle/frames/ghost_idle_01.png",
+        "animation_sources/ghost/idle/frames/ghost_idle_02.png",
+        "animation_sources/ghost/idle/frames/ghost_idle_03.png"
+      ]
+    },
+    {
+      "id": "goblin",
+      "sourceReference": "originals/goblin.png",
+      "generatedReference": "animation_sources/goblin/idle/goblin_idle_reference.png",
+      "contactSheet": "animation_sources/goblin/idle/goblin_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "crouch_breath",
+      "motionConcept": "small knife fighter crouches and breathes with a slight hair sway",
+      "animatedParts": [
+        "hair",
+        "knife",
+        "ears"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/goblin/idle/frames/goblin_idle_00.png",
+        "animation_sources/goblin/idle/frames/goblin_idle_01.png",
+        "animation_sources/goblin/idle/frames/goblin_idle_02.png",
+        "animation_sources/goblin/idle/frames/goblin_idle_03.png"
+      ]
+    },
+    {
+      "id": "goblin_archer",
+      "sourceReference": "originals/goblin_archer_backup_20260605_221812.png",
+      "generatedReference": "animation_sources/goblin_archer/idle/goblin_archer_idle_reference.png",
+      "contactSheet": "animation_sources/goblin_archer/idle/goblin_archer_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "bow_ready_breath",
+      "motionConcept": "archer keeps the bow ready while hair and bow arm settle between breaths",
+      "animatedParts": [
+        "bow",
+        "hair",
+        "ears"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/goblin_archer/idle/frames/goblin_archer_idle_00.png",
+        "animation_sources/goblin_archer/idle/frames/goblin_archer_idle_01.png",
+        "animation_sources/goblin_archer/idle/frames/goblin_archer_idle_02.png",
+        "animation_sources/goblin_archer/idle/frames/goblin_archer_idle_03.png"
+      ]
+    },
+    {
+      "id": "kobold",
+      "sourceReference": "originals/kobold.png",
+      "generatedReference": "animation_sources/kobold/idle/kobold_idle_reference.png",
+      "contactSheet": "animation_sources/kobold/idle/kobold_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "tail_bounce",
+      "motionConcept": "hooded kobold breathes with a small tail and axe-hand bounce",
+      "animatedParts": [
+        "tail",
+        "hood",
+        "axe"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/kobold/idle/frames/kobold_idle_00.png",
+        "animation_sources/kobold/idle/frames/kobold_idle_01.png",
+        "animation_sources/kobold/idle/frames/kobold_idle_02.png",
+        "animation_sources/kobold/idle/frames/kobold_idle_03.png"
+      ]
+    },
+    {
+      "id": "lava_dragon",
+      "sourceReference": "originals/lava_dragon.png",
+      "generatedReference": "animation_sources/lava_dragon/idle/lava_dragon_idle_reference.png",
+      "contactSheet": "animation_sources/lava_dragon/idle/lava_dragon_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "wing_tail_breath",
+      "motionConcept": "dark lava dragon breathes; wings and tail silhouette sway",
+      "animatedParts": [
+        "wings",
+        "tail",
+        "lava_core"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lava_dragon/idle/frames/lava_dragon_idle_00.png",
+        "animation_sources/lava_dragon/idle/frames/lava_dragon_idle_01.png",
+        "animation_sources/lava_dragon/idle/frames/lava_dragon_idle_02.png",
+        "animation_sources/lava_dragon/idle/frames/lava_dragon_idle_03.png"
+      ]
+    },
+    {
+      "id": "lava_slime",
+      "sourceReference": "originals/lava_slime.png",
+      "generatedReference": "animation_sources/lava_slime/idle/lava_slime_idle_reference.png",
+      "contactSheet": "animation_sources/lava_slime/idle/lava_slime_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "slime_squish",
+      "motionConcept": "lava slime squashes and stretches with a warm internal pulse",
+      "animatedParts": [
+        "body",
+        "lava_glow",
+        "droplets"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lava_slime/idle/frames/lava_slime_idle_00.png",
+        "animation_sources/lava_slime/idle/frames/lava_slime_idle_01.png",
+        "animation_sources/lava_slime/idle/frames/lava_slime_idle_02.png",
+        "animation_sources/lava_slime/idle/frames/lava_slime_idle_03.png"
+      ]
+    },
+    {
+      "id": "lich",
+      "sourceReference": "originals/lich.png",
+      "generatedReference": "animation_sources/lich/idle/lich_idle_reference.png",
+      "contactSheet": "animation_sources/lich/idle/lich_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "staff_robe_float",
+      "motionConcept": "staff and robe float while the lich holds a cold casting pose",
+      "animatedParts": [
+        "staff",
+        "robe",
+        "hair"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lich/idle/frames/lich_idle_00.png",
+        "animation_sources/lich/idle/frames/lich_idle_01.png",
+        "animation_sources/lich/idle/frames/lich_idle_02.png",
+        "animation_sources/lich/idle/frames/lich_idle_03.png"
+      ]
+    },
+    {
+      "id": "lizardman",
+      "sourceReference": "originals/lizardman.png",
+      "generatedReference": "animation_sources/lizardman/idle/lizardman_idle_reference.png",
+      "contactSheet": "animation_sources/lizardman/idle/lizardman_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "spear_tail_breath",
+      "motionConcept": "spear guard pose with tail and shoulder breathing movement",
+      "animatedParts": [
+        "spear",
+        "tail",
+        "shield"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/lizardman/idle/frames/lizardman_idle_00.png",
+        "animation_sources/lizardman/idle/frames/lizardman_idle_01.png",
+        "animation_sources/lizardman/idle/frames/lizardman_idle_02.png",
+        "animation_sources/lizardman/idle/frames/lizardman_idle_03.png"
+      ]
+    },
+    {
+      "id": "mushroom_monster",
+      "sourceReference": "originals/mushroom_monster.png",
+      "generatedReference": "animation_sources/mushroom_monster/idle/mushroom_monster_idle_reference.png",
+      "contactSheet": "animation_sources/mushroom_monster/idle/mushroom_monster_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "cap_spore_bob",
+      "motionConcept": "mushroom cap bobs and tiny spore-like edges pulse outward",
+      "animatedParts": [
+        "cap",
+        "glow_eyes",
+        "robe"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/mushroom_monster/idle/frames/mushroom_monster_idle_00.png",
+        "animation_sources/mushroom_monster/idle/frames/mushroom_monster_idle_01.png",
+        "animation_sources/mushroom_monster/idle/frames/mushroom_monster_idle_02.png",
+        "animation_sources/mushroom_monster/idle/frames/mushroom_monster_idle_03.png"
+      ]
+    },
+    {
+      "id": "ogre",
+      "sourceReference": "originals/ogre.png",
+      "generatedReference": "animation_sources/ogre/idle/ogre_idle_reference.png",
+      "contactSheet": "animation_sources/ogre/idle/ogre_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "hammer_heavy_breath",
+      "motionConcept": "stocky hammer wielder has a heavy chest breath and weapon-hand dip",
+      "animatedParts": [
+        "hammer",
+        "hair",
+        "arms"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/ogre/idle/frames/ogre_idle_00.png",
+        "animation_sources/ogre/idle/frames/ogre_idle_01.png",
+        "animation_sources/ogre/idle/frames/ogre_idle_02.png",
+        "animation_sources/ogre/idle/frames/ogre_idle_03.png"
+      ]
+    },
+    {
+      "id": "possessed_armor",
+      "sourceReference": "originals/possessed_armor.png",
+      "generatedReference": "animation_sources/possessed_armor/idle/possessed_armor_idle_reference.png",
+      "contactSheet": "animation_sources/possessed_armor/idle/possessed_armor_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "spirit_armor_pulse",
+      "motionConcept": "blue spirit armor breathes with a shield and hair glow pulse",
+      "animatedParts": [
+        "shield",
+        "hair",
+        "spirit_glow"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/possessed_armor/idle/frames/possessed_armor_idle_00.png",
+        "animation_sources/possessed_armor/idle/frames/possessed_armor_idle_01.png",
+        "animation_sources/possessed_armor/idle/frames/possessed_armor_idle_02.png",
+        "animation_sources/possessed_armor/idle/frames/possessed_armor_idle_03.png"
+      ]
+    },
+    {
+      "id": "shaman",
+      "sourceReference": "originals/shaman.png",
+      "generatedReference": "animation_sources/shaman/idle/shaman_idle_reference.png",
+      "contactSheet": "animation_sources/shaman/idle/shaman_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "headdress_sway",
+      "motionConcept": "skull headdress, antlers, and staff ornaments sway during a ritual idle",
+      "animatedParts": [
+        "headdress",
+        "staff",
+        "hair"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/shaman/idle/frames/shaman_idle_00.png",
+        "animation_sources/shaman/idle/frames/shaman_idle_01.png",
+        "animation_sources/shaman/idle/frames/shaman_idle_02.png",
+        "animation_sources/shaman/idle/frames/shaman_idle_03.png"
+      ]
+    },
+    {
+      "id": "skeleton",
+      "sourceReference": "originals/skeleton.png",
+      "generatedReference": "animation_sources/skeleton/idle/skeleton_idle_reference.png",
+      "contactSheet": "animation_sources/skeleton/idle/skeleton_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "bone_rattle",
+      "motionConcept": "bones rattle with a tiny shield and sword hand bob",
+      "animatedParts": [
+        "shield",
+        "sword",
+        "bones"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/skeleton/idle/frames/skeleton_idle_00.png",
+        "animation_sources/skeleton/idle/frames/skeleton_idle_01.png",
+        "animation_sources/skeleton/idle/frames/skeleton_idle_02.png",
+        "animation_sources/skeleton/idle/frames/skeleton_idle_03.png"
+      ]
+    },
+    {
+      "id": "treant",
+      "sourceReference": "originals/treant.png",
+      "generatedReference": "animation_sources/treant/idle/treant_idle_reference.png",
+      "contactSheet": "animation_sources/treant/idle/treant_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "moss_leaf_sway",
+      "motionConcept": "moss cloak and branch edges sway while the trunk body stays rooted",
+      "animatedParts": [
+        "moss",
+        "branches",
+        "leaves"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/treant/idle/frames/treant_idle_00.png",
+        "animation_sources/treant/idle/frames/treant_idle_01.png",
+        "animation_sources/treant/idle/frames/treant_idle_02.png",
+        "animation_sources/treant/idle/frames/treant_idle_03.png"
+      ]
+    },
+    {
+      "id": "wolf",
+      "sourceReference": "originals/wolf.png",
+      "redrawnPoseSheet": "animation_sources/wolf/idle/wolf_idle_redrawn_pose_sheet.png",
+      "contactSheet": "animation_sources/wolf/idle/wolf_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "drawn_pose_idle",
+      "motionConcept": "hand-drawn wolf scout idle with ears, tail, head, and breathing pose changes",
+      "animatedParts": [
+        "full_body",
+        "head",
+        "ears",
+        "tail",
+        "arms",
+        "legs",
+        "dagger",
+        "expression"
+      ],
+      "method": "hand-drawn raster pose frames created before ASCII conversion; no source-image warping and no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wolf/idle/frames/wolf_idle_00.png",
+        "animation_sources/wolf/idle/frames/wolf_idle_01.png",
+        "animation_sources/wolf/idle/frames/wolf_idle_02.png",
+        "animation_sources/wolf/idle/frames/wolf_idle_03.png"
+      ],
+      "approvalStatus": "wolf_drawn_pose_candidate"
+    },
+    {
+      "id": "wolf_pack_leader",
+      "sourceReference": "originals/wolf_pack_leader.png",
+      "generatedReference": "animation_sources/wolf_pack_leader/idle/wolf_pack_leader_idle_reference.png",
+      "contactSheet": "animation_sources/wolf_pack_leader/idle/wolf_pack_leader_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "tail_ear_command_idle",
+      "motionConcept": "pack leader keeps a command pose while ears, hair, and tail sway",
+      "animatedParts": [
+        "tail",
+        "ears",
+        "hair"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wolf_pack_leader/idle/frames/wolf_pack_leader_idle_00.png",
+        "animation_sources/wolf_pack_leader/idle/frames/wolf_pack_leader_idle_01.png",
+        "animation_sources/wolf_pack_leader/idle/frames/wolf_pack_leader_idle_02.png",
+        "animation_sources/wolf_pack_leader/idle/frames/wolf_pack_leader_idle_03.png"
+      ]
+    },
+    {
+      "id": "wraith",
+      "sourceReference": "originals/wraith.png",
+      "generatedReference": "animation_sources/wraith/idle/wraith_idle_reference.png",
+      "contactSheet": "animation_sources/wraith/idle/wraith_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "cloak_wisp_float",
+      "motionConcept": "hood and cloak float with a small spectral bob",
+      "animatedParts": [
+        "cloak",
+        "hood",
+        "wisp"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/wraith/idle/frames/wraith_idle_00.png",
+        "animation_sources/wraith/idle/frames/wraith_idle_01.png",
+        "animation_sources/wraith/idle/frames/wraith_idle_02.png",
+        "animation_sources/wraith/idle/frames/wraith_idle_03.png"
+      ]
+    },
+    {
+      "id": "zombie",
+      "sourceReference": "originals/zombie.png",
+      "generatedReference": "animation_sources/zombie/idle/zombie_idle_reference.png",
+      "contactSheet": "animation_sources/zombie/idle/zombie_idle_contact.png",
+      "state": "idle",
+      "frameCount": 4,
+      "motionType": "slump_sway",
+      "motionConcept": "slumped body sways unevenly with a limp breathing motion",
+      "animatedParts": [
+        "hair",
+        "arms",
+        "torn_clothes"
+      ],
+      "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+      "frames": [
+        "animation_sources/zombie/idle/frames/zombie_idle_00.png",
+        "animation_sources/zombie/idle/frames/zombie_idle_01.png",
+        "animation_sources/zombie/idle/frames/zombie_idle_02.png",
+        "animation_sources/zombie/idle/frames/zombie_idle_03.png"
+      ]
+    }
+  ]
+}

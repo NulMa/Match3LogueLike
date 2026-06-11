@@ -1,0 +1,22 @@
+{
+  "id": "dragon_knight",
+  "sourceReference": "originals/dragon_knight.png",
+  "generatedReference": "animation_sources/dragon_knight/idle/dragon_knight_idle_reference.png",
+  "contactSheet": "animation_sources/dragon_knight/idle/dragon_knight_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "weapon_fire_bob",
+  "motionConcept": "spear flame and tail accents sway while the fighter breathes",
+  "animatedParts": [
+    "staff",
+    "flame",
+    "tail"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/dragon_knight/idle/frames/dragon_knight_idle_00.png",
+    "animation_sources/dragon_knight/idle/frames/dragon_knight_idle_01.png",
+    "animation_sources/dragon_knight/idle/frames/dragon_knight_idle_02.png",
+    "animation_sources/dragon_knight/idle/frames/dragon_knight_idle_03.png"
+  ]
+}

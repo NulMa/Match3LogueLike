@@ -1,0 +1,21 @@
+{
+  "id": "zombie",
+  "sourceReference": "originals/zombie.png",
+  "contactSheet": "animation_sources/zombie/death/zombie_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "zombie_dizzy_stagger",
+  "motionConcept": "zombie staggers in circles with a harmless dizzy mark",
+  "animatedParts": [
+    "arms",
+    "hair",
+    "dizzy_mark"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/zombie/death/frames/zombie_death_00.png",
+    "animation_sources/zombie/death/frames/zombie_death_01.png",
+    "animation_sources/zombie/death/frames/zombie_death_02.png",
+    "animation_sources/zombie/death/frames/zombie_death_03.png"
+  ]
+}

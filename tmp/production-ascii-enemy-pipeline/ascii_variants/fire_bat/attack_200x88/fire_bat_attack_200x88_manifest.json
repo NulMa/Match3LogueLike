@@ -1,0 +1,8 @@
+{
+  "id": "fire_bat",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/fire_bat/attack/fire_bat_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/fire_bat_attack.json"
+}

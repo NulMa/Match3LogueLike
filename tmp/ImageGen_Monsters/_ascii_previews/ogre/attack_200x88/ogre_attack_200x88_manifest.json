@@ -1,0 +1,8 @@
+{
+  "id": "ogre",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/ogre/ogre_attack_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/ogre_attack.json"
+}

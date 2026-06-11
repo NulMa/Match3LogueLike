@@ -1,0 +1,28 @@
+{
+  "status": "blocked_on_redrawn_pose_sources",
+  "sourcePolicy": "Attack/death clips require newly drawn image-stage pose frames first, then ASCII conversion.",
+  "allowedSourceTypes": [
+    "local ComfyUI output following the documented originals pipeline",
+    "artist-authored frame PNGs",
+    "externally prepared sprite sheets approved by the user"
+  ],
+  "rejectedFinalSources": [
+    "ASCII-level row or character shifting",
+    "deterministic warps of the single original PNG treated as final",
+    "tool-generated frames from an undocumented or disallowed source"
+  ],
+  "currentProblem": "Existing non-wolf attack/death artifacts include placeholder or previously mis-sourced frames and should not be treated as approved final animation art.",
+  "candidateCompleted": [
+    {
+      "id": "wolf",
+      "states": [
+        "idle",
+        "attack",
+        "death"
+      ],
+      "method": "hand-drawn raster pose frames created before ASCII conversion",
+      "status": "candidate_for_review"
+    }
+  ],
+  "nextRequiredInput": "Approved redrawn attack/death pose sheets or individual pose frames for the remaining enemies."
+}

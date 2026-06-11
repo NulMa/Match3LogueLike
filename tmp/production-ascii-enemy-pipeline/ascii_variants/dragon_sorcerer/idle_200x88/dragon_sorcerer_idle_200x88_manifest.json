@@ -1,0 +1,7 @@
+{
+  "id": "dragon_sorcerer",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/dragon_sorcerer/idle/dragon_sorcerer_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dragon_sorcerer.json"
+}

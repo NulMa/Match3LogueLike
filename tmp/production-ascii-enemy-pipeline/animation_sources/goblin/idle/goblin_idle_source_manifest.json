@@ -1,0 +1,22 @@
+{
+  "id": "goblin",
+  "sourceReference": "originals/goblin.png",
+  "generatedReference": "animation_sources/goblin/idle/goblin_idle_reference.png",
+  "contactSheet": "animation_sources/goblin/idle/goblin_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "crouch_breath",
+  "motionConcept": "small knife fighter crouches and breathes with a slight hair sway",
+  "animatedParts": [
+    "hair",
+    "knife",
+    "ears"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/goblin/idle/frames/goblin_idle_00.png",
+    "animation_sources/goblin/idle/frames/goblin_idle_01.png",
+    "animation_sources/goblin/idle/frames/goblin_idle_02.png",
+    "animation_sources/goblin/idle/frames/goblin_idle_03.png"
+  ]
+}

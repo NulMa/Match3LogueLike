@@ -1,0 +1,41 @@
+{
+  "id": "wolf",
+  "state": "idle",
+  "frameCount": 4,
+  "sourceReference": "animation_sources/wolf/idle/wolf_idle_reference.png",
+  "rawImagegenPoseSheet": "animation_sources/wolf/idle/wolf_idle_imagegen_reference_pose_sheet.png",
+  "cleanPoseSheet": "animation_sources/wolf/idle/wolf_idle_imagegen_reference_clean_pose_sheet.png",
+  "cleanContactSheet": "animation_sources/wolf/idle/wolf_idle_imagegen_reference_clean_contact.png",
+  "cleanFrames": [
+    "animation_sources/wolf/idle/imagegen_reference_clean_frames/wolf_idle_imagegen_reference_clean_00.png",
+    "animation_sources/wolf/idle/imagegen_reference_clean_frames/wolf_idle_imagegen_reference_clean_01.png",
+    "animation_sources/wolf/idle/imagegen_reference_clean_frames/wolf_idle_imagegen_reference_clean_02.png",
+    "animation_sources/wolf/idle/imagegen_reference_clean_frames/wolf_idle_imagegen_reference_clean_03.png"
+  ],
+  "rawFrames": [
+    "animation_sources/wolf/idle/imagegen_reference_frames/wolf_idle_imagegen_reference_00.png",
+    "animation_sources/wolf/idle/imagegen_reference_frames/wolf_idle_imagegen_reference_01.png",
+    "animation_sources/wolf/idle/imagegen_reference_frames/wolf_idle_imagegen_reference_02.png",
+    "animation_sources/wolf/idle/imagegen_reference_frames/wolf_idle_imagegen_reference_03.png"
+  ],
+  "motionType": "imagegen_reference_idle_preview",
+  "motionConcept": "4-frame idle based on wolf_idle_reference.png: ready, inhale, exhale, recovery; first and last frames intentionally not identical.",
+  "animatedParts": [
+    "full_body",
+    "head",
+    "ears",
+    "tail",
+    "arms",
+    "legs",
+    "sword",
+    "expression"
+  ],
+  "method": "built-in imagegen using wolf_idle_reference.png as the visual reference; split and cleaned by keeping the largest subject component per frame",
+  "generator": "built-in image_gen",
+  "approvalStatus": "imagegen_reference_preview_needs_visual_review",
+  "notes": [
+    "Existing wolf_idle_source_manifest.json and wolf_idle_redrawn_pose_sheet.png were not overwritten.",
+    "Clean variants remove detached generated specks/marks from the raw imagegen output.",
+    "Use cleanPoseSheet/cleanFrames for review before promotion."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "goblin_archer",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/goblin_archer/goblin_archer_idle_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/goblin_archer.json"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "lava_dragon",
+  "sourceReference": "tmp/production-ascii-enemy-pipeline/originals/lava_dragon.png",
+  "rawImagegenSheet": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_imagegen_raw_3state_sheet.png",
+  "states": {
+    "idle": {
+      "cleanPose": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_idle_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_idle_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    },
+    "attack": {
+      "cleanPose": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_attack_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_attack_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    },
+    "death": {
+      "cleanPose": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_death_clean_pose.png",
+      "cleanContact": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_death_clean_contact.png",
+      "frameCount": 4,
+      "sheetSize": [
+        3072,
+        512
+      ]
+    }
+  },
+  "generator": "built-in image_gen",
+  "approvalStatus": "imagegen_preview_needs_visual_review"
+}

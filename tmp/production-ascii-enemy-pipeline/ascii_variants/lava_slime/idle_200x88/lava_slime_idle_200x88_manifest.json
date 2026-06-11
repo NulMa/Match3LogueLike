@@ -1,0 +1,7 @@
+{
+  "id": "lava_slime",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/lava_slime/idle/lava_slime_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lava_slime.json"
+}

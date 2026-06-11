@@ -1,0 +1,7 @@
+{
+  "id": "goblin_archer",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/goblin_archer/idle/goblin_archer_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/goblin_archer.json"
+}

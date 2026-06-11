@@ -1,0 +1,22 @@
+{
+  "id": "fire_golem",
+  "sourceReference": "originals/fire_golem.png",
+  "generatedReference": "animation_sources/fire_golem/idle/fire_golem_idle_reference.png",
+  "contactSheet": "animation_sources/fire_golem/idle/fire_golem_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "heavy_ember_breath",
+  "motionConcept": "heavy stone body dips; lava cracks and gauntlets pulse subtly",
+  "animatedParts": [
+    "gauntlets",
+    "embers",
+    "horns"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/fire_golem/idle/frames/fire_golem_idle_00.png",
+    "animation_sources/fire_golem/idle/frames/fire_golem_idle_01.png",
+    "animation_sources/fire_golem/idle/frames/fire_golem_idle_02.png",
+    "animation_sources/fire_golem/idle/frames/fire_golem_idle_03.png"
+  ]
+}

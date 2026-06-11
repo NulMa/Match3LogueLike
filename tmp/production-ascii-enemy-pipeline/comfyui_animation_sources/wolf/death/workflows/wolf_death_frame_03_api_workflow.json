@@ -1,0 +1,132 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "z_image_turbo_bf16.safetensors",
+      "weight_dtype": "fp8_e4m3fn"
+    }
+  },
+  "2": {
+    "class_type": "ModelSamplingFlux",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "max_shift": 1.15,
+      "base_shift": 0.5,
+      "width": 384,
+      "height": 384
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "TextEncodeZImageOmni",
+    "inputs": {
+      "clip": [
+        "11",
+        1
+      ],
+      "prompt": "Use the original wolf enemy art as the strict identity target. Preserve the same chibi wolf scout character: huge dark wolf ears with pale inner fur, silver gray layered hair with curled forelock, golden yellow eyes, small confident mouth, black battle outfit with gold accents, short sword with blue blade in hand, fluffy gray tail, black boots and compact fantasy rogue silhouette. Produce one single full-body game animation frame on a plain white background. Square generation frame, character and sword fully inside the frame with generous padding; this frame will be placed onto a 768x512 landscape review frame after generation. Flat color, clean cel-shaded anime mobile game asset, crisp readable silhouette, limited palette, no scenery, no text. Frame 3 of 4, final cute defeated pose. She sulks and turns slightly away as if retreating, tail trailing, ears low, small dust puff or simple motion mark allowed, body and sword fully in frame.",
+      "auto_resize_images": true
+    }
+  },
+  "7": {
+    "class_type": "TextEncodeZImageOmni",
+    "inputs": {
+      "clip": [
+        "11",
+        1
+      ],
+      "prompt": "different character, wrong species, pure animal, wolf beast, animal-only mascot, no human girl features, missing sword, missing large wolf ears, missing fluffy tail, wrong hair color, black hair, blue hair, different outfit, realistic proportions, photorealistic, 3d render, western comic, heavy sketch lines, messy brush strokes, noisy texture, complex background, scenery, extra characters, duplicate character, cropped body, cropped sword, cropped tail, cropped ears, close-up portrait, off-frame weapon, bad anatomy, broken limbs, extra arms, extra legs, malformed hands, distorted face, asymmetrical eyes, overly sexualized outfit, gore, blood, text, logo, watermark, signature, frame border, low resolution, blurry",
+      "auto_resize_images": true
+    }
+  },
+  "8": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 384,
+      "height": 384,
+      "batch_size": 1
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "11",
+        0
+      ],
+      "seed": 606120203,
+      "steps": 7,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "8",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "clip": [
+        "3",
+        0
+      ],
+      "lora_name": "zimage_flat_color_v2.1.safetensors",
+      "strength_model": 0.5,
+      "strength_clip": 0.5
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "match3_ascii_animation/wolf_death_f03"
+    }
+  }
+}

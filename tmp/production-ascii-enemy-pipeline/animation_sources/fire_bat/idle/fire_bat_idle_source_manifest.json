@@ -1,0 +1,22 @@
+{
+  "id": "fire_bat",
+  "sourceReference": "originals/fire_bat.png",
+  "generatedReference": "animation_sources/fire_bat/idle/fire_bat_idle_reference.png",
+  "contactSheet": "animation_sources/fire_bat/idle/fire_bat_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "wing_flutter",
+  "motionConcept": "bat wings flutter while orange hair and tail bounce",
+  "animatedParts": [
+    "wings",
+    "hair",
+    "tail"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/fire_bat/idle/frames/fire_bat_idle_00.png",
+    "animation_sources/fire_bat/idle/frames/fire_bat_idle_01.png",
+    "animation_sources/fire_bat/idle/frames/fire_bat_idle_02.png",
+    "animation_sources/fire_bat/idle/frames/fire_bat_idle_03.png"
+  ]
+}

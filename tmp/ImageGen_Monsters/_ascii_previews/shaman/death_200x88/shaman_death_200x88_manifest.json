@@ -1,0 +1,8 @@
+{
+  "id": "shaman",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/shaman/shaman_death_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/shaman_death.json"
+}

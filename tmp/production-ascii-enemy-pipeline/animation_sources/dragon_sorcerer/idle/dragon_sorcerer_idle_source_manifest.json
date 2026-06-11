@@ -1,0 +1,23 @@
+{
+  "id": "dragon_sorcerer",
+  "sourceReference": "originals/dragon_sorcerer.png",
+  "generatedReference": "animation_sources/dragon_sorcerer/idle/dragon_sorcerer_idle_reference.png",
+  "contactSheet": "animation_sources/dragon_sorcerer/idle/dragon_sorcerer_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "staff_tail_sway",
+  "motionConcept": "staff orb, wings, and tail shift in a magical idle loop",
+  "animatedParts": [
+    "staff",
+    "orb",
+    "tail",
+    "wings"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/dragon_sorcerer/idle/frames/dragon_sorcerer_idle_00.png",
+    "animation_sources/dragon_sorcerer/idle/frames/dragon_sorcerer_idle_01.png",
+    "animation_sources/dragon_sorcerer/idle/frames/dragon_sorcerer_idle_02.png",
+    "animation_sources/dragon_sorcerer/idle/frames/dragon_sorcerer_idle_03.png"
+  ]
+}

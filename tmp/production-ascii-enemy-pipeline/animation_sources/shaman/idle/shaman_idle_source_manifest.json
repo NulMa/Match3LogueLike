@@ -1,0 +1,22 @@
+{
+  "id": "shaman",
+  "sourceReference": "originals/shaman.png",
+  "generatedReference": "animation_sources/shaman/idle/shaman_idle_reference.png",
+  "contactSheet": "animation_sources/shaman/idle/shaman_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "headdress_sway",
+  "motionConcept": "skull headdress, antlers, and staff ornaments sway during a ritual idle",
+  "animatedParts": [
+    "headdress",
+    "staff",
+    "hair"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/shaman/idle/frames/shaman_idle_00.png",
+    "animation_sources/shaman/idle/frames/shaman_idle_01.png",
+    "animation_sources/shaman/idle/frames/shaman_idle_02.png",
+    "animation_sources/shaman/idle/frames/shaman_idle_03.png"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "goblin",
+  "sourceReference": "tmp/production-ascii-enemy-pipeline/originals/goblin.png",
+  "rawImagegenSheet": "tmp/ImageGen_Monsters/goblin/goblin_imagegen_raw_3state_sheet.png",
+  "generator": "built-in image_gen",
+  "approvalStatus": "imagegen_preview_needs_visual_review"
+}

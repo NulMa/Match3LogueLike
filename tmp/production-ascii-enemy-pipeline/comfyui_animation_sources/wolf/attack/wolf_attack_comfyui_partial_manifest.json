@@ -1,0 +1,31 @@
+{
+  "id": "wolf",
+  "state": "attack",
+  "sourceReference": "originals/wolf.png",
+  "generator": "comfyui",
+  "workflow": "Z-Image Turbo + zimage_flat_color_v2.1, text-only identity prompt, 512 generation normalized to 768x512",
+  "frameSize": [
+    768,
+    512
+  ],
+  "comfyGenerationSize": [
+    512,
+    512
+  ],
+  "frameCountRequested": 4,
+  "frameCountGenerated": 1,
+  "motionType": "wolf_blade_pounce",
+  "motionConcept": "wolf scout crouches, pounces, slashes with the blue blade, and lands in recovery",
+  "identityPreserved": false,
+  "approvalStatus": "blocked_partial_sample_only",
+  "blockers": [
+    "768x512 reference-image workflow stalled during model loading for more than 13 minutes and exhausted RAM",
+    "lowvram fp8 text encoder workflow crashed with Windows access violation while loading UNET",
+    "512x512 text-only workflow generated frame 0 but frame 1 hit GPU OOM during VAE decode",
+    "cpu-vae retry crashed with Windows access violation while loading UNET"
+  ],
+  "contactSheet": "comfyui_animation_sources/wolf/attack/wolf_attack_comfyui_partial_contact.png",
+  "frames": [
+    "comfyui_animation_sources/wolf/attack/frames/wolf_attack_00.png"
+  ]
+}

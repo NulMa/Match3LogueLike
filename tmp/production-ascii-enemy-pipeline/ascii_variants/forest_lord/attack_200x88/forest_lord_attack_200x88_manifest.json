@@ -1,0 +1,8 @@
+{
+  "id": "forest_lord",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/forest_lord/attack/forest_lord_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/forest_lord_attack.json"
+}

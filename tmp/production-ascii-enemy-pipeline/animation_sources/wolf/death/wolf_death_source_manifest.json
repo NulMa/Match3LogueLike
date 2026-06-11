@@ -1,0 +1,28 @@
+{
+  "id": "wolf",
+  "sourceReference": "originals/wolf.png",
+  "redrawnPoseSheet": "animation_sources/wolf/death/wolf_death_redrawn_pose_sheet.png",
+  "contactSheet": "animation_sources/wolf/death/wolf_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "drawn_pose_death",
+  "motionConcept": "hand-drawn cute defeat with flinch, stumble, sitting pout, and sulky retreat poses",
+  "animatedParts": [
+    "full_body",
+    "head",
+    "ears",
+    "tail",
+    "arms",
+    "legs",
+    "dagger",
+    "expression"
+  ],
+  "method": "hand-drawn raster pose frames created before ASCII conversion; no source-image warping and no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/wolf/death/frames/wolf_death_00.png",
+    "animation_sources/wolf/death/frames/wolf_death_01.png",
+    "animation_sources/wolf/death/frames/wolf_death_02.png",
+    "animation_sources/wolf/death/frames/wolf_death_03.png"
+  ],
+  "approvalStatus": "wolf_drawn_pose_candidate"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "dragon_sorcerer",
+  "sourceReference": "originals/dragon_sorcerer.png",
+  "contactSheet": "animation_sources/dragon_sorcerer/attack/dragon_sorcerer_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "unapproved_pose_preview_attack",
+  "motionConcept": "attack animation with newly drawn poses per frame, generated from the original character reference",
+  "animatedParts": [
+    "full_body",
+    "pose",
+    "expression",
+    "equipment"
+  ],
+  "method": "unapproved pose preview imported before source policy correction; do not treat as final combat animation art",
+  "frames": [
+    "animation_sources/dragon_sorcerer/attack/frames/dragon_sorcerer_attack_00.png",
+    "animation_sources/dragon_sorcerer/attack/frames/dragon_sorcerer_attack_01.png",
+    "animation_sources/dragon_sorcerer/attack/frames/dragon_sorcerer_attack_02.png",
+    "animation_sources/dragon_sorcerer/attack/frames/dragon_sorcerer_attack_03.png"
+  ],
+  "unapprovedPoseSheet": "animation_sources/dragon_sorcerer/attack/dragon_sorcerer_attack_unapproved_pose_sheet.png",
+  "approvalStatus": "unapproved_preview_only"
+}

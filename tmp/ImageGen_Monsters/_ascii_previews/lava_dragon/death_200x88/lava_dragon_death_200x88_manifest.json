@@ -1,0 +1,8 @@
+{
+  "id": "lava_dragon",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/lava_dragon/lava_dragon_death_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lava_dragon_death.json"
+}

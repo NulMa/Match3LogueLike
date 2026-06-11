@@ -18,9 +18,24 @@ namespace Match3.Core
         {
             _pool = new UnityEngine.Pool.ObjectPool<T>(
                 createFunc,
-                obj => { obj.gameObject.SetActive(true);  onGet?.Invoke(obj); },
-                obj => { obj.gameObject.SetActive(false); onRelease?.Invoke(obj); },
-                obj => { UnityEngine.Object.Destroy(obj.gameObject); onDestroy?.Invoke(obj); },
+                obj =>
+                {
+                    if (obj == null) return;
+                    obj.gameObject.SetActive(true);
+                    onGet?.Invoke(obj);
+                },
+                obj =>
+                {
+                    if (obj == null) return;
+                    obj.gameObject.SetActive(false);
+                    onRelease?.Invoke(obj);
+                },
+                obj =>
+                {
+                    if (obj == null) return;
+                    UnityEngine.Object.Destroy(obj.gameObject);
+                    onDestroy?.Invoke(obj);
+                },
                 collectionCheck: true,
                 defaultCapacity: defaultCapacity,
                 maxSize: maxSize

@@ -1,0 +1,28 @@
+{
+  "id": "wolf",
+  "sourceReference": "originals/wolf.png",
+  "redrawnPoseSheet": "animation_sources/wolf/idle/wolf_idle_redrawn_pose_sheet.png",
+  "contactSheet": "animation_sources/wolf/idle/wolf_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "drawn_pose_idle",
+  "motionConcept": "hand-drawn wolf scout idle with ears, tail, head, and breathing pose changes",
+  "animatedParts": [
+    "full_body",
+    "head",
+    "ears",
+    "tail",
+    "arms",
+    "legs",
+    "dagger",
+    "expression"
+  ],
+  "method": "hand-drawn raster pose frames created before ASCII conversion; no source-image warping and no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/wolf/idle/frames/wolf_idle_00.png",
+    "animation_sources/wolf/idle/frames/wolf_idle_01.png",
+    "animation_sources/wolf/idle/frames/wolf_idle_02.png",
+    "animation_sources/wolf/idle/frames/wolf_idle_03.png"
+  ],
+  "approvalStatus": "wolf_drawn_pose_candidate"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "wolf_pack_leader",
+  "sourceReference": "originals/wolf_pack_leader.png",
+  "generatedReference": "animation_sources/wolf_pack_leader/idle/wolf_pack_leader_idle_reference.png",
+  "contactSheet": "animation_sources/wolf_pack_leader/idle/wolf_pack_leader_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "tail_ear_command_idle",
+  "motionConcept": "pack leader keeps a command pose while ears, hair, and tail sway",
+  "animatedParts": [
+    "tail",
+    "ears",
+    "hair"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/wolf_pack_leader/idle/frames/wolf_pack_leader_idle_00.png",
+    "animation_sources/wolf_pack_leader/idle/frames/wolf_pack_leader_idle_01.png",
+    "animation_sources/wolf_pack_leader/idle/frames/wolf_pack_leader_idle_02.png",
+    "animation_sources/wolf_pack_leader/idle/frames/wolf_pack_leader_idle_03.png"
+  ]
+}

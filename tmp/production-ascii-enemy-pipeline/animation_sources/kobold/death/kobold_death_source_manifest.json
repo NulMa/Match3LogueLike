@@ -1,0 +1,21 @@
+{
+  "id": "kobold",
+  "sourceReference": "originals/kobold.png",
+  "contactSheet": "animation_sources/kobold/death/kobold_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "kobold_scurry",
+  "motionConcept": "kobold squeaks and scurries backward",
+  "animatedParts": [
+    "axe",
+    "tail",
+    "dust"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/kobold/death/frames/kobold_death_00.png",
+    "animation_sources/kobold/death/frames/kobold_death_01.png",
+    "animation_sources/kobold/death/frames/kobold_death_02.png",
+    "animation_sources/kobold/death/frames/kobold_death_03.png"
+  ]
+}

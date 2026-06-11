@@ -1,0 +1,7 @@
+{
+  "id": "demon_king",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/demon_king/idle/demon_king_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/demon_king.json"
+}

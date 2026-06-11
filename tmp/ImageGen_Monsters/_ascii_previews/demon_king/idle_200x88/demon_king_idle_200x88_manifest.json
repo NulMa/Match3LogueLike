@@ -1,0 +1,8 @@
+{
+  "id": "demon_king",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/demon_king/demon_king_idle_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/demon_king.json"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "wolf",
+  "state": "death",
+  "sourceReference": "originals/wolf.png",
+  "generator": "comfyui",
+  "workflow": "Z-Image Turbo + zimage_flat_color_v2.1, TextEncodeZImageOmni text-only identity prompt",
+  "usesReferenceImage": false,
+  "frameSize": [
+    768,
+    512
+  ],
+  "comfyGenerationSize": null,
+  "perFrameGenerationSize": {
+    "wolf_death_00.png": [
+      576,
+      384
+    ],
+    "wolf_death_01.png": [
+      576,
+      384
+    ],
+    "wolf_death_02.png": [
+      576,
+      384
+    ],
+    "wolf_death_03.png": [
+      576,
+      384
+    ]
+  },
+  "frameCountRequested": 4,
+  "frameCountGenerated": 4,
+  "motionType": "wolf_cute_defeat_pose_v2",
+  "motionConcept": "clear cute defeat: hit stun, knockback, sitting collapse, tiny sulking retreat",
+  "identityPreserved": false,
+  "approvalStatus": "comfyui_generated_needs_visual_review",
+  "blockers": [],
+  "contactSheet": "comfyui_animation_sources/wolf/pose_v2/death/wolf_death_comfyui_contact.png",
+  "frames": [
+    "comfyui_animation_sources/wolf/pose_v2/death/frames/wolf_death_00.png",
+    "comfyui_animation_sources/wolf/pose_v2/death/frames/wolf_death_01.png",
+    "comfyui_animation_sources/wolf/pose_v2/death/frames/wolf_death_02.png",
+    "comfyui_animation_sources/wolf/pose_v2/death/frames/wolf_death_03.png"
+  ],
+  "negativePrompt": "different character, wrong species, pure animal, wolf beast, animal-only mascot, no human girl features, missing sword, missing large wolf ears, missing fluffy tail, wrong hair color, black hair, blue hair, different outfit, realistic proportions, photorealistic, 3d render, western comic, heavy sketch lines, messy brush strokes, noisy texture, complex background, scenery, extra characters, duplicate character, cropped body, cropped sword, cropped tail, cropped ears, close-up portrait, off-frame weapon, bad anatomy, broken limbs, extra arms, extra legs, malformed hands, distorted face, asymmetrical eyes, overly sexualized outfit, gore, blood, text, logo, watermark, signature, frame border, low resolution, blurry, standing still, same pose as previous frame, idle pose during attack, attack pose during defeat, portrait crop, only head and shoulders, tiny body, huge empty space, inconsistent costume, different face, extra sword, missing sword, unreadable action, weak silhouette, stiff doll pose",
+  "framePrompts": [
+    "Animation keyframe for a compact chibi wolf scout enemy in a mobile game. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, short blue sword, fluffy gray tail, black boots. Do not redesign the character between frames. Use a plain white background and a full-body landscape game-sprite composition. The pose must read as a black silhouette first, with a clear action line and clear spacing between head, sword, tail, arms, and legs. Keep the character fully inside frame, no crop. Flat color, clean cel-shaded anime mobile game asset, limited palette, no scenery, no text. Frame 0 of 4 defeat hit stun. She is struck and surprised: body leaning sharply backward, ears vertical, tail puffed, sword slipping downward, small star or impact mark allowed. This is not a neutral stance.",
+    "Animation keyframe for a compact chibi wolf scout enemy in a mobile game. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, short blue sword, fluffy gray tail, black boots. Do not redesign the character between frames. Use a plain white background and a full-body landscape game-sprite composition. The pose must read as a black silhouette first, with a clear action line and clear spacing between head, sword, tail, arms, and legs. Keep the character fully inside frame, no crop. Flat color, clean cel-shaded anime mobile game asset, limited palette, no scenery, no text. Frame 1 of 4 defeat knockback. She tumbles backward diagonally toward screen-left, one foot in the air, arms flailing, sword almost dropped, ears flattened, tail curled tight. Strong off-balance silhouette.",
+    "Animation keyframe for a compact chibi wolf scout enemy in a mobile game. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, short blue sword, fluffy gray tail, black boots. Do not redesign the character between frames. Use a plain white background and a full-body landscape game-sprite composition. The pose must read as a black silhouette first, with a clear action line and clear spacing between head, sword, tail, arms, and legs. Keep the character fully inside frame, no crop. Flat color, clean cel-shaded anime mobile game asset, limited palette, no scenery, no text. Frame 2 of 4 defeat collapse. She has fallen into a seated pout on the ground, knees up, sword lying beside her, ears drooping, tail wrapped around her body. Full body low in the frame.",
+    "Animation keyframe for a compact chibi wolf scout enemy in a mobile game. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, short blue sword, fluffy gray tail, black boots. Do not redesign the character between frames. Use a plain white background and a full-body landscape game-sprite composition. The pose must read as a black silhouette first, with a clear action line and clear spacing between head, sword, tail, arms, and legs. Keep the character fully inside frame, no crop. Flat color, clean cel-shaded anime mobile game asset, limited palette, no scenery, no text. Frame 3 of 4 defeat end. Small sulking retreat pose: she turns partly away while sitting or crawling back, sword left on the ground or dragged behind, ears down, tail trailing. No gore, no dramatic death, cute defeated mood."
+  ]
+}

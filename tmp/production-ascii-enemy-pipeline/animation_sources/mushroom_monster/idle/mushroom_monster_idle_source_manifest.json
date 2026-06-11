@@ -1,0 +1,22 @@
+{
+  "id": "mushroom_monster",
+  "sourceReference": "originals/mushroom_monster.png",
+  "generatedReference": "animation_sources/mushroom_monster/idle/mushroom_monster_idle_reference.png",
+  "contactSheet": "animation_sources/mushroom_monster/idle/mushroom_monster_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "cap_spore_bob",
+  "motionConcept": "mushroom cap bobs and tiny spore-like edges pulse outward",
+  "animatedParts": [
+    "cap",
+    "glow_eyes",
+    "robe"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/mushroom_monster/idle/frames/mushroom_monster_idle_00.png",
+    "animation_sources/mushroom_monster/idle/frames/mushroom_monster_idle_01.png",
+    "animation_sources/mushroom_monster/idle/frames/mushroom_monster_idle_02.png",
+    "animation_sources/mushroom_monster/idle/frames/mushroom_monster_idle_03.png"
+  ]
+}

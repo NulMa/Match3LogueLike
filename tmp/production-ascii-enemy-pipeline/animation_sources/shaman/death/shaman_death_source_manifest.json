@@ -1,0 +1,21 @@
+{
+  "id": "shaman",
+  "sourceReference": "originals/shaman.png",
+  "contactSheet": "animation_sources/shaman/death/shaman_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "shaman_ritual_fumble",
+  "motionConcept": "shaman fumbles the ritual and cries under the headdress",
+  "animatedParts": [
+    "headdress",
+    "staff",
+    "tears"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/shaman/death/frames/shaman_death_00.png",
+    "animation_sources/shaman/death/frames/shaman_death_01.png",
+    "animation_sources/shaman/death/frames/shaman_death_02.png",
+    "animation_sources/shaman/death/frames/shaman_death_03.png"
+  ]
+}

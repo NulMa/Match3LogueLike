@@ -1,0 +1,8 @@
+{
+  "id": "lizardman",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/lizardman/death/lizardman_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/lizardman_death.json"
+}

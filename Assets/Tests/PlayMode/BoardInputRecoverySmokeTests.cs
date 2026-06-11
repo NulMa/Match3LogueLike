@@ -31,7 +31,7 @@ namespace Match3.Tests
         }
 
         [UnityTest]
-        public IEnumerator FullSwapCountAfterTurnEndReopensBoardInputWithoutBlockingUi()
+        public IEnumerator TurnEndAndFullSwapCountDoNotBlockUiRaycasts()
         {
             EventBus.Clear();
             UiSmokeTestDriver.EnsureEventSystem("BoardInputRecoverySmokeEventSystem");
@@ -41,7 +41,6 @@ namespace Match3.Tests
 
             board.gameObject.SetActive(true);
 
-            SetPrivateField(board, "_isProcessing", true);
             SetPrivateField(board, "_isDragging", true);
             SetPrivateField(board, "_swapsRemaining", 1);
 
@@ -62,13 +61,12 @@ namespace Match3.Tests
             Canvas.ForceUpdateCanvases();
 
             Assert.AreEqual(3, GetPrivateField<int>(board, "_swapsRemaining"));
-            Assert.IsFalse(GetPrivateField<bool>(board, "_isProcessing"));
             Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
             Assert.AreSame(button.gameObject, UiSmokeTestDriver.RaycastButton(canvas, button));
         }
 
         [Test]
-        public void FullSwapCountClearsStaleGameplayInputBlockers()
+        public void FullSwapCountDoesNotClearGameplayInputBlockersOrProcessing()
         {
             EventBus.Clear();
 
@@ -88,9 +86,8 @@ namespace Match3.Tests
                 SwapsPerTurn = 3,
             });
 
-            Assert.AreEqual(0, GetPrivateField<HashSet<string>>(board, "_inputBlockers").Count);
-            Assert.IsFalse(GetPrivateField<bool>(board, "_isProcessing"));
-            Assert.IsFalse(GetPrivateField<bool>(board, "_isDragging"));
+            Assert.AreEqual(1, GetPrivateField<HashSet<string>>(board, "_inputBlockers").Count);
+            Assert.IsTrue(GetPrivateField<bool>(board, "_isProcessing"));
         }
 
         [Test]

@@ -1,0 +1,22 @@
+{
+  "id": "treant",
+  "sourceReference": "originals/treant.png",
+  "generatedReference": "animation_sources/treant/idle/treant_idle_reference.png",
+  "contactSheet": "animation_sources/treant/idle/treant_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "moss_leaf_sway",
+  "motionConcept": "moss cloak and branch edges sway while the trunk body stays rooted",
+  "animatedParts": [
+    "moss",
+    "branches",
+    "leaves"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/treant/idle/frames/treant_idle_00.png",
+    "animation_sources/treant/idle/frames/treant_idle_01.png",
+    "animation_sources/treant/idle/frames/treant_idle_02.png",
+    "animation_sources/treant/idle/frames/treant_idle_03.png"
+  ]
+}

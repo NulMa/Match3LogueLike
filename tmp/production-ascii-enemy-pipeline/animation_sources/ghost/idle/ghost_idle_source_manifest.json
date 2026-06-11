@@ -1,0 +1,22 @@
+{
+  "id": "ghost",
+  "sourceReference": "originals/ghost.png",
+  "generatedReference": "animation_sources/ghost/idle/ghost_idle_reference.png",
+  "contactSheet": "animation_sources/ghost/idle/ghost_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "float_fade",
+  "motionConcept": "transparent body floats up and down with a soft fade pulse",
+  "animatedParts": [
+    "body",
+    "wisp_tail",
+    "aura"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/ghost/idle/frames/ghost_idle_00.png",
+    "animation_sources/ghost/idle/frames/ghost_idle_01.png",
+    "animation_sources/ghost/idle/frames/ghost_idle_02.png",
+    "animation_sources/ghost/idle/frames/ghost_idle_03.png"
+  ]
+}

@@ -1,0 +1,359 @@
+--- frame 0 lizardman attack 200x88 ---
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                              --------------                                                                                            
+                                                                                         ------------------------                                                                                       
+                                                                 |-                  ---------&&WWWMMMMMWWW&8-------                                                                                    
+                                                                 |-\               //---&WMMMWWWWWWWWWWWWWWWWMMMW8---\                                                                                  
+                                                                  |\\            //--&MWWWWWWWWWWWWWWWWWWWWW&WWWWWMM8-\\                                                                                
+                                                                  ||\\          //-WMWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWM8\\                                                                               
+                                                                  ||8\\        //WMWWWWWWWWWWWWWWWWWW&&WWWWWWWWWWWWW&WWW\\                                                                              
+                                                                  ||%8\\      //MWWWWWWWWWWWWWWWWWWWWW&WWWWWWWWWWWWWWWWWM\\                                                                             
+                                                                  ||%B8\\\   //MWWWWWWWWWWWWWWWWWWWW&&WWWWWWWWWWWWWWWWWWWW\\                                                                            
+                                                                  ||8%B8\\| |/8WWWWWWWWWWWWWWWWWW&W&--8WWWWWWWWWWWWWWWWW&W|\                                                                            
+                                                                  ||--B%8/| ||MWWWWWW&-WWWWWWWWW&&&//\\-WWWWWWWWWWWWWWWWWW&||                                                                           
+                                                                   \---%||  ||W&&WWW&/-\WWWWWWWWWW||CL\\\&&WWW&WWWWWWWWWWWW||                                                                           
+                                                                      |||\\ ||W&&WW8//L\\WWW&WWWW&/|mmZZ\--8&&WWWWWWWWWWWWW||                                                                           
+                                                                      ||B\\ ||W&WW&//ZZO\\-&WW&WW&//LLCLL--\--&WWW&&&WWWWWW|\                                                                           
+                                                                      \\$8\\\\M&W&//JJJJU\\\-8&WW||YJC-----CL|\MWWW&W&&&WWW&\\                                                                          
+                                                                       \\@|| \\MW||L-O-----Zq----/|dkka-------a#&WWWW----&WW&\\\                                                                        
+                                                                        \\||  \|MW\bk\|-----|/----//-\\|8888%8b&WWWW|/---\WM##--\\|                                                                     
+                                                                         \\|   |&W|||\\\88&%||LCJ-JJXv\\-%%8&*#&WWW&|\-JX\\------||                                                                     
+                                                                          \$\ /|&W&\\\|\\--//JLLLLCCCJY\\-haak#WWWW&b#\\m-------                                                                        
+                                                                           \\-\--8&W\\-L----J0JCCCCCCLLC\\khkb#WWWWM\dd\|/                                                                              
+                                                                           \\\/-\\W&|qd|CJJJCCL0QQCCCLCCJJ0wm||WWW--88-/||                                                                              
+                                                                            \|\  \\MW\|\---CLUJLLLCCCJ-J---wp/MM8--------/                                                                              
+                                                                            \\\   \\&|--#a/---pZQQCC/--||---\|--//                                                                                      
+                                                                             \$\   \-//------\\/-CJ///||\\  |-//                                                                                        
+                                                                              \\\   --/      ///---//$||------------                                                                                    
+                                                                              \|\        -//--/$$---$$|\------------\\        ------\|                                                                  
+                                                                              ||\----------|----\$$-$$$---$B%%%%%%%@-\\     //-/@@////                                                                  
+                                                                              |\\-\ZZmmZ-----|\\\-----$$$@BB@@@@B@@B%$\\   //b/---/                                                                     
+                                                                              \\\$|-------- //LC-----\|$@@BB@@@@@@@@@%||   |||/                                                                         
+                                                                                \\|        /--JLLLLLC||$@@@@@@B@@@@@@B$||  |-||                                                                         
+                                                                                 \\\       /-\\UCCJ-//$@@@@@@BB@@@@@@B$|   |||\                                                                         
+                                                                                  \\\     /|$$\\----/$$@BBBBBB@@@@@@@8//   \\-|\                                                                        
+                                                                                  \\\    /|$|--$W|$$--$$$%BBBBBBBBB%%///    \\0\\                                                                       
+                                                                                   \\\   |--|/------/\----@%B%%%%%@--//      \|Q\\                                                                      
+                                                                                   \\\   --\\C0L//-\-C--\\-\BBBB----/         ||Q\\                                                                     
+                                                                                    \$\    ||-QQ||  \------\@B%|||            |/J\|                                                                     
+                                                                                     \\\   ||||L||   \\|$||\\%88\\\-         //--||                                                                     
+                                                                                     \\\    \-QQ||     \--LJ\\8&&%------------##8//                                                                     
+                                                                                      \\\   ||L0|       \\CL|-------o*-----/M---//                                                                      
+                                                                                      \\\|  ||Q|/        \\U|/------------------                                                                        
+                                                                                       \-|  |--//         \\/|     ----------                                                                           
+                                                                                        --  ---            --                                                                                           
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+
+--- frame 1 lizardman attack 200x88 ---
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                               ----                                                                                                                                     
+                                                               ///-\                  --------------------                                                                                              
+                                                               ||||\\            -----------------------------                                                                                          
+                                                               |||||\         --------8WWMMMWWWWMWMMMMMWW&-------                                                                                       
+                                                              ||||$8|\      /--/---WWWWWWWWWWWWWWWWWWWWWWWWWMM8---\-                                                                                    
+                                                              /|||@B@\\    ////-&WMWWWWWWWWWWWWWWWWWWWWWWWWWWWWMW8-\\                                                                                   
+                                                              //||BB%|\  -////8WWWW&WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWM8\\                                                                                  
+                                                              |//|%BB%\\---//WWWWWWWWWWWWWWWWWWWWWW&&WWWWWWWWWWWWWWWW\\                                                                                 
+                                                              \-|\-B%B-|\///WWWWWWWW&WWWWWWWWWWWWWW&&WWWWWWWWWWWWW&WWW\\                                                                                
+                                                              --\\-\B|/-u//WWWWWWW&8WWWWWWWWW&&&&&WWWW&WWW&WWWWWWWWWWW|\                                                                                
+                                                                ||\|$||z|/%W&&WWW8--&WWWWWWWW&&&//-\WWWWWWWWWWWWWWWWWWM||                                                                               
+                                                                ||||B|\|||W&&&W&//-\|WW&&WW&W&&///\\8WWWWWWWWWWWWWWWWWW||                                                                               
+                                                                ||||$@||||W&WW&//ZmZ\8W&&&&W&&8/|0Q\\&&WWWWWWWWWWWWWWWW||                                                                               
+                                                                |\|\|@||||W&&&//CLLQ\\\8W&&&W&//mmZm\\-&W&&WWWWWWWWWWWM||                                                                               
+                                                                 \\|\$|||\%W&||LL----Y|\-8WWW|/YJJJJL-\\-8WWWWW&WWWWWWM||                                                                               
+                                                                  \|\\|||\|WW#kak------m---88|0mZ-----JJ|\&WW&&&&WWWWW8|                                                                                
+                                                                  |||\\|v/|&W||-\|B%%%\|/----/w-\/-------k*&WWWW&&WWWW8|                                                                                
+                                                                   |/|\\||BW&8|\u\\%%%//CLJJ--Y-\|@8%%%B%h&&&WW&---&WWM|\                                                                               
+                                                                   |z|$|--\|&&h\-Y\---/JLLLLCCCYc\\%%88&a#&W&W8//--\&WWM\\\                                                                             
+                                                "^^^"""""          |L|\|-\\|WW|ph|/---J0JCCCCCCLCY\\ho*hM&WWW&||-JY\\%WWW-\\|                                                                           
+                                                `                  |||\\/\|\&W|\ZUJCJCLC00QLCCCCCL|\kkkb#WWWWWdW\|O--------/|                                                                           
+                                                                    |/|||\|\\M#-a\-0OQUJLL0LCCCCCCJCmpw|&WWMW*wb\|//  ----                                                                              
+                                                                    |/||| \\\-|-\-----\p0QLCCL--C--mmZ/#MW----B-/||                                                                                     
+                                                                    |C|$|  ----/ --   ||-0LJ//-||/\\\|B-----------|                                                                                     
+                                                                    |\|\|\-        ---//-\--//|/|\  |\----                                                                                              
+                                                                   ||\|\\----------/--/$$\---$||U-----\\\                                                                                               
+                                                                   |\|||/|-ZZmmmww-----\|$$$$$|\----------\\                                                                                            
+                                                                    \|||$|----------||\\----$$$$-$@@BBBBB$-\\                                                                                           
+                                                                     |/|\|         //LCJ---\\$$$@BB@@@@@@B%B\\   ----------\|                                                                           
+                                                                     |||\|       /--ULLQLLLY||$@@@@@@@@@@@@B@|| //-//@--$////                                                                           
+                                                                      |f|||     //-\\UCJJ--//$@@@@@@@@@@@@@@B||-///Z------                                                                              
+                                                                      |v|||    //$--\\------$$@@@@@@@@@@@@@@@||-)//|/                                                                                   
+                                                                      |J|$| ^ ||$|/--@B/-$$$@@BBBB@@@@@@@@@8///|||-||                                                                                   
+                                                                      |||\|   \-\/|L------\\-$BBBBBB@@@@B%%-// \|||||                                                                                   
+                                                                      |||\||    |QQ0Q|/-\Q\----@%B%%%%%%@--//  \|\\/\                                                                                   
+                                                                       |/|||   ||\|Q0// \\LXXY\\@@BB@-----/     |{\0|\                                                                                  
+                                                                       |U|$|   ||-|L|/   \\/-\J\|BB@|/---       |t||0\                                                                                  
+                                                                       |||\|   ||-Q|/     \|-/|||%%%||\         ||/|L||                                                                                 
+                                                                       |\|\||  ||L0//      \--L||%&8%--\\      /--/--||                                                                                 
+                                                                        --\-|  |\-//       \|CLJ\--%8&%-\\----------W/|                                                                                 
+                                                                           -  |\--/         \|J|---------p----//&W--//                                                                                  
+                                                                                            \\-//  -----------------                                                                                    
+                                                                                             --          --------                                                                                       
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+
+--- frame 2 lizardman attack 200x88 ---
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                             ---------------------                                                                      
+                                                                                                       -------------------------------                                                                  
+                                                                                                    --------8&WMMMMMMMMMMMWW8----\----\\                                                                
+                                                                                                  /----&WWWMWWWWWWWWWW&&WWWWWWMW8-\\\-{-\\                                                              
+                                                                                                //--W#MWWWWWWWWWWWWWWWWWWWWWWWWWWM&-\\-[}\\                                                             
+                                                                                              //--MMWWWWWWWWWWWWWWWWWWWWWWWWWWWW&&WM8\\\]]--                                                            
+                                                                                             //-MWWWWWWWWWWWWWWWW&&WWWWWWWWWWWWWWWW&WM\\\---\                                                           
+                                                                                            //&MWWWWWWWWWWWWWWWWWWW&WWWWW&WWWWWWWWWWWWM\\\UX\\                                                          
+                                                                                           //&WWWWWWWWWWWWWWWWW&W&&&W&WWWWWWWWWWWWWWWWWM\\vXz|\                                                         
+                                                                                   -   "-  /|M&WWWWWWWWWWWWWWW&&&/--8WWWWWWWWWWWWWWWWWWW8\|UzU\                                                         
+                                                                                  |/\\ |--/|8WWWWWW&WWWWWWWWW&&&8|-\\-W&&WWW&WWWWWWWWWWWW|\nYY|\                                                        
+                                                                                   |-\\-/-/|&WWWWWWW&WMWWWWWWW&&8|CLL\\--88&&WWW&&&&WWWWW&\\-vX-\\                                                      
+                                                                                  ||B@--\c||&WWWWWW&--&MWW&W&W&&&|ZmmO-------&WWW&&&&&&&WW&-\\-------                                                   
+                                                                                  ||@88||v||&&&&WW&//\\&&W&&&WW&&||LJJUUYYJQm|M&WWWWW----8WM&---\|n--||                                                 
+                                                                                   \--@||f\|8&&&W&|/OZ----%8&&WW&||J---------Mo&&WW&|/---\\8----//---/                                                  
+                                                                                   --\|\\\/\\M&WW&//0QLJ--\\---88|-kk-|--%%8%&b8WWW&||-LU|---------                                                     
+                                                                                     |\|-\-\\\WW&||YUJ-----qp-----|//-\\-%%%8#*&WWWWMb%\-q/--//                                                         
+                                                                                      \\-B\\-\\&W&\-bka-----\|UJ---CJYc\\---aak#WWWWM\p-\|-vX||\                                                        
+                                                                                       \\\-\|-\-8W&\|-\\@88&||JLLLLCCCCJY\\-hhd*WWWWW&&8-/|/--/||                    ,""^                               
+                                                                                         \--\ -\|&WW\\v\\---//CLLCCCCCCLLLL\-qO|&WM----------                                                           
+                                                                                           \\\  |\8W%\\\JQ---UQLCQQQCCCCCJL--w|MM#-/---//                                                               
+                                                                                            \\\-\--\WW\bk|JJCLJJL0LQCCCL--|----\-//  \-/             -------\|                                          
+                                                                                             \\\| \\-WM\p|---C0QLQOL0CC|/\|||  \-|-----------     /----|\C-//                                           
+                                                                                              \\\  \\\-8\-##o|/---J--U/|||\----//-------------\ //----//---/                                            
+                                                                                               \\\\  \\\/|----/- ||----/$|\-------@BBB@$-\\-J-\-/|//--//                                                
+                                                                                                \\\\ \\--//  -_-///\$--/$$----$%%BB@BBBBB$\\\JJj|0| ||||                                                
+                                                                                                 \\\\  \||   ///|$--\\$---$$$$BBBBB@BBB@@@%\\xQx\Z|\ |j\\                                               
+                                                                                                  \\\\-//------L---\\-------$@BBB@BBBBB@@@@@||U\||M\\|\J\\                                              
+                                                                                                   ||---LQ-00-----|0J--JJ-\|$@BBBBBBBB@BB@@%||cLz\--\\;\-\\\                                            
+                                                                                                   |\\\\/---|/---|/JLQLLLL||$@BBBBBBBBB@B@@%||zJC/-\\-\\\\j\\                                           
+                                                                                                    --\/| -\-|   //\--JC--//$$@BBBBBBBBBBB%$/|JJ//  \\O\|-\t\|                                          
+                                                                                                       \$\  \O\  ||-\\--/---$$$@BBBBBBB%%B-//U-//    \||| |/||                                          
+                                                                                                        \$\  \O\/|$@--B8\-//\-----@BB%%%----Y///     ||\| //||                                          
+                                                                                                         \$\  \\/|-|/------------\--@BB|||||||\      /|\|-/z||                                          
+                                                                                                          \\\  \|---|QQL|| \---L--C\\B%%\----------//-*M|\zc/|                                          
+                                                                                                           \\\  \-\\|-QQ||   -\\|||Y\\%&8----\\-----|\-//---//                                          
+                                                                                                            \\\\ \\||$|LO|     \---LJ\\-----/--q------------                                            
+                                                                                                             \\\\ \\\-mQ0||      \-QCC-----------------                                                 
+                                                                                                              \\\\ \\-\0Q||       \\-Q||                                                                
+                                                                                                               \\\\ \\\LQ||         \-/|                                                                
+                                                                                                                \\||  |--/|                                                                             
+                                                                                                                  -/  \--                                                                               
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+
+--- frame 3 lizardman attack 200x88 ---
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                   ---------                                                                                            
+                                                                                            -----------------------                                                                                     
+                                                                                        ---------88&&WWWWW&88---------                                                                                  
+                                                                   /-                 /----8WMMMWWWWWWWWWWWWWWWMMW&----\                                                                                
+                                                                   |-\              //--WMWWWWWWWWWWWWWWWWWWW&&WWWWWMW--\\                                                                              
+                                                                   ||\\           //-8MWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW-\\                                                                             
+                                                                   ||B\\\        //-MWWWWWWWWWWWWWWWWW&&WWWWWWWWWWWWWW&WW&\\                                                                            
+                                                                    |$8\\\      //&WWWWWWWWWWWWWWWWWWWW&&WWWWW&WWWWWWW&WWWW\\                                                                           
+                                                                    ||%%\\\    //&WWWWWWWWWWWWWWWWWWWW&&WW&WWW&WWWWWWWWWWWW&\\                                                                          
+                                                                    ||%B%\\\   /|W&WWWWWW&WWWWWWWWW&W&--8WWWWWWWWWWWWWWWWWWW|\|                                                                         
+                                                                    ||%%%8@\| ||&WWWWWW&8WWWWWWWWW&&&|/\\8WWWWWWWWWWWWWWWWWW&||                                                                         
+                                                                     \---%%/| ||WW&WWW&--&WWWWWW&&&&8|CL\\\&&WWWWWWWWWWWWWWWW||                                                                         
+                                                                     ---\|||  ||W&&&W&//J\&WW&&&&W&&||ZmZZ\--88&WWWWWWWWWWWWW||                                                                         
+                                                                        ||%\\-||W&WWW//Om\\-8&WW&W&&|/0QQQQ--\--8&WW&&&&WWWWW|\\                                                                        
+                                                                        |\||\-||M&WW&//0QQ-\\-%8&WW&||UUJ----JC||M&&&&W&8&&WWW\\\                                                                       
+                                                                         \\8\\~\\W&&||UJJ--JU0|---8%|Zbbk-------**&&WW&----&&WW--\-                                                                     
+                                                                         \\\/||-\\M&|-kkh-----\/----/|/-\|B%8%%Boo8WWW8|/--\\WWMW--\||                                                                  
+                                                                          \\-|| \||M8||-\|%%88||JJJ--CYc|\\%%%8/o&&WWW||-0UX\------//                                                                   
+                                                                            \\\\ ||W&|\\|\\-%-/|CQLLCLCJUX\--aohaWWWW&#b%\--/-----                                                                      
+                                                                             \\\/|-&W8\\\X\----LQCCCCCCLLLU\\khbhMWWWW|qd-||                                                                            
+                                                                             \\-\--\%&#kb-|--UJLLLQQLCCCLCCC\Zqm|WWWW--B--/|||                                                                          
+                                                                              \\|| \\WW\qq|JCJCJJQQ0QCCCJUC--Owp/WM---------/                                                                           
+                                                                               \$\\ \\&WM-\-Zm--ZO0LLLCL--|/---\B--//                                                                                   
+                                                                                \\\  \\-|----/----L-QJU//||\|  |-//                                                                                     
+                                                                                \\\\  -\-/--    ||/---//$||----/-------              - --                                                               
+                                                                                 \$\     -    /--/$$---/$|\------------\\        ------|||                                                              
+                                                                                  |\\---------/|---\$$$$$$---$@BB%%%%%B--\\    //-B--///                                                                
+                                                                                 ||\--------m----\\\-----$$$@BB@@@@@@@BBB\\\  |/m//---                                                                  
+                                                                                 |\\$|--------- ||C-----\\$@@@@@@@@@@@@@@@\|  ||||                                                                      
+                                                                                  -\\||---     //JQLCCLL||$@@@@@@@@@@@@@@@||| ||\\|                                                                     
+                                                                                    \\\|      //\\UCLCJ//|$@@@@@@B@@@@@@@B||| ||W|\                                                                     
+                                                                                     \\\      /|$\\----//$$@BBBB@@@@@@@@%$/|   \\/\\                                                                    
+                                                                                     \\\\    /|$--$\-/-$-$$$BBBBB@B@@@B%$//     \\0\\                                                                   
+                                                                                      \\\\  ||-||------/-\---$@BB%%%%B--//       \|0\\                                                                  
+                                                                                       \\\  |---|QQC/---m---\\-@BBBB---/-         |Q0\\                                                                 
+                                                                                       \\\\    \--0Q|| \\----L\\@BB|||            |--\||                                                                
+                                                                                        \\\\   ||||Q||   \\|$||\\%%%\----       ///--|||                                                                
+                                                                                         \\\   |\-Q0||    \\--LJ\\8&&-------------*M-//                                                                 
+                                                                                         \\\\   \|QO|      \\\CL\--------a----q\\---//                                                                  
+                                                                                          \\\\  ||C||       \\\U|/------------------                                                                    
+                                                                                           \-|  |\-//         \\/|      -------                                                                         
+                                                                                            --  \---           --/                                                                                      
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        

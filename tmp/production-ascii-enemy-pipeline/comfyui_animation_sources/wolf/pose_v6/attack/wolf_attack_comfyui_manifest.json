@@ -1,0 +1,55 @@
+{
+  "id": "wolf",
+  "state": "attack",
+  "sourceReference": "originals/wolf.png",
+  "generator": "comfyui",
+  "workflow": "Z-Image Turbo + zimage_flat_color_v2.1, TextEncodeZImageOmni text-only identity prompt",
+  "usesReferenceImage": false,
+  "frameSize": [
+    768,
+    512
+  ],
+  "comfyGenerationSize": [
+    576,
+    384
+  ],
+  "perFrameGenerationSize": {
+    "wolf_attack_00.png": [
+      576,
+      384
+    ],
+    "wolf_attack_01.png": [
+      576,
+      384
+    ],
+    "wolf_attack_02.png": [
+      576,
+      384
+    ],
+    "wolf_attack_03.png": [
+      576,
+      384
+    ]
+  },
+  "frameCountRequested": 4,
+  "frameCountGenerated": 4,
+  "motionType": "wolf_blade_pounce_pose_v6",
+  "motionConcept": "non-loop four-key pounce slash: coiled start, extreme crouch, slash impact, low follow-through",
+  "identityPreserved": false,
+  "approvalStatus": "comfyui_generated_needs_visual_review",
+  "blockers": [],
+  "contactSheet": "comfyui_animation_sources/wolf/pose_v6/attack/wolf_attack_comfyui_contact.png",
+  "frames": [
+    "comfyui_animation_sources/wolf/pose_v6/attack/frames/wolf_attack_00.png",
+    "comfyui_animation_sources/wolf/pose_v6/attack/frames/wolf_attack_01.png",
+    "comfyui_animation_sources/wolf/pose_v6/attack/frames/wolf_attack_02.png",
+    "comfyui_animation_sources/wolf/pose_v6/attack/frames/wolf_attack_03.png"
+  ],
+  "negativePrompt": "different character, wrong species, pure animal, wolf beast, animal-only mascot, no human girl features, missing sword, missing large wolf ears, missing fluffy tail, wrong hair color, black hair, blue hair, different outfit, realistic proportions, photorealistic, 3d render, western comic, heavy sketch lines, messy brush strokes, noisy texture, complex background, scenery, extra characters, duplicate character, cropped body, cropped sword, cropped tail, cropped ears, close-up portrait, off-frame weapon, bad anatomy, broken limbs, extra arms, extra legs, malformed hands, distorted face, asymmetrical eyes, overly sexualized outfit, gore, blood, text, logo, watermark, signature, frame border, low resolution, blurry, changed skin tone, dark skin, tan skin, gray face, shadowed face, changed eye color, changed hair color, missing peach face, missing silver hair, missing yellow eyes, missing black outfit, missing gold trim, missing blue sword, missing large wolf ears, missing fluffy gray tail, full animal body, realistic wolf, multiple characters, two characters, duplicate character, duplicate poses, pose sheet, sprite sheet, turnaround sheet, character lineup, reference sheet, comparison sheet, black silhouette copy, shadow clone, thumbnail grid, panels, comic panel, four poses in one image, contact sheet, extra body, extra head, extra sword, same pose as previous frame, returning to first frame, loop end identical to start, stiff standing pose, standing still during attack, neutral pose during defeat, weak action, unclear pose, huge portrait head, cropped feet",
+  "framePrompts": [
+    "Create exactly one single full-body chibi wolf scout enemy sprite keyframe on a plain white background. Preserve the original wolf.png design identity exactly: light peach face and hands, large golden yellow eyes, silver gray layered bob hair with a curled forelock and black hairpin accents, huge dark navy-black triangular wolf ears with pale gray inner fur, compact black rogue battle outfit with small gold trim and belts, one short blue-steel sword with gold guard, black boots, and one large fluffy gray tail. Keep the same cute confident wolf-girl species and palette; do not redesign her into a different costume, a pure animal, or a dark-skinned variant. Use clean flat cel shading, crisp readable game-sprite shapes, generous padding, no scenery, no text, no extra character. Attack frame 0 of 4. Coiled start, not default standing: character placed left of center, body leaning forward, knees bent, sword low behind her to screen-left, tail high for balance, eyes narrowed.",
+    "Create exactly one single full-body chibi wolf scout enemy sprite keyframe on a plain white background. Preserve the original wolf.png design identity exactly: light peach face and hands, large golden yellow eyes, silver gray layered bob hair with a curled forelock and black hairpin accents, huge dark navy-black triangular wolf ears with pale gray inner fur, compact black rogue battle outfit with small gold trim and belts, one short blue-steel sword with gold guard, black boots, and one large fluffy gray tail. Keep the same cute confident wolf-girl species and palette; do not redesign her into a different costume, a pure animal, or a dark-skinned variant. Use clean flat cel shading, crisp readable game-sprite shapes, generous padding, no scenery, no text, no extra character. Attack frame 1 of 4. Extreme anticipation: body very low and compressed near the ground, torso twisted backward, sword pulled far behind the shoulder, ears swept back, tail stretched opposite the sword.",
+    "Create exactly one single full-body chibi wolf scout enemy sprite keyframe on a plain white background. Preserve the original wolf.png design identity exactly: light peach face and hands, large golden yellow eyes, silver gray layered bob hair with a curled forelock and black hairpin accents, huge dark navy-black triangular wolf ears with pale gray inner fur, compact black rogue battle outfit with small gold trim and belts, one short blue-steel sword with gold guard, black boots, and one large fluffy gray tail. Keep the same cute confident wolf-girl species and palette; do not redesign her into a different costume, a pure animal, or a dark-skinned variant. Use clean flat cel shading, crisp readable game-sprite shapes, generous padding, no scenery, no text, no extra character. Attack frame 2 of 4. Main impact: explosive lunge to screen-right, body stretched horizontally, one foot off the ground, blue sword cutting a wide bright diagonal slash arc, hair and tail streaming backward. This is the largest silhouette change.",
+    "Create exactly one single full-body chibi wolf scout enemy sprite keyframe on a plain white background. Preserve the original wolf.png design identity exactly: light peach face and hands, large golden yellow eyes, silver gray layered bob hair with a curled forelock and black hairpin accents, huge dark navy-black triangular wolf ears with pale gray inner fur, compact black rogue battle outfit with small gold trim and belts, one short blue-steel sword with gold guard, black boots, and one large fluffy gray tail. Keep the same cute confident wolf-girl species and palette; do not redesign her into a different costume, a pure animal, or a dark-skinned variant. Use clean flat cel shading, crisp readable game-sprite shapes, generous padding, no scenery, no text, no extra character. Attack frame 3 of 4. Committed follow-through end: character lands on the right side in a low crouch, sword extended past the target and angled down, tail overshoots forward, body still leaning. Do not return to frame 0."
+  ]
+}

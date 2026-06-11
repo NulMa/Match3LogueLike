@@ -1,0 +1,8 @@
+{
+  "id": "treant",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/treant/death/treant_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/treant_death.json"
+}

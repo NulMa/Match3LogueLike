@@ -1,0 +1,55 @@
+{
+  "id": "wolf",
+  "state": "idle",
+  "sourceReference": "originals/wolf.png",
+  "generator": "comfyui",
+  "workflow": "Z-Image Turbo + zimage_flat_color_v2.1, TextEncodeZImageOmni text-only identity prompt",
+  "usesReferenceImage": false,
+  "frameSize": [
+    768,
+    512
+  ],
+  "comfyGenerationSize": [
+    576,
+    384
+  ],
+  "perFrameGenerationSize": {
+    "wolf_idle_00.png": [
+      576,
+      384
+    ],
+    "wolf_idle_01.png": [
+      576,
+      384
+    ],
+    "wolf_idle_02.png": [
+      576,
+      384
+    ],
+    "wolf_idle_03.png": [
+      576,
+      384
+    ]
+  },
+  "frameCountRequested": 4,
+  "frameCountGenerated": 4,
+  "motionType": "wolf_alert_idle_pose_v2",
+  "motionConcept": "small readable idle loop with stable identity, ears twitching, breathing, and tail sway",
+  "identityPreserved": false,
+  "approvalStatus": "comfyui_generated_needs_visual_review",
+  "blockers": [],
+  "contactSheet": "comfyui_animation_sources/wolf/pose_v2/idle/wolf_idle_comfyui_contact.png",
+  "frames": [
+    "comfyui_animation_sources/wolf/pose_v2/idle/frames/wolf_idle_00.png",
+    "comfyui_animation_sources/wolf/pose_v2/idle/frames/wolf_idle_01.png",
+    "comfyui_animation_sources/wolf/pose_v2/idle/frames/wolf_idle_02.png",
+    "comfyui_animation_sources/wolf/pose_v2/idle/frames/wolf_idle_03.png"
+  ],
+  "negativePrompt": "different character, wrong species, pure animal, wolf beast, animal-only mascot, no human girl features, missing sword, missing large wolf ears, missing fluffy tail, wrong hair color, black hair, blue hair, different outfit, realistic proportions, photorealistic, 3d render, western comic, heavy sketch lines, messy brush strokes, noisy texture, complex background, scenery, extra characters, duplicate character, cropped body, cropped sword, cropped tail, cropped ears, close-up portrait, off-frame weapon, bad anatomy, broken limbs, extra arms, extra legs, malformed hands, distorted face, asymmetrical eyes, overly sexualized outfit, gore, blood, text, logo, watermark, signature, frame border, low resolution, blurry, standing still, same pose as previous frame, idle pose during attack, attack pose during defeat, portrait crop, only head and shoulders, tiny body, huge empty space, inconsistent costume, different face, extra sword, missing sword, unreadable action, weak silhouette, stiff doll pose",
+  "framePrompts": [
+    "Animation keyframe for a compact chibi wolf scout enemy in a mobile game. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, short blue sword, fluffy gray tail, black boots. Do not redesign the character between frames. Use a plain white background and a full-body landscape game-sprite composition. The pose must read as a black silhouette first, with a clear action line and clear spacing between head, sword, tail, arms, and legs. Keep the character fully inside frame, no crop. Flat color, clean cel-shaded anime mobile game asset, limited palette, no scenery, no text. Frame 0 of 4 idle baseline. Full body centered, feet planted, sword angled down to screen-left, tail high to screen-right, ears alert. This is the exact reference pose for the loop.",
+    "Animation keyframe for a compact chibi wolf scout enemy in a mobile game. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, short blue sword, fluffy gray tail, black boots. Do not redesign the character between frames. Use a plain white background and a full-body landscape game-sprite composition. The pose must read as a black silhouette first, with a clear action line and clear spacing between head, sword, tail, arms, and legs. Keep the character fully inside frame, no crop. Flat color, clean cel-shaded anime mobile game asset, limited palette, no scenery, no text. Frame 1 of 4 idle inhale. Keep the same stance and costume, but raise shoulders slightly, lift ears, move tail farther to screen-right, sword still angled down. Only small breathing motion.",
+    "Animation keyframe for a compact chibi wolf scout enemy in a mobile game. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, short blue sword, fluffy gray tail, black boots. Do not redesign the character between frames. Use a plain white background and a full-body landscape game-sprite composition. The pose must read as a black silhouette first, with a clear action line and clear spacing between head, sword, tail, arms, and legs. Keep the character fully inside frame, no crop. Flat color, clean cel-shaded anime mobile game asset, limited palette, no scenery, no text. Frame 2 of 4 idle exhale. Same scale and camera, body dips lower by a small amount, tail swings to screen-left behind the body, ears tilt outward. Sword angle remains similar.",
+    "Animation keyframe for a compact chibi wolf scout enemy in a mobile game. Keep the same character identity in every frame: large dark wolf ears with pale inner fur, silver gray hair, golden eyes, black rogue outfit with gold trim, short blue sword, fluffy gray tail, black boots. Do not redesign the character between frames. Use a plain white background and a full-body landscape game-sprite composition. The pose must read as a black silhouette first, with a clear action line and clear spacing between head, sword, tail, arms, and legs. Keep the character fully inside frame, no crop. Flat color, clean cel-shaded anime mobile game asset, limited palette, no scenery, no text. Frame 3 of 4 idle return. Same baseline pose, tail halfway back to screen-right, ears uneven with a small twitch, body returning upward. No attack, no crouch, no defeat."
+  ]
+}

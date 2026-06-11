@@ -1,0 +1,8 @@
+{
+  "id": "skeleton",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/skeleton/death/skeleton_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/skeleton_death.json"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "wolf",
+  "state": "idle",
+  "columns": 200,
+  "rows": 88,
+  "source": "tmp/ImageGen_Monsters/wolf/wolf_idle_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/wolf.json",
+  "sourceType": "imagegen_clean_preview"
+}

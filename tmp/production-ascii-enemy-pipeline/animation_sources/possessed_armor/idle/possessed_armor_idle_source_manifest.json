@@ -1,0 +1,22 @@
+{
+  "id": "possessed_armor",
+  "sourceReference": "originals/possessed_armor.png",
+  "generatedReference": "animation_sources/possessed_armor/idle/possessed_armor_idle_reference.png",
+  "contactSheet": "animation_sources/possessed_armor/idle/possessed_armor_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "spirit_armor_pulse",
+  "motionConcept": "blue spirit armor breathes with a shield and hair glow pulse",
+  "animatedParts": [
+    "shield",
+    "hair",
+    "spirit_glow"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/possessed_armor/idle/frames/possessed_armor_idle_00.png",
+    "animation_sources/possessed_armor/idle/frames/possessed_armor_idle_01.png",
+    "animation_sources/possessed_armor/idle/frames/possessed_armor_idle_02.png",
+    "animation_sources/possessed_armor/idle/frames/possessed_armor_idle_03.png"
+  ]
+}

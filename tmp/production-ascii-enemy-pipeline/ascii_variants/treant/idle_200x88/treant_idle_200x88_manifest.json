@@ -1,0 +1,7 @@
+{
+  "id": "treant",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/treant/idle/treant_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/treant.json"
+}

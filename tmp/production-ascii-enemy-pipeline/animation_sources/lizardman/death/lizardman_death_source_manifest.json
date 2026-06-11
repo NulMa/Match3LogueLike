@@ -1,0 +1,21 @@
+{
+  "id": "lizardman",
+  "sourceReference": "originals/lizardman.png",
+  "contactSheet": "animation_sources/lizardman/death/lizardman_death_contact.png",
+  "state": "death",
+  "frameCount": 4,
+  "motionType": "shield_angry_stomp",
+  "motionConcept": "lizardman stomps behind the shield in frustration",
+  "animatedParts": [
+    "shield",
+    "spear",
+    "anger_marks"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/lizardman/death/frames/lizardman_death_00.png",
+    "animation_sources/lizardman/death/frames/lizardman_death_01.png",
+    "animation_sources/lizardman/death/frames/lizardman_death_02.png",
+    "animation_sources/lizardman/death/frames/lizardman_death_03.png"
+  ]
+}

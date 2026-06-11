@@ -47,6 +47,16 @@ desktop.ini
 /Assets/Screenshots/
 /Assets/Screenshots.meta
 
+# Python/runtime caches
+__pycache__/
+*.pyc
+
+# Large generated ASCII preview bundles. Rebuild from pipeline scripts when needed.
+/tmp/ImageGen_Monsters/_ascii_preview_all.html
+/tmp/production-ascii-enemy-pipeline/ascii_enemy_animation_viewer.html
+/tmp/production-ascii-enemy-pipeline/ascii_enemy_idle_animation_viewer.html
+/tmp/production-ascii-enemy-pipeline/logs/
+
 # 빌드 산출물
 *.apk
 *.aab

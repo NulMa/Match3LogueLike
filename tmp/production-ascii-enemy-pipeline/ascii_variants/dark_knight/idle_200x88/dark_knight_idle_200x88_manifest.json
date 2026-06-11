@@ -1,0 +1,7 @@
+{
+  "id": "dark_knight",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/dark_knight/idle/dark_knight_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dark_knight.json"
+}

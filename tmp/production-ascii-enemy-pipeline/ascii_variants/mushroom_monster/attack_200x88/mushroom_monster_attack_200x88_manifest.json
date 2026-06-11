@@ -1,0 +1,8 @@
+{
+  "id": "mushroom_monster",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/mushroom_monster/attack/mushroom_monster_attack_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/mushroom_monster_attack.json"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "forest_lord",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/forest_lord/idle/forest_lord_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/forest_lord.json"
+}

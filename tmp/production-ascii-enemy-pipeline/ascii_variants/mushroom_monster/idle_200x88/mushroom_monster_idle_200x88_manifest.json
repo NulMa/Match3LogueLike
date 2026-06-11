@@ -1,0 +1,7 @@
+{
+  "id": "mushroom_monster",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/mushroom_monster/idle/mushroom_monster_idle_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/mushroom_monster.json"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "mushroom_monster",
+  "sourceReference": "originals/mushroom_monster.png",
+  "contactSheet": "animation_sources/mushroom_monster/attack/mushroom_monster_attack_contact.png",
+  "state": "attack",
+  "frameCount": 4,
+  "motionType": "spore_puff",
+  "motionConcept": "mushroom monster bobs its cap and exhales a spore cloud",
+  "animatedParts": [
+    "cap",
+    "spores",
+    "eyes"
+  ],
+  "method": "image-stage character-specific transforms and overlays from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/mushroom_monster/attack/frames/mushroom_monster_attack_00.png",
+    "animation_sources/mushroom_monster/attack/frames/mushroom_monster_attack_01.png",
+    "animation_sources/mushroom_monster/attack/frames/mushroom_monster_attack_02.png",
+    "animation_sources/mushroom_monster/attack/frames/mushroom_monster_attack_03.png"
+  ]
+}

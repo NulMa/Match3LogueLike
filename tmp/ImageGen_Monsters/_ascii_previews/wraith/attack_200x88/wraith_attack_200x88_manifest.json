@@ -1,0 +1,8 @@
+{
+  "id": "wraith",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/wraith/wraith_attack_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/wraith_attack.json"
+}

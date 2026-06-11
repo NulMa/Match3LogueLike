@@ -1,0 +1,9 @@
+{
+  "id": "wolf",
+  "state": "attack",
+  "columns": 200,
+  "rows": 88,
+  "source": "tmp/ImageGen_Monsters/wolf/wolf_attack_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/wolf_attack.json",
+  "sourceType": "imagegen_clean_preview"
+}

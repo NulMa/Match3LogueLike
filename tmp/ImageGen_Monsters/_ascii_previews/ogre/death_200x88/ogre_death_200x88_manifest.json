@@ -1,0 +1,8 @@
+{
+  "id": "ogre",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/ogre/ogre_death_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/ogre_death.json"
+}

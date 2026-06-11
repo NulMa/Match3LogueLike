@@ -1,0 +1,8 @@
+{
+  "id": "skeleton",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceReference": "tmp/ImageGen_Monsters/skeleton/skeleton_death_clean_pose.png",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/skeleton_death.json"
+}

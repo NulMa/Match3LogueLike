@@ -1,0 +1,8 @@
+{
+  "id": "dark_knight",
+  "state": "death",
+  "columns": 200,
+  "rows": 88,
+  "sourceManifest": "animation_sources/dark_knight/death/dark_knight_death_source_manifest.json",
+  "unityResource": "Assets/Resources/EnemyAsciiArt/dark_knight_death.json"
+}

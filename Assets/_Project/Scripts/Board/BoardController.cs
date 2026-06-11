@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using Match3.Core;
 using Match3.Data;
 using UnityEngine;
@@ -24,6 +25,7 @@ namespace Match3.Board
         [SerializeField] private float            _specialFlashDuration = 0.18f;
         [SerializeField] private float            _cascadeFlashDuration = 0.16f;
         [SerializeField] private float            _cascadeStepDelay = 0.04f;
+        [SerializeField] private bool             _logBlockedSwapDiagnostics = true;
 
         [Header("Portrait Viewport Fit")]
         [SerializeField] private bool  _fitPortraitViewport = true;
@@ -53,6 +55,12 @@ namespace Match3.Board
         private bool       _hintActive;
         private int        _swapsRemaining = int.MaxValue; // SwapUsedEvent로 동기화
         private readonly HashSet<string> _inputBlockers = new HashSet<string>();
+        private float      _processingStartedAt = -1f;
+        private string     _processingReason = string.Empty;
+        private bool       _processingWatchdogLogged;
+        private float      _lastBlockedInputLogTime = -10f;
+        private const float ProcessingWatchdogSeconds = 5f;
+        private const float BlockedInputLogCooldownSeconds = 1f;
 
         private readonly Collider2D[] _inputHitBuffer = new Collider2D[8];
         private ContactFilter2D _inputContactFilter = ContactFilter2D.noFilter;
@@ -152,12 +160,6 @@ namespace Match3.Board
             if (DebugBoardInput)
                 Debug.Log($"[BoardInput] SwapUsed received. remaining={evt.SwapsRemaining}, perTurn={evt.SwapsPerTurn}, processingBefore={_isProcessing}, dragging={_isDragging}");
             _swapsRemaining = evt.SwapsRemaining;
-            if (_swapsRemaining >= evt.SwapsPerTurn)
-            {
-                _isDragging = false;
-                _isProcessing = false;
-                _inputBlockers.Clear();
-            }
             if (DebugBoardInput)
                 Debug.Log($"[BoardInput] SwapUsed applied. processing={_isProcessing}, dragging={_isDragging}, swaps={_swapsRemaining}");
         }
@@ -221,14 +223,15 @@ namespace Match3.Board
 
             if (_isProcessing)
             {
-                if (DebugBoardInput && IsPressingThisFrame(out var blockedPos))
-                    Debug.Log($"[BoardInput] Press ignored: board processing. screen={blockedPos}, swaps={_swapsRemaining}, dragging={_isDragging}");
+                LogProcessingWatchdogIfNeeded();
+                if (IsPressingThisFrame(out var blockedPos))
+                    LogBlockedSwapInput("board_processing", blockedPos);
                 return;
             }
             if (_inputBlockers.Count > 0)
             {
-                if (DebugBoardInput && IsPressingThisFrame(out var blockedPos))
-                    Debug.Log($"[BoardInput] Press ignored: gameplay input blocked. screen={blockedPos}, blockers={_inputBlockers.Count}");
+                if (IsPressingThisFrame(out var blockedPos))
+                    LogBlockedSwapInput("gameplay_input_blocked", blockedPos);
                 _isDragging = false;
                 return;
             }
@@ -359,8 +362,10 @@ namespace Match3.Board
         {
             if (DebugBoardInput)
                 Debug.Log($"[BoardInput] TrySwap start. from={a}, to={b}, swaps={_swapsRemaining}");
-            _isProcessing = true;
+            BeginProcessing($"swap {a}->{b}");
             ClearHint();
+            try
+            {
 
             var gemA = _grid[a.x, a.y];
             var gemB = _grid[b.x, b.y];
@@ -395,7 +400,7 @@ namespace Match3.Board
                 yield return StartCoroutine(SettleBoardRoutine());
 
                 yield return StartCoroutine(ResolveChainRoutine());
-                _isProcessing = false;
+                EndProcessing("special_special_complete");
                 if (DebugBoardInput)
                     Debug.Log($"[BoardInput] TrySwap complete: special-special. swaps={_swapsRemaining}");
                 yield break;
@@ -432,7 +437,7 @@ namespace Match3.Board
 
                     yield return StartCoroutine(ResolveChainRoutine());
                 }
-                _isProcessing = false;
+                EndProcessing("rainbow_complete");
                 if (DebugBoardInput)
                     Debug.Log($"[BoardInput] TrySwap complete: rainbow. swaps={_swapsRemaining}");
                 yield break;
@@ -476,7 +481,7 @@ namespace Match3.Board
                 yield return StartCoroutine(SettleBoardRoutine());
 
                 yield return StartCoroutine(ResolveChainRoutine());
-                _isProcessing = false;
+                EndProcessing("activatable_special_complete");
                 if (DebugBoardInput)
                     Debug.Log($"[BoardInput] TrySwap complete: activatable special. swaps={_swapsRemaining}");
                 yield break;
@@ -496,9 +501,15 @@ namespace Match3.Board
                 yield return StartCoroutine(ResolveChainRoutine());
             }
 
-            _isProcessing = false;
+            EndProcessing("swap_complete");
             if (DebugBoardInput)
                 Debug.Log($"[BoardInput] TrySwap complete. processing={_isProcessing}, swaps={_swapsRemaining}");
+            }
+            finally
+            {
+                if (_isProcessing)
+                    EndProcessing("swap_routine_finally");
+            }
         }
 
         private static bool IsActivatableSpecial(GemType t)
@@ -1154,14 +1165,101 @@ namespace Match3.Board
         {
             if (DebugBoardInput)
                 Debug.Log("[BoardInput] Decay settle start.");
-            _isProcessing = true;
-            yield return StartCoroutine(SettleBoardRoutine());
-            _isProcessing = false;
-            if (DebugBoardInput)
-                Debug.Log("[BoardInput] Decay settle complete.");
+            BeginProcessing("decay_settle");
+            try
+            {
+                yield return StartCoroutine(SettleBoardRoutine());
+                EndProcessing("decay_settle_complete");
+                if (DebugBoardInput)
+                    Debug.Log("[BoardInput] Decay settle complete.");
+            }
+            finally
+            {
+                if (_isProcessing)
+                    EndProcessing("decay_settle_finally");
+            }
         }
 
         // ── Events ────────────────────────────────────────────────────────
+
+        private void BeginProcessing(string reason)
+        {
+            _isProcessing = true;
+            _processingReason = reason ?? string.Empty;
+            _processingStartedAt = Time.unscaledTime;
+            _processingWatchdogLogged = false;
+        }
+
+        private void EndProcessing(string reason)
+        {
+            _isProcessing = false;
+            _processingReason = string.Empty;
+            _processingStartedAt = -1f;
+            _processingWatchdogLogged = false;
+        }
+
+        private void LogProcessingWatchdogIfNeeded()
+        {
+            if (!_logBlockedSwapDiagnostics || _processingWatchdogLogged || _processingStartedAt < 0f)
+                return;
+
+            if (Time.unscaledTime - _processingStartedAt < ProcessingWatchdogSeconds)
+                return;
+
+            _processingWatchdogLogged = true;
+            Debug.LogWarning(BuildBlockedSwapDiagnostic("processing_watchdog", default));
+        }
+
+        private void LogBlockedSwapInput(string reason, Vector2 screenPos)
+        {
+            if (!_logBlockedSwapDiagnostics)
+                return;
+
+            if (Time.unscaledTime - _lastBlockedInputLogTime < BlockedInputLogCooldownSeconds)
+                return;
+
+            _lastBlockedInputLogTime = Time.unscaledTime;
+            Debug.LogWarning(BuildBlockedSwapDiagnostic(reason, screenPos));
+        }
+
+        private string BuildBlockedSwapDiagnostic(string reason, Vector2 screenPos)
+        {
+            float processingFor = _processingStartedAt >= 0f ? Time.unscaledTime - _processingStartedAt : 0f;
+            return $"[BoardInputDiag] Swap input blocked. reason={reason}, screen={screenPos}, "
+                + $"processing={_isProcessing}, processingReason={_processingReason}, processingFor={processingFor:0.00}s, "
+                + $"dragging={_isDragging}, swaps={_swapsRemaining}, blockers={FormatInputBlockers()}, "
+                + $"nullCells={CountNullCells()}, hasValidMove={HasValidMoveSafe()}";
+        }
+
+        private string FormatInputBlockers()
+        {
+            if (_inputBlockers.Count == 0)
+                return "none";
+
+            var builder = new StringBuilder();
+            foreach (string blocker in _inputBlockers)
+            {
+                if (builder.Length > 0)
+                    builder.Append('|');
+                builder.Append(blocker);
+            }
+            return builder.ToString();
+        }
+
+        private int CountNullCells()
+        {
+            int count = 0;
+            for (int x = 0; x < COLS; x++)
+                for (int y = 0; y < ROWS; y++)
+                    if (_grid[x, y] == null)
+                        count++;
+            return count;
+        }
+
+        private bool HasValidMoveSafe()
+        {
+            return _solver != null && _solver.HasValidMove(_grid, COLS, ROWS);
+        }
 
         private void EmitMatchEvents(HashSet<Vector2Int> matched)
         {

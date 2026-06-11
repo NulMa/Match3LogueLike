@@ -7,6 +7,7 @@
 PlayerInput   ← EndTurn 버튼 대기, 스왑/스킬 사용 가능
   → (EndTurnPressed) PoisonTick
   → (즉시)           EnemyTurn    ← 적은 매 턴 반드시 행동
+                       적 행동 애니메이션 재생 후/도중 발동 타이밍에 행동 로직 적용
   → (행동 완료)      CombatResult
   → (계속)           PlayerInput
 ```
@@ -15,6 +16,7 @@ PlayerInput   ← EndTurn 버튼 대기, 스왑/스킬 사용 가능
 - `CombatManager.OnEndTurnPressed()` — UI 버튼에서 직접 호출
 - 스왑 횟수 소진 후에도 버튼을 눌러야 턴 종료 (강제 종료 없음)
 - 적은 카운트다운 없이 매 턴 시퀀스 순서대로 행동
+- 적 턴 진입 시 예고된 행동의 공격/행동 애니메이션을 먼저 재생하고, 피해·방어막·디버프·보드 개입 로직은 애니메이션 발동 타이밍에 적용한다.
 
 ## 자원 시스템
 - `GemMatchedEvent` 수신 → `PlayerEntity.AddResource()` 누적

@@ -1,0 +1,22 @@
+{
+  "id": "lich",
+  "sourceReference": "originals/lich.png",
+  "generatedReference": "animation_sources/lich/idle/lich_idle_reference.png",
+  "contactSheet": "animation_sources/lich/idle/lich_idle_contact.png",
+  "state": "idle",
+  "frameCount": 4,
+  "motionType": "staff_robe_float",
+  "motionConcept": "staff and robe float while the lich holds a cold casting pose",
+  "animatedParts": [
+    "staff",
+    "robe",
+    "hair"
+  ],
+  "method": "image-stage layered transforms from the source PNG; no ASCII-level frame shifting",
+  "frames": [
+    "animation_sources/lich/idle/frames/lich_idle_00.png",
+    "animation_sources/lich/idle/frames/lich_idle_01.png",
+    "animation_sources/lich/idle/frames/lich_idle_02.png",
+    "animation_sources/lich/idle/frames/lich_idle_03.png"
+  ]
+}
